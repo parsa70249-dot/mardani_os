@@ -3,289 +3,259 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <meta name="theme-color" content="#0284c7" id="metaThemeColor" />
+  <meta name="theme-color" content="#0284c7" />
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
-  <meta name="apple-mobile-web-app-title" content="Mardani SmartSpace" />
-  <meta name="google" content="notranslate" />
+  <meta name="apple-mobile-web-app-title" content="Mardani Reserve" />
   <title>Mardani SmartSpace OS</title>
   <link id="pwaManifestLink" rel="manifest" />
   <style>
-    :root {
-      --header-bg: linear-gradient(125deg, #0f766e 0%, #0284c7 52%, #6d28d9 100%);
-      --header-solid: #0284c7;
-      --app-bg:
-        radial-gradient(circle at 12% 14%, rgba(6, 182, 212, 0.55), transparent 42%),
-        radial-gradient(circle at 88% 18%, rgba(124, 58, 237, 0.48), transparent 44%),
-        radial-gradient(circle at 50% 92%, rgba(16, 185, 129, 0.45), transparent 48%),
-        linear-gradient(140deg, #2dd4bf 0%, #38bdf8 50%, #a78bfa 100%);
-      --glass-card: rgba(255, 255, 255, 0.46);
-      --glass-soft: rgba(255, 255, 255, 0.34);
-      --glass-border: rgba(255, 255, 255, 0.82);
-      --ink: #090d16;
-      --ink-soft: #1e293b;
-      --line: rgba(9, 13, 22, 0.14);
-      --ok: #047857;
-      --warn: #b45309;
-      --err: #b91c1c;
-      --info: #0369a1;
-    }
-
-    * {
-      box-sizing: border-box;
-      margin: 0;
-      padding: 0;
-      font-family: "Vazirmatn", "IRANSans", system-ui, -apple-system, sans-serif;
-    }
-
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, sans-serif; }
     body {
       min-height: 100vh;
-      background: var(--app-bg);
-      background-attachment: fixed;
-      color: var(--ink);
+      background: linear-gradient(135deg, #0f766e 0%, #0284c7 52%, #6d28d9 100%);
+      color: #090d16;
+      padding: 18px;
       line-height: 1.65;
     }
-
-    body.flash-alert {
-      animation: pulseAlert 0.6s ease-in-out 6;
-    }
-
-    @keyframes pulseAlert {
-      0%, 100% { box-shadow: inset 0 0 0 0 rgba(220, 38, 38, 0); }
-      50% { box-shadow: inset 0 0 0 18px rgba(220, 38, 38, 0.72); }
-    }
-
-    .entry-screen {
-      min-height: 100vh;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      padding: 20px;
-      background: var(--app-bg);
-      background-attachment: fixed;
-    }
-
-    .entry-panel {
-      width: 100%;
-      max-width: 1160px;
-      background: linear-gradient(145deg, rgba(255, 255, 255, 0.54), rgba(224, 242, 254, 0.38));
-      backdrop-filter: blur(20px);
-      -webkit-backdrop-filter: blur(20px);
-      border: 1.5px solid var(--glass-border);
-      border-radius: 28px;
-      padding: 26px;
-      box-shadow: 0 24px 60px rgba(9, 13, 22, 0.24);
-    }
-
-    .entry-head {
-      display: flex;
-      flex-wrap: wrap;
-      justify-content: space-between;
-      align-items: center;
-      gap: 16px;
-      margin-bottom: 18px;
-    }
-
-    .tag-pill {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      padding: 5px 14px;
-      border-radius: 999px;
-      font-size: 0.82rem;
-      font-weight: 800;
-      background: linear-gradient(90deg, rgba(15, 118, 110, 0.26), rgba(109, 40, 217, 0.26));
-      border: 1px solid rgba(255, 255, 255, 0.85);
-      color: var(--ink);
-    }
-
-    .datetime-glass-box {
-      background: linear-gradient(135deg, rgba(15, 118, 110, 0.28), rgba(109, 40, 217, 0.28));
-      backdrop-filter: blur(14px);
-      border: 1.5px solid rgba(255, 255, 255, 0.88);
-      border-radius: 18px;
-      padding: 12px 18px;
-      text-align: right;
-      box-shadow: 0 10px 24px rgba(9, 13, 22, 0.16);
-    }
-
-    .datetime-date {
-      font-size: 0.96rem;
-      font-weight: 900;
-      color: #090d16;
-    }
-
-    .datetime-time {
-      font-size: 1.18rem;
-      font-weight: 900;
-      color: #4c1d95;
-      margin-top: 2px;
-      direction: ltr;
-      text-align: right;
-    }
-
-    .kpi-row {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));
-      gap: 12px;
-      margin: 14px 0;
-    }
-
-    .kpi-card {
-      background: var(--glass-card);
-      backdrop-filter: blur(14px);
-      border: 1.5px solid var(--glass-border);
-      border-radius: 18px;
-      padding: 14px;
-      box-shadow: 0 8px 20px rgba(9, 13, 22, 0.12);
-    }
-
-    .kpi-num {
-      font-size: 1.45rem;
-      font-weight: 900;
-      color: #090d16;
-    }
-
-    .kpi-txt {
-      font-size: 0.84rem;
-      font-weight: 700;
-      color: var(--ink-soft);
-    }
-
-    .app-shell {
-      display: none;
-      min-height: 100vh;
-      flex-direction: column;
-    }
-
-    .app-shell.active {
-      display: flex;
-    }
-
-    header.top-bar {
-      background: var(--header-bg);
-      color: #ffffff;
-      padding: 12px 18px;
-      position: sticky;
-      top: 0;
-      z-index: 40;
-      border-bottom: 1.5px solid rgba(255, 255, 255, 0.45);
-      box-shadow: 0 10px 28px rgba(9, 13, 22, 0.25);
-    }
-
-    .top-bar-inner {
-      max-width: 1440px;
+    .box {
+      max-width: 980px;
       margin: 0 auto;
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      justify-content: space-between;
-      gap: 12px;
-    }
-
-    .brand-h1 { font-size: 1.15rem; font-weight: 900; color: #ffffff; }
-    .brand-h2 { font-size: 0.82rem; color: rgba(255, 255, 255, 0.94); }
-
-    .header-clock {
-      background: rgba(9, 13, 22, 0.34);
-      backdrop-filter: blur(10px);
-      border: 1px solid rgba(255, 255, 255, 0.45);
-      border-radius: 14px;
-      padding: 6px 13px;
-      color: #ffffff;
-      font-size: 0.85rem;
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      flex-wrap: wrap;
-    }
-
-    .marquee-strip {
-      background: linear-gradient(90deg, rgba(15, 23, 42, 0.9), rgba(30, 27, 75, 0.9));
-      color: #67e8f9;
-      border-bottom: 1px solid rgba(255, 255, 255, 0.22);
-      overflow: hidden;
-      white-space: nowrap;
-      padding: 8px 0;
-    }
-
-    .marquee-inner {
-      display: inline-block;
-      padding-right: 100%;
-      animation: marqueeScroll 26s linear infinite;
-      font-size: 0.88rem;
-      font-weight: 700;
-    }
-
-    .marquee-strip:hover .marquee-inner { animation-play-state: paused; }
-
-    @keyframes marqueeScroll {
-      0% { transform: translateX(0); }
-      100% { transform: translateX(100%); }
-    }
-
-    nav.tab-bar {
-      max-width: 1440px;
-      width: 100%;
-      margin: 12px auto 0;
-      padding: 0 16px 6px;
-      display: flex;
-      gap: 8px;
-      overflow-x: auto;
-    }
-
-    .nav-btn {
-      background: rgba(255, 255, 255, 0.52);
-      backdrop-filter: blur(10px);
-      color: var(--ink);
-      border: 1.5px solid rgba(255, 255, 255, 0.85);
-      padding: 9px 14px;
-      border-radius: 14px;
-      cursor: pointer;
-      font-size: 0.84rem;
-      font-weight: 800;
-      white-space: nowrap;
-      box-shadow: 0 4px 14px rgba(9, 13, 22, 0.1);
-    }
-
-    .nav-btn.active, .nav-btn:hover {
-      background: var(--header-bg);
-      color: #ffffff;
-      border-color: rgba(255, 255, 255, 0.75);
-    }
-
-    main.page-body {
-      max-width: 1440px;
-      width: 100%;
-      margin: 12px auto 40px;
-      padding: 0 16px;
-      flex: 1;
-    }
-
-    .tab-panel { display: none; }
-    .tab-panel.active { display: block; }
-
-    .glass-card {
-      background: var(--glass-card);
+      background: rgba(255, 255, 255, 0.86);
       backdrop-filter: blur(16px);
-      -webkit-backdrop-filter: blur(16px);
-      border: 1.5px solid var(--glass-border);
-      border-radius: 20px;
-      padding: 18px;
-      margin-bottom: 16px;
-      box-shadow: 0 12px 30px rgba(9, 13, 22, 0.14);
+      border-radius: 22px;
+      padding: 22px;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.25);
+    }
+    .head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 16px; }
+    .clock-box { background: #0f172a; color: #fff; padding: 10px 14px; border-radius: 14px; font-weight: 700; font-size: 0.9rem; }
+    .actions { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 16px; }
+    button {
+      border: none; border-radius: 12px; padding: 10px 16px; font-weight: 800;
+      cursor: pointer; font-size: 0.9rem; background: #0284c7; color: #fff;
+    }
+    button.sec { background: #e2e8f0; color: #0f172a; }
+    button.ok { background: #059669; color: #fff; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; margin-top: 12px; }
+    .card { background: #fff; border-radius: 14px; padding: 14px; border: 1px solid #cbd5e1; }
+    .badge { display: inline-block; padding: 2px 9px; border-radius: 999px; font-size: 0.75rem; font-weight: 800; background: #dcfce7; color: #065f46; }
+    .badge.off { background: #fee2e2; color: #991b1b; }
+    input, select { width: 100%; padding: 9px 12px; border-radius: 10px; border: 1px solid #94a3b8; margin-bottom: 10px; background: #fff; }
+    .panel { display: none; margin-top: 16px; padding-top: 16px; border-top: 1px solid #cbd5e1; }
+    .panel.active { display: block; }
+    .modal { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.6); align-items: center; justify-content: center; padding: 16px; z-index: 99; }
+    .modal.open { display: flex; }
+    .modal-inner { background: #fff; color: #0f172a; max-width: 480px; width: 100%; border-radius: 18px; padding: 20px; }
+    .toast { position: fixed; bottom: 16px; left: 16px; background: #0f172a; color: #fff; padding: 10px 14px; border-radius: 12px; font-size: 0.85rem; z-index: 100; }
+  </style>
+</head>
+<body>
+  <div class="box">
+    <div class="head">
+      <div>
+        <h1 style="font-size:1.4rem;">Mardani SmartSpace OS</h1>
+        <p style="color:#334155; font-size:0.9rem;">سامانه رزرو فضاها و کلاس‌های بیمارستان کودکان مردانی آذر تبریز</p>
+      </div>
+      <div class="clock-box" id="clockBox">در حال بارگذاری ساعت...</div>
+    </div>
+
+    <div class="actions">
+      <button type="button" class="ok" onclick="openInstallHelp()">نصب برنامه</button>
+      <button type="button" onclick="showSection('reserve')">ثبت رزرو جدید</button>
+      <button type="button" class="sec" onclick="showSection('bookings')">لیست رزروها</button>
+      <button type="button" class="sec" onclick="showSection('spaces')">وضعیت فضاها</button>
+    </div>
+
+    <input type="text" id="searchBox" placeholder="جستجوی نام کلاس، سالن یا امکانات..." oninput="renderSpaces()" />
+    <div class="grid" id="spacesGrid"></div>
+
+    <section id="sec-reserve" class="panel active">
+      <h2 style="font-size:1.1rem; margin-bottom:10px;">ثبت رزرو سریع</h2>
+      <form onsubmit="addBooking(event)">
+        <label>فضا</label>
+        <select id="resSpace"></select>
+        <label>نام و واحد</label>
+        <input type="text" id="resUser" required placeholder="مثلاً: دکتر کاظمی - آموزش پزشکی" />
+        <label>موضوع جلسه / کلاس</label>
+        <input type="text" id="resTopic" required placeholder="عنوان جلسه یا کلاس" />
+        <div class="grid">
+          <div>
+            <label>تاریخ</label>
+            <input type="date" id="resDate" required />
+          </div>
+          <div>
+            <label>ساعت شروع</label>
+            <input type="time" id="resStart" value="09:00" required />
+          </div>
+          <div>
+            <label>ساعت پایان</label>
+            <input type="time" id="resEnd" value="10:30" required />
+          </div>
+        </div>
+        <button type="submit">ثبت رزرو</button>
+      </form>
+    </section>
+
+    <section id="sec-bookings" class="panel">
+      <h2 style="font-size:1.1rem; margin-bottom:10px;">رزروهای ثبت‌شده</h2>
+      <div id="bookingsList"></div>
+    </section>
+
+    <section id="sec-spaces" class="panel">
+      <h2 style="font-size:1.1rem; margin-bottom:10px;">جزئیات فضاها</h2>
+      <div id="spacesDetail"></div>
+    </section>
+  </div>
+
+  <div id="installModal" class="modal" onclick="if(event.target.id==='installModal') closeInstallHelp()">
+    <div class="modal-inner" onclick="event.stopPropagation()">
+      <h3 style="margin-bottom:10px;">راهنمای نصب برنامه روی گوشی</h3>
+      <p style="margin-bottom:8px;">۱. در مرورگر گوشی روی منوی <strong>سه‌نقطه (⋮)</strong> بزنید.</p>
+      <p style="margin-bottom:8px;">۲. گزینه <strong>«اضافه شود به ...»</strong> یا <strong>Add to Home screen</strong> را انتخاب کنید.</p>
+      <p style="margin-bottom:14px; color:#475569; font-size:0.85rem;">در آیفون (Safari) دکمه Share را بزنید و گزینه <strong>Add to Home Screen</strong> را انتخاب کنید.</p>
+      <button type="button" class="sec" onclick="closeInstallHelp()">بستن</button>
+    </div>
+  </div>
+
+  <script>
+    const KEY = "MARDANI_SIMPLE_V1";
+    const defaultSpaces = [
+      { id: "s1", name: "کلاس ۱", cap: 60, eq: "کامپیوتر، تلویزیون، وایت‌برد", active: true },
+      { id: "s2", name: "کلاس ۲", cap: 21, eq: "میز استاد، وایت‌برد", active: true },
+      { id: "s3", name: "کلاس ۳", cap: 30, eq: "تلویزیون، کامپیوتر، وایت‌برد", active: true },
+      { id: "s4", name: "کلاس ۶ (مهارت‌های بالینی)", cap: 23, eq: "تجهیزات مهارتی، تلویزیون", active: true },
+      { id: "s5", name: "سالن کنفرانس شماره ۲", cap: 24, eq: "تلویزیون، کامپیوتر، اینترنت", active: true },
+      { id: "s6", name: "اتاق جلسات / مرکز تحقیقات", cap: 40, eq: "پرژکتور، میز کنفرانس", active: true },
+      { id: "s7", name: "سالن کنفرانس شماره ۱", cap: 80, eq: "در حال احداث", active: false }
+    ];
+
+    function loadDb() {
+      try {
+        return JSON.parse(localStorage.getItem(KEY)) || { spaces: defaultSpaces, bookings: [] };
+      } catch (_) {
+        return { spaces: defaultSpaces, bookings: [] };
+      }
     }
 
-    .card-head {
-      font-size: 1.02rem;
-      font-weight: 900;
-      color: var(--ink);
-      margin-bottom: 12px;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      flex-wrap: wrap;
-      gap: 8px;
+    let db = loadDb();
+    let deferredPrompt = null;
+
+    function saveDb() {
+      localStorage.setItem(KEY, JSON.stringify(db));
     }
 
-    .cols-2 { display: grid; grid
+    function toast(msg) {
+      const el = document.createElement("div");
+      el.className = "toast";
+      el.textContent = msg;
+      document.body.appendChild(el);
+      setTimeout(() => el.remove(), 3500);
+    }
+
+    function showSection(name) {
+      document.querySelectorAll(".panel").forEach(p => p.classList.remove("active"));
+      const target = document.getElementById("sec-" + name);
+      if (target) target.classList.add("active");
+    }
+
+    function openInstallHelp() {
+      if (deferredPrompt) {
+        deferredPrompt.prompt();
+        deferredPrompt.userChoice.finally(() => { deferredPrompt = null; });
+        return;
+      }
+      document.getElementById("installModal").classList.add("open");
+    }
+
+    function closeInstallHelp() {
+      document.getElementById("installModal").classList.remove("open");
+    }
+
+    window.addEventListener("beforeinstallprompt", (e) => {
+      e.preventDefault();
+      deferredPrompt = e;
+    });
+
+    (function initManifest() {
+      const manifest = {
+        name: "Mardani SmartSpace OS",
+        short_name: "Mardani Reserve",
+        start_url: "./",
+        display: "standalone",
+        background_color: "#0284c7",
+        theme_color: "#0284c7"
+      };
+      document.getElementById("pwaManifestLink").href = URL.createObjectURL(
+        new Blob([JSON.stringify(manifest)], { type: "application/manifest+json" })
+      );
+    })();
+
+    function renderSpaces() {
+      const q = (document.getElementById("searchBox").value || "").trim().toLowerCase();
+      const filtered = db.spaces.filter(s => !q || (s.name + " " + s.eq).toLowerCase().includes(q));
+      document.getElementById("spacesGrid").innerHTML = filtered.map(s => `
+        <div class="card">
+          <div style="display:flex; justify-content:space-between; align-items:center;">
+            <strong>${s.name}</strong>
+            <span class="badge ${s.active ? "" : "off"}">${s.active ? "فعال" : "غیرفعال"}</span>
+          </div>
+          <div style="font-size:0.82rem; color:#475569; margin-top:6px;">ظرفیت: ${s.cap} نفر</div>
+          <div style="font-size:0.82rem; color:#334155; margin-top:4px;">${s.eq}</div>
+        </div>
+      `).join("");
+
+      document.getElementById("spacesDetail").innerHTML = db.spaces.map(s => `
+        <div class="card" style="margin-bottom:8px;">
+          <strong>${s.name}</strong> — ظرفیت ${s.cap} نفر — ${s.eq}
+        </div>
+      `).join("");
+
+      const activeSpaces = db.spaces.filter(s => s.active);
+      document.getElementById("resSpace").innerHTML = activeSpaces.map(s => `<option value="${s.id}">${s.name}</option>`).join("");
+    }
+
+    function addBooking(e) {
+      e.preventDefault();
+      const spId = document.getElementById("resSpace").value;
+      const sp = db.spaces.find(x => x.id === spId);
+      const item = {
+        id: "TRK-" + Math.floor(1000 + Math.random() * 9000),
+        spaceName: sp ? sp.name : "فضا",
+        user: document.getElementById("resUser").value.trim(),
+        topic: document.getElementById("resTopic").value.trim(),
+        date: document.getElementById("resDate").value,
+        start: document.getElementById("resStart").value,
+        end: document.getElementById("resEnd").value
+      };
+      db.bookings.unshift(item);
+      saveDb();
+      renderBookings();
+      showSection("bookings");
+      toast("رزرو ثبت شد — کد رهگیری: " + item.id);
+    }
+
+    function renderBookings() {
+      document.getElementById("bookingsList").innerHTML = db.bookings.length
+        ? db.bookings.map(b => `
+            <div class="card" style="margin-bottom:8px;">
+              <strong>${b.spaceName}</strong> • ${b.topic} <span class="badge">${b.id}</span>
+              <div style="font-size:0.82rem; color:#475569; margin-top:4px;">${b.user} | ${b.date} (${b.start} - ${b.end})</div>
+            </div>
+          `).join("")
+        : `<p style="color:#475569;">هنوز رزروی ثبت نشده است.</p>`;
+    }
+
+    function updateClock() {
+      const now = new Date();
+      document.getElementById("clockBox").textContent =
+        now.toLocaleDateString("fa-IR") + " | " + now.toTimeString().slice(0, 5);
+    }
+
+    document.getElementById("resDate").value = new Date().toISOString().slice(0, 10);
+    updateClock();
+    setInterval(updateClock, 1000);
+    renderSpaces();
+    renderBookings();
+  </script>
+</body>
+</html>
