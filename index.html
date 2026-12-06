@@ -3,29 +3,27 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <meta name="theme-color" content="#0891b2" id="metaThemeColor" />
+  <meta name="theme-color" content="#0284c7" id="metaThemeColor" />
   <meta name="google" content="notranslate" />
   <title>Mardani SmartSpace OS</title>
   <link id="pwaManifestLink" rel="manifest" />
   <style>
     :root {
-      --header-bg: linear-gradient(125deg, #0f766e 0%, #0284c7 48%, #7c3aed 100%);
+      --header-bg: linear-gradient(125deg, #0d9488 0%, #0284c7 50%, #6d28d9 100%);
       --header-solid: #0284c7;
       --app-bg:
-        radial-gradient(circle at 12% 15%, rgba(6, 182, 212, 0.28), transparent 38%),
-        radial-gradient(circle at 88% 20%, rgba(139, 92, 246, 0.24), transparent 40%),
-        radial-gradient(circle at 50% 90%, rgba(16, 185, 129, 0.22), transparent 45%),
-        linear-gradient(145deg, #e0f7fa 0%, #ede9fe 52%, #fef3c7 100%);
-      --accent: #0891b2;
-      --accent-dark: #0e7490;
-      --bg-dark: rgba(255, 255, 255, 0.72);
-      --bg-panel: rgba(255, 255, 255, 0.65);
-      --bg-card: rgba(255, 255, 255, 0.56);
-      --bg-soft: rgba(255, 255, 255, 0.45);
+        radial-gradient(circle at 10% 15%, rgba(20, 184, 166, 0.36), transparent 40%),
+        radial-gradient(circle at 90% 18%, rgba(109, 40, 217, 0.32), transparent 42%),
+        radial-gradient(circle at 50% 92%, rgba(2, 132, 199, 0.34), transparent 45%),
+        linear-gradient(145deg, #99f6e4 0%, #bfdbfe 48%, #ddd6fe 100%);
+      --accent: #0284c7;
+      --accent-dark: #0f766e;
+      --bg-card: rgba(255, 255, 255, 0.78);
+      --bg-soft: rgba(255, 255, 255, 0.62);
       --text-main: #0f172a;
-      --text-muted: #334155;
-      --border: rgba(255, 255, 255, 0.75);
-      --border-soft: rgba(15, 23, 42, 0.12);
+      --text-muted: #1e293b;
+      --border: rgba(255, 255, 255, 0.92);
+      --border-soft: rgba(15, 23, 42, 0.14);
       --danger: #dc2626;
       --warn: #d97706;
       --ok: #059669;
@@ -61,21 +59,21 @@
       display: flex;
       align-items: center;
       justify-content: center;
-      padding: 24px;
+      padding: 22px;
       background: var(--app-bg);
       background-attachment: fixed;
     }
 
     .showcase-card {
       width: 100%;
-      max-width: 1120px;
-      background: rgba(255, 255, 255, 0.58);
+      max-width: 1160px;
+      background: rgba(255, 255, 255, 0.76);
       backdrop-filter: blur(18px);
       -webkit-backdrop-filter: blur(18px);
-      border: 1.5px solid var(--border);
+      border: 2px solid var(--border);
       border-radius: 28px;
-      padding: 28px;
-      box-shadow: 0 24px 60px rgba(15, 23, 42, 0.14);
+      padding: 26px;
+      box-shadow: 0 24px 60px rgba(15, 23, 42, 0.18);
     }
 
     .showcase-top {
@@ -84,61 +82,57 @@
       justify-content: space-between;
       align-items: center;
       gap: 16px;
-      margin-bottom: 18px;
+      margin-bottom: 16px;
     }
 
     .badge {
       display: inline-flex;
       align-items: center;
       gap: 8px;
-      background: linear-gradient(90deg, rgba(8, 145, 178, 0.18), rgba(124, 58, 237, 0.18));
+      background: linear-gradient(90deg, rgba(13, 148, 136, 0.24), rgba(109, 40, 217, 0.24));
       color: #0f172a;
-      border: 1px solid rgba(255, 255, 255, 0.8);
+      border: 1px solid rgba(255, 255, 255, 0.9);
       padding: 5px 14px;
       border-radius: 999px;
       font-size: 0.84rem;
-      font-weight: 700;
-      backdrop-filter: blur(8px);
+      font-weight: 800;
     }
 
     .digital-box {
-      background: linear-gradient(135deg, rgba(255, 255, 255, 0.78) 0%, rgba(224, 242, 254, 0.72) 100%);
-      backdrop-filter: blur(12px);
-      border: 1.5px solid rgba(255, 255, 255, 0.85);
+      background: linear-gradient(135deg, rgba(255, 255, 255, 0.92), rgba(204, 251, 241, 0.85));
+      border: 1.5px solid #ffffff;
       border-radius: 18px;
       padding: 12px 18px;
       text-align: right;
-      box-shadow: 0 10px 25px rgba(2, 132, 199, 0.12);
+      box-shadow: 0 10px 24px rgba(2, 132, 199, 0.15);
     }
 
     .stats-grid {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+      grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));
       gap: 12px;
-      margin: 16px 0;
+      margin: 14px 0;
     }
 
     .stat-box {
-      background: rgba(255, 255, 255, 0.55);
+      background: var(--bg-card);
       backdrop-filter: blur(12px);
-      border: 1px solid rgba(255, 255, 255, 0.75);
+      border: 1.5px solid var(--border);
       border-radius: 18px;
       padding: 14px;
-      box-shadow: 0 8px 20px rgba(15, 23, 42, 0.06);
+      box-shadow: 0 8px 20px rgba(15, 23, 42, 0.08);
     }
 
     .stat-val {
       font-size: 1.45rem;
-      font-weight: 800;
-      background: linear-gradient(120deg, #0f766e, #0284c7, #7c3aed);
-      -webkit-background-clip: text;
-      -webkit-text-fill-color: transparent;
+      font-weight: 900;
+      color: #0369a1;
     }
 
     .stat-lbl {
       color: var(--text-muted);
       font-size: 0.84rem;
-      font-weight: 600;
+      font-weight: 700;
     }
 
     .app-shell {
@@ -154,12 +148,12 @@
     header.main-header {
       background: var(--header-bg);
       color: #ffffff;
-      border-bottom: 1px solid rgba(255, 255, 255, 0.3);
+      border-bottom: 1.5px solid rgba(255, 255, 255, 0.45);
       padding: 12px 18px;
       position: sticky;
       top: 0;
       z-index: 40;
-      box-shadow: 0 10px 28px rgba(15, 23, 42, 0.18);
+      box-shadow: 0 10px 28px rgba(15, 23, 42, 0.22);
     }
 
     .header-row {
@@ -172,13 +166,13 @@
       gap: 12px;
     }
 
-    .brand-title { font-size: 1.15rem; font-weight: 800; color: #ffffff; }
-    .brand-sub { font-size: 0.8rem; color: rgba(255, 255, 255, 0.92); }
+    .brand-title { font-size: 1.15rem; font-weight: 900; color: #ffffff; }
+    .brand-sub { font-size: 0.82rem; color: rgba(255, 255, 255, 0.95); }
 
     .clock-pill {
-      background: rgba(255, 255, 255, 0.18);
+      background: rgba(15, 23, 42, 0.32);
       backdrop-filter: blur(10px);
-      border: 1px solid rgba(255, 255, 255, 0.35);
+      border: 1px solid rgba(255, 255, 255, 0.45);
       color: #ffffff;
       padding: 6px 13px;
       border-radius: 14px;
@@ -190,10 +184,9 @@
     }
 
     .ticker-bar {
-      background: rgba(15, 23, 42, 0.86);
-      backdrop-filter: blur(10px);
+      background: #0f172a;
       color: #ffffff;
-      border-bottom: 1px solid rgba(255, 255, 255, 0.16);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.2);
       overflow: hidden;
       white-space: nowrap;
       padding: 8px 0;
@@ -203,8 +196,9 @@
       display: inline-block;
       padding-right: 100%;
       animation: tickerMove 26s linear infinite;
-      color: #a5f3fc;
+      color: #67e8f9;
       font-size: 0.88rem;
+      font-weight: 600;
     }
 
     .ticker-bar:hover .ticker-track { animation-play-state: paused; }
@@ -226,23 +220,23 @@
     }
 
     .tab-btn {
-      background: rgba(255, 255, 255, 0.56);
+      background: rgba(255, 255, 255, 0.78);
       backdrop-filter: blur(10px);
-      color: #1e293b;
-      border: 1px solid rgba(255, 255, 255, 0.78);
+      color: #0f172a;
+      border: 1.5px solid #ffffff;
       padding: 9px 13px;
       border-radius: 14px;
       cursor: pointer;
       font-size: 0.84rem;
-      font-weight: 700;
+      font-weight: 800;
       white-space: nowrap;
-      box-shadow: 0 4px 14px rgba(15, 23, 42, 0.06);
+      box-shadow: 0 4px 14px rgba(15, 23, 42, 0.08);
     }
 
     .tab-btn.active, .tab-btn:hover {
-      background: linear-gradient(125deg, #0f766e 0%, #0284c7 55%, #7c3aed 100%);
+      background: linear-gradient(125deg, #0d9488 0%, #0284c7 55%, #6d28d9 100%);
       color: #ffffff;
-      border-color: rgba(255, 255, 255, 0.5);
+      border-color: #ffffff;
     }
 
     main.container {
@@ -264,14 +258,14 @@
       border-radius: 20px;
       padding: 18px;
       margin-bottom: 16px;
-      box-shadow: 0 12px 30px rgba(15, 23, 42, 0.08);
+      box-shadow: 0 12px 30px rgba(15, 23, 42, 0.1);
     }
 
     .card-title {
       font-size: 1.02rem;
-      font-weight: 800;
+      font-weight: 900;
       margin-bottom: 12px;
-      color: #0e7490;
+      color: #0369a1;
       display: flex;
       justify-content: space-between;
       align-items: center;
@@ -280,24 +274,22 @@
     }
 
     .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 16px; }
-    .grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(225px, 1fr)); gap: 12px; }
 
     label { display: block; font-size: 0.84rem; color: var(--text-muted); margin-bottom: 5px; font-weight: 700; }
 
     input, select, textarea {
       width: 100%;
-      background: rgba(255, 255, 255, 0.78);
-      backdrop-filter: blur(8px);
+      background: rgba(255, 255, 255, 0.92);
       color: #0f172a;
-      border: 1px solid rgba(255, 255, 255, 0.9);
+      border: 1px solid rgba(2, 132, 199, 0.25);
       border-radius: 12px;
       padding: 9px 12px;
       font-size: 0.88rem;
       margin-bottom: 12px;
-      box-shadow: inset 0 1px 3px rgba(15, 23, 42, 0.05);
     }
 
-    input[type="checkbox"] { width: auto; margin-bottom: 0; box-shadow: none; }
+    input[type="checkbox"] { width: auto; margin-bottom: 0; }
 
     .password-wrap { position: relative; display: flex; align-items: center; margin-bottom: 12px; }
     .password-wrap input { margin-bottom: 0; padding-left: 42px; }
@@ -313,23 +305,23 @@
     }
 
     .btn {
-      background: linear-gradient(125deg, #0f766e 0%, #0284c7 55%, #7c3aed 100%);
+      background: linear-gradient(125deg, #0d9488 0%, #0284c7 55%, #6d28d9 100%);
       color: #ffffff;
-      border: 1px solid rgba(255, 255, 255, 0.35);
+      border: 1px solid rgba(255, 255, 255, 0.45);
       border-radius: 12px;
       padding: 9px 14px;
       font-size: 0.85rem;
-      font-weight: 700;
+      font-weight: 800;
       cursor: pointer;
       display: inline-flex;
       align-items: center;
       gap: 6px;
-      box-shadow: 0 6px 16px rgba(2, 132, 199, 0.22);
+      box-shadow: 0 6px 16px rgba(2, 132, 199, 0.24);
     }
 
-    .btn:hover { opacity: 0.94; }
-    .btn-secondary { background: rgba(255, 255, 255, 0.72); backdrop-filter: blur(8px); border: 1px solid rgba(255, 255, 255, 0.9); color: #0f172a; box-shadow: none; }
-    .clock-pill .btn-secondary { background: rgba(255, 255, 255, 0.22); border-color: rgba(255, 255, 255, 0.4); color: #ffffff; }
+    .btn:hover { opacity: 0.95; }
+    .btn-secondary { background: rgba(255, 255, 255, 0.9); border: 1px solid rgba(15, 23, 42, 0.18); color: #0f172a; box-shadow: none; }
+    .clock-pill .btn-secondary { background: rgba(255, 255, 255, 0.24); border-color: rgba(255, 255, 255, 0.5); color: #ffffff; }
     .btn-warn { background: linear-gradient(120deg, #d97706, #ea580c); color: #ffffff; }
     .btn-danger { background: linear-gradient(120deg, #dc2626, #be123c); color: #ffffff; }
     .btn-sm { padding: 5px 10px; font-size: 0.78rem; border-radius: 9px; }
@@ -339,31 +331,31 @@
       padding: 3px 10px;
       border-radius: 999px;
       font-size: 0.76rem;
-      font-weight: 700;
+      font-weight: 800;
     }
 
-    .pill-ok { background: rgba(16, 185, 129, 0.2); color: #065f46; }
-    .pill-warn { background: rgba(245, 158, 11, 0.22); color: #92400e; }
-    .pill-danger { background: rgba(239, 68, 68, 0.2); color: #991b1b; }
-    .pill-info { background: rgba(14, 165, 233, 0.2); color: #075985; }
+    .pill-ok { background: #dcfce7; color: #166534; }
+    .pill-warn { background: #fef3c7; color: #92400e; }
+    .pill-danger { background: #fee2e2; color: #991b1b; }
+    .pill-info { background: #e0f2fe; color: #075985; }
 
     table { width: 100%; border-collapse: collapse; font-size: 0.83rem; }
     th, td { padding: 9px; border-bottom: 1px solid var(--border-soft); text-align: right; vertical-align: top; }
-    th { color: #0f172a; background: rgba(255, 255, 255, 0.55); font-weight: 800; }
+    th { color: #0f172a; background: rgba(255, 255, 255, 0.72); font-weight: 800; }
     .table-wrap { overflow-x: auto; }
 
     .accordion-item {
-      border: 1.5px solid rgba(255, 255, 255, 0.75);
+      border: 1.5px solid var(--border);
       border-radius: 16px;
       margin-bottom: 12px;
-      background: rgba(255, 255, 255, 0.52);
+      background: var(--bg-card);
       backdrop-filter: blur(14px);
       overflow: hidden;
     }
 
     .accordion-head {
       width: 100%;
-      background: rgba(255, 255, 255, 0.65);
+      background: rgba(255, 255, 255, 0.78);
       color: #0f172a;
       border: none;
       padding: 13px 16px;
@@ -382,7 +374,7 @@
     .modal-backdrop {
       position: fixed;
       inset: 0;
-      background: rgba(15, 23, 42, 0.45);
+      background: rgba(15, 23, 42, 0.52);
       backdrop-filter: blur(6px);
       display: none;
       align-items: center;
@@ -394,17 +386,17 @@
     .modal-backdrop.open { display: flex; }
 
     .modal-box {
-      background: rgba(255, 255, 255, 0.88);
+      background: rgba(255, 255, 255, 0.94);
       backdrop-filter: blur(18px);
       color: #0f172a;
-      border: 1.5px solid rgba(255, 255, 255, 0.9);
+      border: 2px solid #ffffff;
       border-radius: 22px;
       padding: 22px;
       max-width: 680px;
       width: 100%;
       max-height: 90vh;
       overflow-y: auto;
-      box-shadow: 0 24px 60px rgba(15, 23, 42, 0.25);
+      box-shadow: 0 24px 60px rgba(15, 23, 42, 0.28);
     }
 
     .toast-box {
@@ -419,9 +411,8 @@
     }
 
     .toast {
-      background: rgba(15, 23, 42, 0.9);
-      backdrop-filter: blur(10px);
-      border: 1px solid rgba(255, 255, 255, 0.35);
+      background: #0f172a;
+      border: 1px solid #38bdf8;
       color: #ffffff;
       padding: 11px 14px;
       border-radius: 14px;
@@ -434,8 +425,8 @@
       display: inline-flex;
       align-items: center;
       gap: 5px;
-      background: rgba(255, 255, 255, 0.72);
-      border: 1px solid rgba(255, 255, 255, 0.9);
+      background: rgba(255, 255, 255, 0.85);
+      border: 1px solid rgba(15, 23, 42, 0.14);
       padding: 6px 10px;
       border-radius: 10px;
       font-size: 0.82rem;
@@ -447,8 +438,8 @@
       align-items: center;
       justify-content: space-between;
       gap: 8px;
-      background: rgba(255, 255, 255, 0.55);
-      border: 1px solid rgba(255, 255, 255, 0.8);
+      background: var(--bg-soft);
+      border: 1px solid var(--border);
       border-radius: 14px;
       padding: 10px 14px;
       margin-bottom: 10px;
@@ -459,8 +450,8 @@
       margin-top: -8px;
       margin-bottom: 10px;
       font-size: 0.78rem;
-      font-weight: 700;
-      color: #0284c7;
+      font-weight: 800;
+      color: #0369a1;
     }
   </style>
 </head>
@@ -470,13 +461,13 @@
     <div class="showcase-card">
       <div class="showcase-top">
         <div>
-          <span class="badge">● Mardani SmartSpace OS • شیشه‌ای ترکیبی مدرن</span>
+          <span class="badge">● Mardani SmartSpace OS • شیشه‌ای ترکیبی زنده</span>
           <h1 id="showcaseTitle" style="font-size:1.75rem; margin-top:10px; color:#0f172a;">سامانه هوشمند مدیریت فضاها، رزرو و دسترسی</h1>
-          <p id="showcaseSub" style="color:var(--text-muted); margin-top:4px;">بیمارستان کودکان مردانی آذر تبریز — مدیریت کلاس‌ها، سالن‌ها، مرکز تحقیقات، دسترسی و گزارش‌ها</p>
+          <p id="showcaseSub" style="color:var(--text-muted); margin-top:4px; font-weight:600;">بیمارستان کودکان مردانی آذر تبریز — مدیریت کلاس‌ها، سالن‌ها، مرکز تحقیقات، دسترسی و گزارش‌ها</p>
         </div>
         <div class="digital-box">
-          <div id="showcaseJalaliDate" style="font-weight:800; font-size:0.95rem; color:#0f766e;"></div>
-          <div id="showcaseDigitalClock" style="font-size:1.15rem; font-weight:800; color:#7c3aed; margin-top:2px;"></div>
+          <div id="showcaseJalaliDate" style="font-weight:900; font-size:0.95rem; color:#0f766e;"></div>
+          <div id="showcaseDigitalClock" style="font-size:1.15rem; font-weight:900; color:#6d28d9; margin-top:2px;"></div>
         </div>
       </div>
 
@@ -487,7 +478,7 @@
         <button type="button" class="btn btn-secondary" id="installPwaBtn" onclick="installPwaApp()" style="display:none;">نصب برنامه</button>
       </div>
 
-      <div class="card" style="background:rgba(255, 255, 255, 0.45); margin-bottom:14px;">
+      <div class="card" style="background:rgba(255, 255, 255, 0.62); margin-bottom:14px;">
         <div class="card-title" style="margin-bottom:8px;">
           <span>جستجوی سریع هوشمند فضا (تایپ یا صوت)</span>
           <button type="button" class="btn btn-sm btn-secondary" onclick="startVoiceSearch()">جستجوی صوتی</button>
@@ -660,7 +651,7 @@
                 </div>
               </div>
 
-              <div id="recurringOptions" style="display:none; background:rgba(255,255,255,0.45); padding:12px; border-radius:14px; margin-bottom:12px; border:1px solid rgba(255,255,255,0.75);">
+              <div id="recurringOptions" style="display:none; background:rgba(255,255,255,0.62); padding:12px; border-radius:14px; margin-bottom:12px; border:1px solid var(--border);">
                 <label>تاریخ پایان دوره</label>
                 <input type="date" id="recurringEndDate" />
 
@@ -691,14 +682,14 @@
                 </div>
               </div>
 
-              <div class="grid-2" style="background:rgba(255,255,255,0.45); padding:12px; border-radius:14px; margin-bottom:12px; border:1px solid rgba(255,255,255,0.75);">
+              <div class="grid-2" style="background:rgba(255,255,255,0.62); padding:12px; border-radius:14px; margin-bottom:12px; border:1px solid var(--border);">
                 <div>
-                  <label style="font-weight:800; color:#0e7490;">درخواست‌های قبل از جلسه</label>
+                  <label style="font-weight:800; color:#0369a1;">درخواست‌های قبل از جلسه</label>
                   <label style="display:flex; gap:6px; align-items:center; cursor:pointer;"><input type="checkbox" id="preClean" /> نظافت و ضدعفونی قبل از جلسه</label>
                   <label style="display:flex; gap:6px; align-items:center; cursor:pointer;"><input type="checkbox" id="preRefresh" /> پذیرایی / آماده‌سازی تجهیزات</label>
                 </div>
                 <div>
-                  <label style="font-weight:800; color:#0e7490;">درخواست‌های بعد از جلسه</label>
+                  <label style="font-weight:800; color:#0369a1;">درخواست‌های بعد از جلسه</label>
                   <label style="display:flex; gap:6px; align-items:center; cursor:pointer;"><input type="checkbox" id="postClean" /> نظافت و ضدعفونی پس از جلسه</label>
                   <label style="display:flex; gap:6px; align-items:center; cursor:pointer;"><input type="checkbox" id="postFault" /> ثبت خرابی / نیاز به سرویس پس از جلسه</label>
                 </div>
@@ -753,7 +744,7 @@
               <button type="button" class="btn btn-sm btn-secondary" onclick="setMapLayer('roadmap')">نمای خیابانی</button>
             </div>
           </div>
-          <div id="satelliteMapWrapper" style="border-radius:16px; overflow:hidden; border:1.5px solid rgba(255,255,255,0.8); height:320px; background:rgba(255,255,255,0.45);">
+          <div style="border-radius:16px; overflow:hidden; border:1.5px solid var(--border); height:320px; background:rgba(255,255,255,0.65);">
             <iframe id="satelliteMapFrame" width="100%" height="100%" style="border:0;" loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe>
           </div>
           <div class="grid-3" id="spaceMapGrid" style="margin-top:14px;"></div>
@@ -1068,10 +1059,10 @@
                 <div>
                   <label>رنگ ترکیبی غالب برنامه</label>
                   <select id="cfgThemeColor" onchange="applyAppTheme(this.value)">
-                    <option value="glassAquaViolet">شیشه‌ای فیروزه‌ای، آبی و بنفش (پیش‌فرض)</option>
-                    <option value="glassCoralGold">شیشه‌ای مرجانی، نارنجی و طلایی</option>
-                    <option value="glassEmeraldCyan">شیشه‌ای زمردی، فیروزه‌ای و آبی</option>
-                    <option value="glassRoseIndigo">شیشه‌ای رز، نیلی و یاسی</option>
+                    <option value="glassVibrant">شیشه‌ای فیروزه‌ای، آبی و بنفش پرانرژی (پیش‌فرض)</option>
+                    <option value="glassWarmSunset">شیشه‌ای مرجانی، نارنجی و کهربایی گرم</option>
+                    <option value="glassEmeraldOcean">شیشه‌ای زمردی، فیروزه‌ای و لاجوردی</option>
+                    <option value="glassBerryViolet">شیشه‌ای رز، بنفش و نیلی</option>
                   </select>
                 </div>
                 <div>
@@ -1084,7 +1075,7 @@
               </div>
               <button type="button" class="btn btn-sm" onclick="saveThemeAndPin()" style="margin-bottom:14px;">ذخیره رنگ و رمز</button>
 
-              <hr style="border-color:rgba(255,255,255,0.6); margin:12px 0;" />
+              <hr style="border-color:var(--border-soft); margin:12px 0;" />
               <div class="card-title">افزودن دکمه یا بخش جدید توسط ادمین</div>
               <div class="grid-3">
                 <div>
@@ -1097,1343 +1088,4 @@
                 <div>
                   <label>عنوان</label>
                   <input type="text" id="customItemTitle" placeholder="عنوان دکمه یا بخش" />
-                </div>
-                <div>
-                  <label>متن یا لینک/پیام</label>
-                  <input type="text" id="customItemContent" placeholder="توضیح یا آدرس" />
-                </div>
-              </div>
-              <button type="button" class="btn btn-sm" onclick="addCustomItem()">افزودن آیتم سفارشی</button>
-              <div id="adminCustomItemsList" style="margin-top:12px;"></div>
-            </div>
-          </div>
-
-          <div class="accordion-item">
-            <button type="button" class="accordion-head" onclick="toggleAccordion(this)">
-              <span>۶. لاگ تغییرات و رویدادها</span>
-              <span>▼</span>
-            </button>
-            <div class="accordion-body">
-              <div id="auditLogsContainer" style="max-height:240px; overflow-y:auto; font-size:0.83rem;"></div>
-            </div>
-          </div>
-        </div>
-      </section>
-    </main>
-  </div>
-
-  <div id="actionModal" class="modal-backdrop" onclick="if(event.target.id==='actionModal') closeActionModal()">
-    <div class="modal-box" onclick="event.stopPropagation()">
-      <div id="actionModalBody"></div>
-      <div style="display:flex; justify-content:flex-end; margin-top:14px;">
-        <button type="button" class="btn btn-secondary" onclick="closeActionModal()">بستن</button>
-      </div>
-    </div>
-  </div>
-
-  <div class="toast-box" id="toastBox"></div>
-
-  <script>
-    const STORAGE_KEY = "MARDANI_SMARTSPACE_OS_GLASS_V4";
-    const todayIso = () => {
-      const d = new Date();
-      return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
-    };
-
-    function toJalali(dateObj) {
-      let gy = dateObj.getFullYear();
-      let gm = dateObj.getMonth() + 1;
-      let gd = dateObj.getDate();
-
-      const g_d_m = [0, 31, 59, 90, 120, 151, 181, 212, 243, 273, 304, 334];
-      let jy = (gy > 1600) ? 979 : 0;
-      gy -= (gy > 1600) ? 1600 : 621;
-      let gy2 = (gm > 2) ? (gy + 1) : gy;
-      let days = (365 * gy) + Math.floor((gy2 + 3) / 4) - Math.floor((gy2 + 99) / 100) + Math.floor((gy2 + 399) / 400) - 80 + gd + g_d_m[gm - 1];
-      jy += 33 * Math.floor(days / 12053);
-      days %= 12053;
-      jy += 4 * Math.floor(days / 1461);
-      days %= 1461;
-      jy += Math.floor((days - 1) / 365);
-      if (days > 365) days = (days - 1) % 365;
-      let jm = (days < 186) ? 1 + Math.floor(days / 31) : 7 + Math.floor((days - 186) / 30);
-      let jd = 1 + ((days < 186) ? (days % 31) : ((days - 186) % 30));
-
-      const months = ["فروردین", "اردیبهشت", "خرداد", "تیر", "مرداد", "شهریور", "مهر", "آبان", "آذر", "دی", "بهمن", "اسفند"];
-      const weekdays = ["یکشنبه", "دوشنبه", "سه‌شنبه", "چهارشنبه", "پنجشنبه", "جمعه", "شنبه"];
-      return { formatted: `${weekdays[dateObj.getDay()]} ${jd} ${months[jm - 1]} ${jy}` };
-    }
-
-    function createDefaultState() {
-      const t = todayIso();
-      return {
-        directEntry: false,
-        firedAlertKeys: [],
-        config: {
-          appTitle: "Mardani SmartSpace OS",
-          appSub: "بیمارستان کودکان مردانی آذر تبریز",
-          theme: "glassAquaViolet",
-          tickerText: "سامانه هوشمند مدیریت فضاها • هر فضا کد ورود روزانه مستقل دارد و کد اختصاصی هر رزرو فقط برای رزروکننده نمایش داده می‌شود.",
-          tickerVisible: true,
-          bufferMinutes: 15,
-          flashEnabled: true,
-          alertConfirmMode: "direct",
-          adminPin: "1405"
-        },
-        spaces: [
-          {
-            id: "sp-cls-1",
-            name: "کلاس ۱",
-            capacity: 60,
-            equipment: "کامپیوتر، تلویزیون، وایت‌برد، اینترنت، میز و صندلی (قرمز دسته‌دار، متراژ ۸۰)",
-            privacy: "عمومی",
-            approval: "direct",
-            physicalKey: false,
-            active: true,
-            rule: "طبقه اول • تحویل فضا در زمان مقرر"
-          },
-          {
-            id: "sp-cls-2",
-            name: "کلاس ۲",
-            capacity: 21,
-            equipment: "میز استاد و صندلی، وایت‌برد (چوبی دسته‌دار، متراژ ۳۰)",
-            privacy: "عمومی",
-            approval: "direct",
-            physicalKey: false,
-            active: true,
-            rule: "طبقه اول • تحویل فضا در زمان مقرر"
-          },
-          {
-            id: "sp-cls-3",
-            name: "کلاس ۳",
-            capacity: 30,
-            equipment: "تلویزیون، وایت‌برد، کامپیوتر، میز و صندلی، اینترنت (قرمز چرخ‌دار و دسته‌دار، متراژ ۳۰)",
-            privacy: "عمومی",
-            approval: "direct",
-            physicalKey: false,
-            active: true,
-            rule: "طبقه اول • تحویل فضا در زمان مقرر"
-          },
-          {
-            id: "sp-cls-4",
-            name: "کلاس ۴",
-            capacity: 30,
-            equipment: "تلویزیون، وایت‌برد، کامپیوتر، میز و صندلی، اینترنت (قرمز چرمی بدون دسته، متراژ ۳۰)",
-            privacy: "عمومی",
-            approval: "direct",
-            physicalKey: false,
-            active: true,
-            rule: "طبقه دوم • تحویل فضا در زمان مقرر"
-          },
-          {
-            id: "sp-cls-5",
-            name: "کلاس ۵",
-            capacity: 20,
-            equipment: "تلویزیون، وایت‌برد، کامپیوتر، میز و صندلی، اینترنت (چوبی دسته‌دار، متراژ ۳۰)",
-            privacy: "عمومی",
-            approval: "direct",
-            physicalKey: false,
-            active: true,
-            rule: "طبقه سوم • تحویل فضا در زمان مقرر"
-          },
-          {
-            id: "sp-cls-6",
-            name: "کلاس ۶ (مهارت‌های بالینی)",
-            capacity: 23,
-            equipment: "تلویزیون، وایت‌برد، کامپیوتر، میز ۲ عدد، اینترنت (قرمز چرمی و پایه فلزی، متراژ ۳۰)",
-            privacy: "عمومی",
-            approval: "approval",
-            physicalKey: false,
-            active: true,
-            rule: "طبقه سوم • رعایت اصول ایمنی و ضدعفونی بالینی"
-          },
-          {
-            id: "sp-conf-1",
-            name: "سالن کنفرانس شماره ۱",
-            capacity: 80,
-            equipment: "در حال احداث (متراژ ۱۱۰)",
-            privacy: "عمومی",
-            approval: "approval",
-            physicalKey: false,
-            active: false,
-            rule: "طبقه اول • در حال احداث"
-          },
-          {
-            id: "sp-conf-2",
-            name: "سالن کنفرانس شماره ۲",
-            capacity: 24,
-            equipment: "تلویزیون، کامپیوتر، میز و صندلی، اینترنت (مشکی جکدار، متراژ ۵۰)",
-            privacy: "عمومی",
-            approval: "direct",
-            physicalKey: false,
-            active: true,
-            rule: "طبقه اول • هماهنگی جلسه"
-          },
-          {
-            id: "sp-conf-3",
-            name: "سالن کنفرانس شماره ۳",
-            capacity: 16,
-            equipment: "تلویزیون، میز و صندلی، کامپیوتر، اینترنت (مشکی جکدار، متراژ ۴۰)",
-            privacy: "عمومی",
-            approval: "direct",
-            physicalKey: false,
-            active: true,
-            rule: "طبقه اول • هماهنگی جلسه"
-          },
-          {
-            id: "sp-amphi",
-            name: "آمفی تئاتر",
-            capacity: 240,
-            equipment: "ویدئو پروژکتور، تلویزیون ۶ دستگاه، آمپلی‌فایر به همراه ۶ میکروفون، پرده نمایش، لپ‌تاپ، اینترنت (پارچه‌ای ثابت، متراژ ۱۰۰۰)",
-            privacy: "عمومی",
-            approval: "approval",
-            physicalKey: false,
-            active: false,
-            rule: "طبقه سوم • غیرفعال موقت به دلیل برگزاری امتحان"
-          },
-          {
-            id: "sp-research",
-            name: "اتاق جلسات / مرکز تحقیقات",
-            capacity: 40,
-            equipment: "پرژکتور، ۴۰ صندلی، میز کنفرانس، لپ‌تاپ، اینترنت",
-            privacy: "عمومی",
-            approval: "direct",
-            physicalKey: false,
-            active: true,
-            rule: "طبقه دوم، کنار سالن انتظار اتاق عمل"
-          }
-        ],
-        unitProfiles: [
-          { unit: "آموزش پزشکی", defaultCap: 25 },
-          { unit: "مرکز تحقیقات", defaultCap: 40 },
-          { unit: "بخش رادیولوژی", defaultCap: 15 },
-          { unit: "پرستاری", defaultCap: 20 }
-        ],
-        blackoutDates: [],
-        bookings: [
-          {
-            id: "TRK-1001",
-            groupId: null,
-            accessCode: "4829",
-            spaceId: "sp-cls-1",
-            date: t,
-            start: "08:00",
-            end: "10:00",
-            requester: "دکتر کاظمی",
-            nationalId: "1370000001",
-            phone: "09141111111",
-            unit: "آموزش پزشکی",
-            attendees: 25,
-            priority: "normal",
-            topic: "کارگاه آموزشی صبحگاهی",
-            notes: "",
-            status: "تاییدشده",
-            attendance: "ثبت‌نشده"
-          }
-        ],
-        waitlist: [],
-        tickets: [],
-        customItems: [],
-        logs: [{ time: new Date().toLocaleString("fa-IR"), text: "راه‌اندازی سامانه Mardani SmartSpace OS" }]
-      };
-    }
-
-    let state = loadState();
-    let deferredInstallPrompt = null;
-
-    function loadState() {
-      try {
-        const raw = localStorage.getItem(STORAGE_KEY);
-        if (!raw) return createDefaultState();
-        const p = JSON.parse(raw);
-        return { ...createDefaultState(), ...p, config: { ...createDefaultState().config, ...(p.config || {}) } };
-      } catch {
-        return createDefaultState();
-      }
-    }
-
-    function saveState() {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
-    }
-
-    function addLog(text) {
-      state.logs.unshift({ time: new Date().toLocaleString("fa-IR"), text });
-      if (state.logs.length > 200) state.logs.length = 200;
-      saveState();
-    }
-
-    function showToast(msg) {
-      const box = document.getElementById("toastBox");
-      const el = document.createElement("div");
-      el.className = "toast";
-      el.textContent = msg;
-      box.appendChild(el);
-      setTimeout(() => el.remove(), 4200);
-    }
-
-    function togglePasswordEye(inputId, btn) {
-      const inp = document.getElementById(inputId);
-      if (!inp) return;
-      if (inp.type === "password") {
-        inp.type = "text";
-        btn.textContent = "🙈";
-      } else {
-        inp.type = "password";
-        btn.textContent = "👁";
-      }
-    }
-
-    (function initPwa() {
-      const manifest = {
-        name: "Mardani SmartSpace OS",
-        short_name: "SmartSpace",
-        start_url: "./",
-        display: "standalone",
-        background_color: "#e0f7fa",
-        theme_color: "#0891b2",
-        dir: "rtl",
-        lang: "fa"
-      };
-      document.getElementById("pwaManifestLink").href = URL.createObjectURL(
-        new Blob([JSON.stringify(manifest)], { type: "application/manifest+json" })
-      );
-      window.addEventListener("beforeinstallprompt", (e) => {
-        e.preventDefault();
-        deferredInstallPrompt = e;
-        const btn = document.getElementById("installPwaBtn");
-        if (btn) btn.style.display = "inline-flex";
-      });
-    })();
-
-    async function installPwaApp() {
-      if (!deferredInstallPrompt) return;
-      deferredInstallPrompt.prompt();
-      await deferredInstallPrompt.userChoice;
-      deferredInstallPrompt = null;
-      document.getElementById("installPwaBtn").style.display = "none";
-    }
-
-    const THEMES = {
-      glassAquaViolet: {
-        header: "linear-gradient(125deg, #0f766e 0%, #0284c7 48%, #7c3aed 100%)",
-        solid: "#0284c7",
-        appBg: "radial-gradient(circle at 12% 15%, rgba(6, 182, 212, 0.28), transparent 38%), radial-gradient(circle at 88% 20%, rgba(139, 92, 246, 0.24), transparent 40%), radial-gradient(circle at 50% 90%, rgba(16, 185, 129, 0.22), transparent 45%), linear-gradient(145deg, #e0f7fa 0%, #ede9fe 52%, #fef3c7 100%)"
-      },
-      glassCoralGold: {
-        header: "linear-gradient(125deg, #e11d48 0%, #ea580c 52%, #d97706 100%)",
-        solid: "#ea580c",
-        appBg: "radial-gradient(circle at 15% 15%, rgba(244, 63, 94, 0.24), transparent 40%), radial-gradient(circle at 85% 25%, rgba(245, 158, 11, 0.26), transparent 42%), radial-gradient(circle at 50% 88%, rgba(56, 189, 248, 0.2), transparent 45%), linear-gradient(145deg, #ffe4e6 0%, #ffedd5 52%, #fef9c3 100%)"
-      },
-      glassEmeraldCyan: {
-        header: "linear-gradient(125deg, #059669 0%, #0891b2 52%, #2563eb 100%)",
-        solid: "#059669",
-        appBg: "radial-gradient(circle at 15% 18%, rgba(16, 185, 129, 0.25), transparent 40%), radial-gradient(circle at 85% 20%, rgba(14, 165, 233, 0.25), transparent 42%), radial-gradient(circle at 55% 88%, rgba(168, 85, 247, 0.18), transparent 45%), linear-gradient(145deg, #d1fae5 0%, #e0f2fe 52%, #f3e8ff 100%)"
-      },
-      glassRoseIndigo: {
-        header: "linear-gradient(125deg, #be185d 0%, #7c3aed 52%, #2563eb 100%)",
-        solid: "#7c3aed",
-        appBg: "radial-gradient(circle at 15% 15%, rgba(236, 72, 153, 0.22), transparent 40%), radial-gradient(circle at 85% 22%, rgba(99, 102, 241, 0.24), transparent 42%), radial-gradient(circle at 50% 88%, rgba(45, 212, 191, 0.2), transparent 45%), linear-gradient(145deg, #fce7f3 0%, #e0e7ff 52%, #ccfbf1 100%)"
-      }
-    };
-
-    function applyAppTheme(themeName) {
-      const t = THEMES[themeName] || THEMES.glassAquaViolet;
-      state.config.theme = themeName;
-      document.documentElement.style.setProperty("--header-bg", t.header);
-      document.documentElement.style.setProperty("--header-solid", t.solid);
-      document.documentElement.style.setProperty("--app-bg", t.appBg);
-      document.getElementById("metaThemeColor").setAttribute("content", t.solid);
-      saveState();
-    }
-
-    function enterApp(rememberDirect, targetTab) {
-      if (rememberDirect) {
-        state.directEntry = true;
-        saveState();
-      }
-      document.getElementById("showcaseView").style.display = "none";
-      document.getElementById("appShell").classList.add("active");
-      if (targetTab) {
-        switchTab(targetTab);
-      } else {
-        refreshAllViews();
-      }
-    }
-
-    function backToShowcase() {
-      state.directEntry = false;
-      saveState();
-      document.getElementById("appShell").classList.remove("active");
-      document.getElementById("showcaseView").style.display = "flex";
-      renderShowcase();
-    }
-
-    function exitProgram() {
-      backToShowcase();
-      showToast("از محیط داخلی برنامه خارج شدید.");
-    }
-
-    function switchTab(tabName) {
-      document.querySelectorAll(".tab-btn").forEach(b => b.classList.toggle("active", b.dataset.tab === tabName));
-      document.querySelectorAll(".section-view").forEach(s => s.classList.toggle("active", s.id === "tab-" + tabName));
-      refreshAllViews();
-    }
-
-    function toggleAccordion(btn) {
-      btn.parentElement.classList.toggle("open");
-    }
-
-    function toMinutes(hhmm) {
-      const [h, m] = hhmm.split(":").map(Number);
-      return h * 60 + m;
-    }
-
-    function nowMinutes() {
-      const n = new Date();
-      return n.getHours() * 60 + n.getMinutes();
-    }
-
-    function getSpace(id) {
-      return state.spaces.find(s => s.id === id) || {
-        id, name: "فضای حذف‌شده", capacity: 0, equipment: "-", privacy: "عمومی", approval: "direct", physicalKey: false, active: false, rule: ""
-      };
-    }
-
-    function getDailyRoomCode(spaceId, dateStr) {
-      const seed = `${spaceId}_${dateStr || todayIso()}`;
-      let h = 0;
-      for (let i = 0; i < seed.length; i++) h = (h * 31 + seed.charCodeAt(i)) % 9000;
-      return String(1000 + h);
-    }
-
-    function updateTimeHints() {
-      const dVal = document.getElementById("bookingDate")?.value;
-      const jHint = document.getElementById("bookingJalaliHint");
-      if (dVal && jHint) {
-        jHint.textContent = "شمسی: " + toJalali(new Date(dVal + "T00:00:00")).formatted;
-      }
-      const stVal = document.getElementById("bookingStart")?.value || "";
-      const enVal = document.getElementById("bookingEnd")?.value || "";
-      const stHint = document.getElementById("bookingStart24Hint");
-      const enHint = document.getElementById("bookingEnd24Hint");
-      if (stHint) stHint.textContent = `ساعت ۲۴ ساعته: ${stVal}`;
-      if (enHint) enHint.textContent = `ساعت ۲۴ ساعته: ${enVal}`;
-    }
-
-    function checkConflict(spaceId, dateStr, startStr, endStr, ignoreBookingId) {
-      const sp = getSpace(spaceId);
-      if (!sp.active) return { conflict: true, reason: `فضای «${sp.name}» غیرفعال است.` };
-      const bo = state.blackoutDates.find(b => b.date === dateStr);
-      if (bo) return { conflict: true, reason: `تاریخ ${dateStr} مسدود است (${bo.reason || "تعطیل/مسدود"}).` };
-
-      const buf = Number(state.config.bufferMinutes || 0);
-      const reqStart = toMinutes(startStr) - buf;
-      const reqEnd = toMinutes(endStr) + buf;
-
-      for (const b of state.bookings) {
-        if (b.id === ignoreBookingId || b.spaceId !== spaceId || b.date !== dateStr || b.status === "لغوشده") continue;
-        if (reqStart < toMinutes(b.end) && reqEnd > toMinutes(b.start)) {
-          return { conflict: true, reason: `تداخل (با بافر ${buf} دقیقه) با رزرو «${b.topic}» (${b.start} - ${b.end})`, conflictingBooking: b };
-        }
-      }
-      return { conflict: false };
-    }
-
-    function findAlternativeSuggestion(dateStr, startStr, endStr, excludeSpaceId) {
-      for (const sp of state.spaces) {
-        if (!sp.active || sp.id === excludeSpaceId) continue;
-        if (!checkConflict(sp.id, dateStr, startStr, endStr).conflict) {
-          return { type: "space", space: sp, date: dateStr, start: startStr, end: endStr };
-        }
-      }
-      const dur = Math.max(30, toMinutes(endStr) - toMinutes(startStr));
-      for (let m = toMinutes(endStr) + Number(state.config.bufferMinutes || 15); m + dur <= 20 * 60; m += 30) {
-        const st = `${String(Math.floor(m / 60)).padStart(2, "0")}:${String(m % 60).padStart(2, "0")}`;
-        const em = m + dur;
-        const en = `${String(Math.floor(em / 60)).padStart(2, "0")}:${String(em % 60).padStart(2, "0")}`;
-        if (!checkConflict(excludeSpaceId, dateStr, st, en).conflict) {
-          return { type: "time", space: getSpace(excludeSpaceId), date: dateStr, start: st, end: en };
-        }
-      }
-      return null;
-    }
-
-    function openActionModal(html) {
-      document.getElementById("actionModalBody").innerHTML = html;
-      document.getElementById("actionModal").classList.add("open");
-    }
-
-    function closeActionModal() {
-      document.getElementById("actionModal").classList.remove("open");
-    }
-
-    function renderSpaceRuleBox() {
-      const spId = document.getElementById("bookingSpaceId").value;
-      const sp = getSpace(spId);
-      document.getElementById("spaceRulePreview").textContent =
-        `${sp.name} • ظرفیت: ${sp.capacity} نفر • ${sp.privacy} • ${sp.approval === "approval" ? "نیاز به تایید" : "رزرو مستقیم"} • ${sp.physicalKey ? "کلید فیزیکی فعال" : "کد ورود روزانه"} • ${sp.rule || ""}`;
-    }
-
-    function renderBufferPreview() {
-      const spId = document.getElementById("bookingSpaceId").value;
-      const d = document.getElementById("bookingDate").value;
-      const st = document.getElementById("bookingStart").value;
-      const en = document.getElementById("bookingEnd").value;
-      const box = document.getElementById("bufferWarningBox");
-      if (!spId || !d || !st || !en) return;
-      const chk = checkConflict(spId, d, st, en);
-      if (chk.conflict) {
-        box.innerHTML = `<div class="pill pill-danger" style="display:block; padding:10px; border-radius:12px;">${chk.reason}</div>`;
-      } else {
-        box.innerHTML = `<div class="pill pill-ok" style="display:block; padding:10px; border-radius:12px;">بازه انتخاب‌شده با بافر ${state.config.bufferMinutes} دقیقه در دسترس است.</div>`;
-      }
-    }
-
-    function toggleRecurringInputs() {
-      const m = document.getElementById("bookingMode").value;
-      document.getElementById("recurringOptions").style.display = m === "single" ? "none" : "block";
-      document.getElementById("weekdaysBox").style.display = m === "weekdays" ? "block" : "none";
-      document.getElementById("monthRangeBox").style.display = m === "monthRange" ? "block" : "none";
-    }
-
-    function applyUnitProfile() {
-      const val = document.getElementById("unitProfileSelect").value;
-      const p = state.unitProfiles.find(u => u.unit === val);
-      if (p) {
-        document.getElementById("bookingUnit").value = p.unit;
-        document.getElementById("bookingAttendees").value = p.defaultCap;
-      }
-    }
-
-    function submitBooking(e) {
-      e.preventDefault();
-      const spaceId = document.getElementById("bookingSpaceId").value;
-      const sp = getSpace(spaceId);
-      const requester = document.getElementById("bookingRequester").value.trim();
-      const unit = document.getElementById("bookingUnit").value.trim();
-      const nationalId = document.getElementById("bookingNationalId").value.trim();
-      const phone = document.getElementById("bookingPhone").value.trim();
-      const attendees = Number(document.getElementById("bookingAttendees").value || 1);
-      const priority = document.getElementById("bookingPriority").value;
-      const topic = document.getElementById("bookingTopic").value.trim();
-      const dateStr = document.getElementById("bookingDate").value;
-      const startStr = document.getElementById("bookingStart").value;
-      const endStr = document.getElementById("bookingEnd").value;
-      const mode = document.getElementById("bookingMode").value;
-      const notes = document.getElementById("bookingNotes").value.trim();
-
-      if (!sp.active) {
-        showToast("این فضا در حال حاضر غیرفعال است.");
-        return;
-      }
-      if (toMinutes(endStr) <= toMinutes(startStr)) {
-        showToast("ساعت پایان باید بعد از ساعت شروع باشد.");
-        return;
-      }
-
-      const dates = [];
-      if (mode === "single") {
-        dates.push(dateStr);
-      } else {
-        const endD = document.getElementById("recurringEndDate").value || dateStr;
-        let cur = new Date(dateStr + "T00:00:00");
-        const last = new Date(endD + "T00:00:00");
-        const wds = Array.from(document.querySelectorAll(".wd-chk:checked")).map(c => Number(c.value));
-        const dFrom = Math.max(1, Math.min(31, Number(document.getElementById("monthDayFrom").value || 1)));
-        const dTo = Math.max(dFrom, Math.min(31, Number(document.getElementById("monthDayTo").value || 31)));
-        while (cur <= last) {
-          const iso = `${cur.getFullYear()}-${String(cur.getMonth() + 1).padStart(2, "0")}-${String(cur.getDate()).padStart(2, "0")}`;
-          if (mode === "weekdays" && wds.includes(cur.getDay())) dates.push(iso);
-          if (mode === "monthRange" && cur.getDate() >= dFrom && cur.getDate() <= dTo) dates.push(iso);
-          cur.setDate(cur.getDate() + 1);
-        }
-      }
-
-      const conflicts = [];
-      const validDates = [];
-      for (const d of dates) {
-        const chk = checkConflict(spaceId, d, startStr, endStr);
-        if (chk.conflict) conflicts.push({ date: d, reason: chk.reason, conflictingBooking: chk.conflictingBooking });
-        else validDates.push(d);
-      }
-
-      if (!validDates.length) {
-        const sug = findAlternativeSuggestion(dateStr, startStr, endStr, spaceId);
-        openActionModal(`
-          <h3 style="color:var(--danger); margin-bottom:10px;">تداخل زمانی / عدم امکان ثبت</h3>
-          <p>${conflicts[0]?.reason || "بازه انتخاب‌شده در دسترس نیست."}</p>
-          ${sug ? `
-            <div style="background:rgba(255,255,255,0.65); padding:12px; border-radius:12px; margin-top:12px; border:1px solid rgba(255,255,255,0.85);">
-              <strong>پیشنهاد جایگزین:</strong> ${sug.space.name} در تاریخ ${toJalali(new Date(sug.date + "T00:00:00")).formatted} ساعت ${sug.start} تا ${sug.end}
-              <div style="margin-top:8px;">
-                <button type="button" class="btn btn-sm" onclick="applySuggestionAndClose('${sug.space.id}','${sug.date}','${sug.start}','${sug.end}')">اعمال این پیشنهاد جایگزین</button>
-              </div>
-            </div>
-          ` : ""}
-        `);
-        return;
-      }
-
-      if (priority === "emergency") {
-        for (const c of conflicts) {
-          if (c.conflictingBooking) {
-            const alt = findAlternativeSuggestion(c.date, c.conflictingBooking.start, c.conflictingBooking.end, c.conflictingBooking.spaceId);
-            if (alt) {
-              c.conflictingBooking.spaceId = alt.space.id;
-              c.conflictingBooking.date = alt.date;
-              c.conflictingBooking.start = alt.start;
-              c.conflictingBooking.end = alt.end;
-              c.conflictingBooking.notes = (c.conflictingBooking.notes ? c.conflictingBooking.notes + " | " : "") + "جابه‌جایی به دلیل جلسه اضطراری";
-              addLog(`جابه‌جایی خودکار رزرو ${c.conflictingBooking.id} به ${alt.space.name} (${alt.start}-${alt.end}) به علت جلسه اضطراری`);
-            } else {
-              c.conflictingBooking.status = "نیاز به هماهنگی اضطراری";
-            }
-          }
-        }
-      }
-
-      const groupId = dates.length > 1 ? "GRP-" + Math.floor(1000 + Math.random() * 9000) : null;
-      const created = [];
-      for (const d of validDates) {
-        const b = {
-          id: "TRK-" + Math.floor(1000 + Math.random() * 9000),
-          groupId,
-          accessCode: String(Math.floor(1000 + Math.random() * 9000)),
-          spaceId,
-          date: d,
-          start: startStr,
-          end: endStr,
-          requester,
-          nationalId,
-          phone,
-          unit,
-          attendees,
-          priority,
-          topic,
-          notes,
-          status: sp.approval === "approval" ? "در انتظار تایید" : "تاییدشده",
-          attendance: "ثبت‌نشده"
-        };
-        state.bookings.unshift(b);
-        created.push(b);
-      }
-
-      if (document.getElementById("preClean").checked) {
-        state.tickets.unshift({ id: "TK-" + Math.floor(100 + Math.random() * 900), spaceId, type: "نظافت و ضدعفونی", desc: `قبل از جلسه: ${topic}`, status: "در حال انجام" });
-      }
-      if (document.getElementById("preRefresh").checked) {
-        state.tickets.unshift({ id: "TK-" + Math.floor(100 + Math.random() * 900), spaceId, type: "پذیرایی", desc: `قبل از جلسه: ${topic}`, status: "در حال انجام" });
-      }
-      if (document.getElementById("postClean").checked) {
-        state.tickets.unshift({ id: "TK-" + Math.floor(100 + Math.random() * 900), spaceId, type: "نظافت و ضدعفونی", desc: `پس از جلسه: ${topic}`, status: "در حال انجام" });
-      }
-      if (document.getElementById("postFault").checked) {
-        state.tickets.unshift({ id: "TK-" + Math.floor(100 + Math.random() * 900), spaceId, type: "خرابی تجهیزات", desc: `گزارش پس از جلسه: ${topic}`, status: "در حال انجام" });
-      }
-
-      saveState();
-      addLog(`ثبت ${created.length} رزرو توسط ${requester} در ${sp.name}`);
-      document.getElementById("myLookupInput").value = created[0].id;
-      refreshAllViews();
-
-      const first = created[0];
-      openActionModal(`
-        <h3 style="color:var(--ok); margin-bottom:10px;">رزرو با موفقیت ثبت شد</h3>
-        <p><strong>تعداد جلسات ثبت‌شده:</strong> ${created.length} ${conflicts.length ? `(${conflicts.length} روز تداخل داشت)` : ""}</p>
-        <p><strong>کد رهگیری:</strong> <span class="pill pill-info">${first.id}</span></p>
-        <p><strong>کد ورود اختصاصی رزروکننده:</strong> <span class="pill pill-ok">${first.accessCode}</span></p>
-        <p><strong>فضا و زمان:</strong> ${sp.name} • ${toJalali(new Date(first.date + "T00:00:00")).formatted} (${first.start} - ${first.end})</p>
-      `);
-    }
-
-    function applySuggestionAndClose(spaceId, d, st, en) {
-      document.getElementById("bookingSpaceId").value = spaceId;
-      document.getElementById("bookingDate").value = d;
-      document.getElementById("bookingStart").value = st;
-      document.getElementById("bookingEnd").value = en;
-      closeActionModal();
-      updateTimeHints();
-      renderSpaceRuleBox();
-      renderBufferPreview();
-      showToast("پیشنهاد جایگزین در فرم اعمال شد.");
-    }
-
-    function editBookingPrompt(id) {
-      const b = state.bookings.find(x => x.id === id);
-      if (!b) return;
-      const newTopic = prompt("موضوع جدید جلسه:", b.topic);
-      if (newTopic === null) return;
-      const newStart = prompt("ساعت شروع (HH:MM):", b.start);
-      if (!newStart) return;
-      const newEnd = prompt("ساعت پایان (HH:MM):", b.end);
-      if (!newEnd) return;
-      if (checkConflict(b.spaceId, b.date, newStart, newEnd, b.id).conflict) {
-        showToast("ساعت جدید تداخل دارد.");
-        return;
-      }
-      b.topic = newTopic.trim() || b.topic;
-      b.start = newStart.trim();
-      b.end = newEnd.trim();
-      saveState();
-      addLog(`ویرایش رزرو ${b.id}`);
-      refreshAllViews();
-      showToast("رزرو ویرایش شد.");
-    }
-
-    function deleteBooking(id) {
-      state.bookings = state.bookings.filter(x => x.id !== id);
-      saveState();
-      addLog(`حذف رزرو ${id}`);
-      refreshAllViews();
-      showToast("رزرو حذف شد.");
-    }
-
-    function deleteGroupAll(groupId) {
-      state.bookings = state.bookings.filter(x => x.groupId !== groupId);
-      saveState();
-      addLog(`حذف کل گروه رزرو ${groupId}`);
-      refreshAllViews();
-      showToast("کل گروه رزرو حذف شد.");
-    }
-
-    function renderMyBookings() {
-      const q = (document.getElementById("myLookupInput")?.value || "").trim();
-      const list = q ? state.bookings.filter(b => b.id.includes(q) || b.phone.includes(q)) : state.bookings.slice(0, 10);
-      document.getElementById("myBookingsBody").innerHTML = list.map(b => {
-        const sp = getSpace(b.spaceId);
-        return `
-          <tr>
-            <td><strong>${b.id}</strong></td>
-            <td><span class="pill pill-ok">${b.accessCode}</span></td>
-            <td>${sp.name}<br/><span style="color:var(--text-muted);">${toJalali(new Date(b.date + "T00:00:00")).formatted}</span></td>
-            <td>${b.start} - ${b.end}<br/>${b.topic}</td>
-            <td><span class="pill pill-info">${b.status}</span></td>
-            <td style="white-space:nowrap;">
-              <button type="button" class="btn btn-sm btn-secondary" onclick="editBookingPrompt('${b.id}')">ویرایش</button>
-              <button type="button" class="btn btn-sm btn-danger" onclick="deleteBooking('${b.id}')">حذف</button>
-            </td>
-          </tr>
-        `;
-      }).join("") || `<tr><td colspan="6">رزروی یافت نشد.</td></tr>`;
-
-      const groups = {};
-      state.bookings.filter(b => b.groupId).forEach(b => {
-        if (!groups[b.groupId]) groups[b.groupId] = [];
-        groups[b.groupId].push(b);
-      });
-      const gEntries = Object.entries(groups);
-      document.getElementById("groupBookingsContainer").innerHTML = gEntries.length ? gEntries.map(([gid, items]) => `
-        <div class="card" style="background:rgba(255,255,255,0.45); margin-bottom:12px;">
-          <div class="card-title">
-            <span>گروه ${gid} • ${items[0].topic} (${items.length} جلسه فعال)</span>
-            <div style="display:flex; gap:6px;">
-              <button type="button" class="btn btn-sm btn-secondary" onclick="editBookingPrompt('${items[0].id}')">ویرایش</button>
-              <button type="button" class="btn btn-sm btn-danger" onclick="deleteGroupAll('${gid}')">حذف کل گروه</button>
-            </div>
-          </div>
-          ${items.map(it => `
-            <div class="custom-item-row">
-              <span style="font-size:0.84rem;">${getSpace(it.spaceId).name} • ${toJalali(new Date(it.date + "T00:00:00")).formatted} (${it.start}-${it.end}) • رهگیری: ${it.id}</span>
-              <button type="button" class="btn btn-sm btn-danger" onclick="deleteBooking('${it.id}')">حذف این جلسه</button>
-            </div>
-          `).join("")}
-        </div>
-      `).join("") : `<p style="color:var(--text-muted); font-size:0.85rem;">رزرو گروهی فعالی ثبت نشده است.</p>`;
-
-      document.getElementById("publicBookingsBody").innerHTML = state.bookings.map(b => `
-        <tr>
-          <td>${b.id}</td>
-          <td>${getSpace(b.spaceId).name}</td>
-          <td>${toJalali(new Date(b.date + "T00:00:00")).formatted}</td>
-          <td>${b.start} - ${b.end}</td>
-          <td>${b.unit} — ${b.topic}</td>
-          <td><span class="pill ${b.priority === "emergency" ? "pill-danger" : "pill-ok"}">${b.priority === "emergency" ? "اضطراری" : b.status}</span></td>
-        </tr>
-      `).join("");
-    }
-
-    function addWaitlistItem(e) {
-      e.preventDefault();
-      state.waitlist.unshift({
-        id: "WL-" + Math.floor(100 + Math.random() * 900),
-        spaceId: document.getElementById("wlSpaceId").value,
-        date: document.getElementById("wlDate").value,
-        start: document.getElementById("wlStart").value,
-        end: document.getElementById("wlEnd").value,
-        requester: document.getElementById("wlRequester").value.trim()
-      });
-      saveState();
-      renderWaitlist();
-      showToast("در فهرست انتظار ثبت شد.");
-    }
-
-    function renderWaitlist() {
-      document.getElementById("waitlistContainer").innerHTML = state.waitlist.length ? state.waitlist.map(w => `
-        <div class="custom-item-row">
-          <span style="font-size:0.84rem;"><strong>${getSpace(w.spaceId).name}</strong> • ${w.date} (${w.start}-${w.end}) • ${w.requester}</span>
-          <button type="button" class="btn btn-sm btn-danger" onclick="state.waitlist=state.waitlist.filter(x=>x.id!=='${w.id}');saveState();renderWaitlist();">حذف</button>
-        </div>
-      `).join("") : `<p style="color:var(--text-muted); font-size:0.85rem;">موردی در فهرست انتظار نیست.</p>`;
-    }
-
-    function renderTodayAndOrBoard() {
-      const t = todayIso();
-      const nowM = nowMinutes();
-      const dayB = state.bookings.filter(b => b.date === t && b.status !== "لغوشده");
-      const ongoing = dayB.filter(b => toMinutes(b.start) <= nowM && nowM < toMinutes(b.end));
-      const upcoming = dayB.filter(b => toMinutes(b.start) > nowM);
-
-      document.getElementById("orBoardGrid").innerHTML = state.spaces.map(sp => {
-        const curB = ongoing.find(b => b.spaceId === sp.id);
-        const openTk = state.tickets.find(tk => tk.spaceId === sp.id && tk.status !== "انجام‌شده");
-        let phase = "آزاد و آماده";
-        let pillCls = "pill-ok";
-        if (!sp.active) { phase = "غیرفعال"; pillCls = "pill-danger"; }
-        else if (curB) {
-          phase = `در حال برگزاری (${curB.topic})`;
-          pillCls = "pill-info";
-          const rem = toMinutes(curB.end) - nowM;
-          if (rem <= 10 && rem >= 0) triggerSessionEndAlert(curB, sp, rem);
-        } else if (openTk) {
-          phase = `در حال آماده‌سازی / ${openTk.type}`;
-          pillCls = "pill-warn";
-        }
-        return `
-          <div class="card" style="background:rgba(255,255,255,0.48); margin:0;">
-            <div class="card-title">
-              <span>${sp.name}</span>
-              <span class="pill ${pillCls}">${phase}</span>
-            </div>
-            <div style="font-size:0.83rem; color:var(--text-muted);">
-              ${curB ? `رزروکننده: ${curB.requester} (${curB.start} - ${curB.end})` : (sp.rule || "منتظر رزرو یا جلسه بعدی")}
-            </div>
-          </div>
-        `;
-      }).join("");
-
-      document.getElementById("todayOngoingList").innerHTML = ongoing.length
-        ? ongoing.map(b => `<div style="padding:8px 0; border-bottom:1px solid var(--border-soft); font-size:0.85rem;"><strong>${getSpace(b.spaceId).name}</strong>: ${b.topic} (${b.start}-${b.end})</div>`).join("")
-        : `<p style="color:var(--text-muted); font-size:0.85rem;">جلسه فعالی در حال برگزاری نیست.</p>`;
-
-      document.getElementById("todayUpcomingList").innerHTML = upcoming.length
-        ? upcoming.map(b => `<div style="padding:8px 0; border-bottom:1px solid var(--border-soft); font-size:0.85rem;"><strong>${b.start}</strong> — ${getSpace(b.spaceId).name} (${b.topic})</div>`).join("")
-        : `<p style="color:var(--text-muted); font-size:0.85rem;">جلسه پیشِ‌رویی باقی نمانده است.</p>`;
-
-      document.getElementById("todayFreeSpacesList").innerHTML = state.spaces
-        .filter(sp => sp.active && !ongoing.some(b => b.spaceId === sp.id))
-        .map(sp => `<div style="padding:8px 0; border-bottom:1px solid var(--border-soft); font-size:0.85rem;"><strong>${sp.name}</strong> <span class="pill pill-ok">آزاد</span></div>`).join("");
-    }
-
-    function triggerSessionEndAlert(booking, space, remMinutes) {
-      const key = `${todayIso()}_${booking.id}_${remMinutes <= 2 ? 2 : 10}`;
-      if (state.firedAlertKeys.includes(key)) return;
-      state.firedAlertKeys.push(key);
-      saveState();
-
-      if (state.config.flashEnabled) {
-        document.body.classList.remove("flash-alert");
-        void document.body.offsetWidth;
-        document.body.classList.add("flash-alert");
-      }
-
-      const text = `یادآوری پایان جلسه «${booking.topic}» در ${space.name} (${remMinutes} دقیقه باقی مانده).`;
-      if (state.config.alertConfirmMode === "confirm") {
-        openActionModal(`
-          <h3 style="color:var(--warn); margin-bottom:10px;">تایید هشدار پایان جلسه</h3>
-          <p>${text}</p>
-          <button type="button" class="btn btn-sm" style="margin-top:10px;" onclick="closeActionModal()">تایید دریافت هشدار</button>
-        `);
-      } else {
-        showToast(text);
-      }
-      if ("speechSynthesis" in window) {
-        const u = new SpeechSynthesisUtterance(text);
-        u.lang = "fa-IR";
-        window.speechSynthesis.cancel();
-        window.speechSynthesis.speak(u);
-      }
-    }
-
-    function testSessionAlert() {
-      if (state.config.flashEnabled) {
-        document.body.classList.remove("flash-alert");
-        void document.body.offsetWidth;
-        document.body.classList.add("flash-alert");
-      }
-      showToast("تست هشدار پایان جلسه انجام شد.");
-    }
-
-    function resetAlertsToday() {
-      state.firedAlertKeys = [];
-      saveState();
-      showToast("هشدارهای امروز ریست شد.");
-    }
-
-    let currentMapLayer = "satellite";
-    function setMapLayer(layer) {
-      currentMapLayer = layer;
-      const t = layer === "satellite" ? "k" : "m";
-      document.getElementById("satelliteMapFrame").src = `https://maps.google.com/maps?q=38.0800,46.2919&t=${t}&z=16&ie=UTF8&iwloc=&output=embed`;
-    }
-
-    function renderTimelineAndMap() {
-      const d = document.getElementById("timelineDateFilter").value || todayIso();
-      setMapLayer(currentMapLayer);
-      document.getElementById("timelineContainer").innerHTML = state.spaces.map(sp => {
-        const items = state.bookings.filter(b => b.spaceId === sp.id && b.date === d && b.status !== "لغوشده");
-        return `
-          <div style="background:rgba(255,255,255,0.48); border:1px solid rgba(255,255,255,0.78); border-radius:14px; padding:12px; margin-bottom:10px;">
-            <strong>${sp.name}</strong> <span class="pill ${sp.active ? "pill-ok" : "pill-danger"}">${sp.active ? "فعال" : "غیرفعال"}</span><br/>
-            <div style="margin-top:6px;">
-              ${items.length ? items.map(it => `<span class="pill pill-info" style="margin-left:6px;">${it.start}-${it.end}: ${it.topic}</span>`).join("") : `<span style="color:var(--text-muted); font-size:0.83rem;">بدون رزرو</span>`}
-            </div>
-          </div>
-        `;
-      }).join("");
-
-      document.getElementById("spaceMapGrid").innerHTML = state.spaces.map(sp => `
-        <div class="card" style="background:rgba(255,255,255,0.48); margin:0;">
-          <div class="card-title"><span>${sp.name}</span><span class="pill ${sp.active ? "pill-ok" : "pill-danger"}">${sp.active ? "فعال" : "غیرفعال"}</span></div>
-          <p style="font-size:0.84rem; color:var(--text-muted);">ظرفیت: ${sp.capacity} نفر | ${sp.rule || sp.privacy}</p>
-          <p style="font-size:0.84rem; margin-top:4px;">امکانات: ${sp.equipment}</p>
-        </div>
-      `).join("");
-    }
-
-    function renderKioskView() {
-      const spId = document.getElementById("kioskSpaceSelect").value || (state.spaces[0] && state.spaces[0].id);
-      const sp = getSpace(spId);
-      const t = todayIso();
-      const dailyCode = getDailyRoomCode(sp.id, t);
-      document.getElementById("kioskContent").innerHTML = `
-        <div class="card" style="background:rgba(255,255,255,0.48); margin:0;">
-          <div class="card-title"><span>${sp.name}</span><span class="pill pill-info">${toJalali(new Date(t + "T00:00:00")).formatted}</span></div>
-          <p style="margin-bottom:8px;"><strong>کد ورود روزانه این فضا (مخصوص امروز و تغییر خودکار فردا):</strong> <span class="pill pill-ok" style="font-size:0.95rem;">${dailyCode}</span></p>
-          <p style="font-size:0.84rem; color:var(--text-muted); margin-bottom:10px;">
-            ${sp.physicalKey ? "حالت کلید فیزیکی برای این فضا فعال است." : "این فضا بر پایه کد ورود روزانه کار می‌کند و کلید فیزیکی ندارد."}
-          </p>
-          <button type="button" class="btn btn-sm btn-secondary" onclick="showToast('کد ورود روزانه ${sp.name}: ${dailyCode}')">نمایش کد روزانه</button>
-        </div>
-      `;
-    }
-
-    function createServiceTicket(e) {
-      e.preventDefault();
-      state.tickets.unshift({
-        id: "TK-" + Math.floor(100 + Math.random() * 900),
-        spaceId: document.getElementById("ticketSpaceId").value,
-        type: document.getElementById("ticketType").value,
-        desc: document.getElementById("ticketDesc").value.trim(),
-        status: "در حال انجام"
-      });
-      saveState();
-      document.getElementById("ticketDesc").value = "";
-      refreshAllViews();
-      showToast("درخواست ثبت شد.");
-    }
-
-    function completeTicket(id) {
-      const tk = state.tickets.find(t => t.id === id);
-      if (tk) { tk.status = "انجام‌شده"; saveState(); refreshAllViews(); }
-    }
-
-    function renderTicketsAndShift() {
-      document.getElementById("ticketsTableBody").innerHTML = state.tickets.map(t => `
-        <tr>
-          <td>${getSpace(t.spaceId).name}</td>
-          <td>${t.type}</td>
-          <td>${t.desc}</td>
-          <td><span class="pill ${t.status === "انجام‌شده" ? "pill-ok" : "pill-warn"}">${t.status}</span></td>
-          <td>${t.status !== "انجام‌شده" ? `<button type="button" class="btn btn-sm" onclick="completeTicket('${t.id}')">انجام شد</button>` : "—"}</td>
-        </tr>
-      `).join("") || `<tr><td colspan="5">درخواستی ثبت نشده است.</td></tr>`;
-
-      const keySpaces = state.spaces.filter(s => s.physicalKey);
-      const openTk = state.tickets.filter(t => t.status !== "انجام‌شده").length;
-      document.getElementById("shiftSummaryBox").innerHTML = `
-        <p style="margin-bottom:8px;"><strong>فضاهای دارای کلید فیزیکی فعال:</strong> ${keySpaces.length ? keySpaces.map(s => s.name).join("، ") : "هیچ فضایی کلید فیزیکی ندارد"}</p>
-        <p><strong>درخواست‌های باز در کارتابل:</strong> ${openTk}</p>
-      `;
-    }
-
-    function loginAdmin() {
-      if (document.getElementById("adminPinInput").value.trim() === state.config.adminPin) {
-        document.getElementById("adminLockCard").style.display = "none";
-        document.getElementById("adminPanelContent").style.display = "block";
-        populateAdminPanel();
-      } else {
-        document.getElementById("adminLockMsg").textContent = "رمز عبور نادرست است.";
-      }
-    }
-
-    function logoutAdmin() {
-      document.getElementById("adminPanelContent").style.display = "none";
-      document.getElementById("adminLockCard").style.display = "block";
-      document.getElementById("adminPinInput").value = "";
-    }
-
-    function populateAdminPanel() {
-      document.getElementById("cfgBufferMin").value = state.config.bufferMinutes;
-      document.getElementById("cfgFlashEnabled").value = String(state.config.flashEnabled);
-      document.getElementById("cfgAlertConfirmMode").value = state.config.alertConfirmMode;
-      document.getElementById("cfgTickerText").value = state.config.tickerText;
-      document.getElementById("cfgTickerVisible").checked = state.config.tickerVisible;
-      document.getElementById("cfgThemeColor").value = state.config.theme;
-
-      document.getElementById("adminSpacesTableBody").innerHTML = state.spaces.map(s => `
-        <tr>
-          <td><strong>${s.name}</strong><br/><span style="color:var(--text-muted); font-size:0.76rem;">${s.rule || ""}</span></td>
-          <td>${s.capacity} نفر<br/><span style="color:var(--text-muted); font-size:0.78rem;">${s.equipment}</span></td>
-          <td>${s.privacy}</td>
-          <td>${s.approval === "approval" ? "نیاز به تایید" : "مستقیم"}</td>
-          <td>${s.physicalKey ? "فعال" : "غیرفعال"}</td>
-          <td><span class="pill ${s.active ? "pill-ok" : "pill-danger"}">${s.active ? "فعال" : "غیرفعال"}</span></td>
-          <td style="white-space:nowrap;">
-            <button type="button" class="btn btn-sm btn-secondary" onclick="editSpaceItem('${s.id}')">ویرایش</button>
-            <button type="button" class="btn btn-sm btn-danger" onclick="deleteSpaceItem('${s.id}')">حذف</button>
-          </td>
-        </tr>
-      `).join("");
-
-      document.getElementById("adminBookingsBody").innerHTML = state.bookings.map(b => `
-        <tr>
-          <td><strong>${b.id}</strong><br/><span class="pill pill-info">ورود: ${b.accessCode}</span></td>
-          <td><strong>${b.requester}</strong><br/>کد ملی: ${b.nationalId || "-"}<br/>تماس: ${b.phone || "-"}</td>
-          <td>${b.unit}<br/>${getSpace(b.spaceId).name}</td>
-          <td>${toJalali(new Date(b.date + "T00:00:00")).formatted}<br/>${b.start} - ${b.end}</td>
-          <td><span class="pill ${b.priority === "emergency" ? "pill-danger" : "pill-ok"}">${b.priority === "emergency" ? "اضطراری" : b.status}</span></td>
-          <td style="white-space:nowrap;">
-            <button type="button" class="btn btn-sm btn-secondary" onclick="editBookingPrompt('${b.id}')">ویرایش</button>
-            <button type="button" class="btn btn-sm btn-danger" onclick="deleteBooking('${b.id}')">حذف</button>
-          </td>
-        </tr>
-      `).join("");
-
-      document.getElementById("unitProfilesList").innerHTML = state.unitProfiles.map(u => `<span class="pill pill-info" style="margin:3px;">${u.unit} (${u.defaultCap})</span>`).join("");
-      document.getElementById("blackoutDatesList").innerHTML = state.blackoutDates.map(b => `<span class="pill pill-danger" style="margin:3px;">${b.date} — ${b.reason || "مسدود"}</span>`).join("");
-      document.getElementById("auditLogsContainer").innerHTML = state.logs.map(l => `<div style="padding:5px 0; border-bottom:1px solid var(--border-soft);"><span style="color:var(--text-muted);">${l.time}:</span> ${l.text}</div>`).join("");
-
-      renderAdminCustomItems();
-      renderAnalyticsReport();
-    }
-
-    function saveSpaceItem(e) {
-      e.preventDefault();
-      const editId = document.getElementById("editSpaceId").value;
-      const item = {
-        id: editId || ("sp-" + Date.now()),
-        name: document.getElementById("newSpaceName").value.trim(),
-        capacity: Number(document.getElementById("newSpaceCap").value || 20),
-        equipment: document.getElementById("newSpaceEquip").value.trim(),
-        privacy: document.getElementById("newSpacePrivacy").value,
-        approval: document.getElementById("newSpaceApproval").value,
-        active: document.getElementById("newSpaceActive").value === "true",
-        physicalKey: document.getElementById("newSpacePhysicalKey").value === "true",
-        rule: document.getElementById("newSpaceRule").value.trim()
-      };
-      if (editId) {
-        const idx = state.spaces.findIndex(s => s.id === editId);
-        if (idx > -1) state.spaces[idx] = item;
-        addLog(`ویرایش فضا «${item.name}»`);
-      } else {
-        state.spaces.push(item);
-        addLog(`افزودن فضا «${item.name}»`);
-      }
-      saveState();
-      resetSpaceForm();
-      refreshAllViews();
-      showToast("فضا ذخیره شد.");
-    }
-
-    function editSpaceItem(id) {
-      const s = state.spaces.find(x => x.id === id);
-      if (!s) return;
-      document.getElementById("editSpaceId").value = s.id;
-      document.getElementById("newSpaceName").value = s.name;
-      document.getElementById("newSpaceCap").value = s.capacity;
-      document.getElementById("newSpaceEquip").value = s.equipment;
-      document.getElementById("newSpacePrivacy").value = s.privacy;
-      document.getElementById("newSpaceApproval").value = s.approval;
-      document.getElementById("newSpaceActive").value = String(s.active);
-      document.getElementById("newSpacePhysicalKey").value = String(s.physicalKey);
-      document.getElementById("newSpaceRule").value = s.rule || "";
-      document.getElementById("saveSpaceBtn").textContent = "به‌روزرسانی فضا";
-    }
-
-    function deleteSpaceItem(id) {
-      const s = state.spaces.find(x => x.id === id);
-      state.spaces = state.spaces.filter(x => x.id !== id);
-      saveState();
-      addLog(`حذف فضا «${s ? s.name : id}»`);
-      refreshAllViews();
-      showToast("فضا حذف شد.");
-    }
-
-    function resetSpaceForm() {
-      document.getElementById("editSpaceId").value = "";
-      document.getElementById("newSpaceName").value = "";
-      document.getElementById("newSpaceEquip").value = "";
-      document.getElementById("newSpaceRule").value = "";
-      document.getElementById("saveSpaceBtn").textContent = "ذخیره فضا";
-    }
-
-    function addUnitProfile() {
-      const unit = document.getElementById("newUnitName").value.trim();
-      const defaultCap = Number(document.getElementById("newUnitCap").value || 20);
-      if (!unit) return;
-      state.unitProfiles.push({ unit, defaultCap });
-      document.getElementById("newUnitName").value = "";
-      saveState();
-      refreshAllViews();
-    }
-
-    function addBlackoutDate() {
-      const date = document.getElementById("newBlackoutDate").value;
-      const reason = document.getElementById("newBlackoutReason").value.trim();
-      if (!date) return;
-      state.blackoutDates.push({ date, reason });
-      document.getElementById("newBlackoutDate").value = "";
-      document.getElementById("newBlackoutReason").value = "";
-      saveState();
-      populateAdminPanel();
-    }
-
-    function saveGeneralConfig() {
-      state.config.bufferMinutes = Number(document.getElementById("cfgBufferMin").value || 0);
-      state.config.flashEnabled = document.getElementById("cfgFlashEnabled").value === "true";
-      state.config.alertConfirmMode = document.getElementById("cfgAlertConfirmMode").value;
-      state.config.tickerText = document.getElementById("cfgTickerText").value.trim();
-      state.config.tickerVisible = document.getElementById("cfgTickerVisible").checked;
-      saveState();
-      refreshAllViews();
-      showToast("تنظیمات ذخیره شد.");
-    }
-
-    function saveThemeAndPin() {
-      applyAppTheme(document.getElementById("cfgThemeColor").value);
-      const np = document.getElementById("cfgNewPin").value.trim();
-      if (np.length >= 4) {
-        state.config.adminPin = np;
-        document.getElementById("cfgNewPin").value = "";
-        addLog("تغییر رمز مدیر");
-      }
-      saveState();
-      showToast("رنگ ترکیبی برنامه و رمز ذخیره شد.");
-    }
-
-    function addCustomItem() {
-      const kind = document.getElementById("customItemKind").value;
-      const title = document.getElementById("customItemTitle").value.trim();
-      const content = document.getElementById("customItemContent").value.trim();
-      if (!title) return;
-      state.customItems.push({ id: "CST-" + Date.now(), kind, title, content });
-      document.getElementById("customItemTitle").value = "";
-      document.getElementById("customItemContent").value = "";
-      saveState();
-      renderCustomItems();
-      renderAdminCustomItems();
-      showToast("آیتم سفارشی اضافه شد.");
-    }
-
-    function deleteCustomItem(id) {
-      state.customItems = state.customItems.filter(x => x.id !== id);
-      saveState();
-      renderCustomItems();
-      renderAdminCustomItems();
-      showToast("آیتم حذف شد.");
-    }
-
-    function renderCustomItems() {
-      const btns = state.customItems.filter(x => x.kind === "button");
-      const secs = state.customItems.filter(x => x.kind === "section");
-
-      document.getElementById("customButtonsBar").innerHTML = btns.map(b => `
-        <div style="display:inline-flex; align-items:center; gap:4px; background:rgba(255,255,255,0.65); padding:4px 8px; border-radius:12px; border:1px solid rgba(255,255,255,0.9);">
-          <button type="button" class="btn btn-sm" onclick="showToast('${b.title}: ${b.content || ""}')">${b.title}</button>
-          <button type="button" class="btn btn-sm btn-danger" onclick="deleteCustomItem('${b.id}')">حذف</button>
-        </div>
-      `).join("");
-
-      const secHtml = secs.map(s => `
-        <div class="card">
-          <div class="card-title">
-            <span>${s.title}</span>
-            <button type="button" class="btn btn-sm btn-danger" onclick="deleteCustomItem('${s.id}')">حذف بخش</button>
-          </div>
-          <p style="font-size:0.86rem; color:var(--text-muted);">${s.content || ""}</p>
-        </div>
-      `).join("");
-
-      document.getElementById("customSectionsBar").innerHTML = secHtml;
-      document.getElementById("entryCustomSections").innerHTML = secHtml;
-    }
-
-    function renderAdminCustomItems() {
-      document.getElementById("adminCustomItemsList").innerHTML = state.customItems.length ? state.customItems.map(x => `
-        <div class="custom-item-row">
-          <span><strong>[${x.kind === "button" ? "دکمه" : "بخش"}]</strong> ${x.title} — <span style="color:var(--text-muted);">${x.content || ""}</span></span>
-          <button type="button" class="btn btn-sm btn-danger" onclick="deleteCustomItem('${x.id}')">حذف</button>
-        </div>
-      `).join("") : `<p style="color:var(--text-muted); font-size:0.84rem;">آیتم سفارشی ثبت نشده است.</p>`;
-    }
-
-    function renderAnalyticsReport() {
-      const activeB = state.bookings.filter(b => b.status !== "لغوشده");
-      const totalHrs = activeB.reduce((a, b) => a + Math.max(0, (toMinutes(b.end) - toMinutes(b.start)) / 60), 0);
-      const noShows = activeB.filter(b => b.attendance.includes("عدم حضور")).length;
-      const noShowPct = activeB.length ? ((noShows / activeB.length) * 100).toFixed(1) : "0.0";
-      const capHrs = Math.max(1, state.spaces.filter(s => s.active).length * 10);
-      const utilPct = Math.min(100, ((totalHrs / capHrs) * 100)).toFixed(1);
-
-      document.getElementById("analyticsReportContainer").innerHTML = `
-        <div class="stats-grid">
-          <div class="stat-box"><div class="stat-val">${activeB.length}</div><div class="stat-lbl">تعداد رزروها</div></div>
-          <div class="stat-box"><div class="stat-val">${utilPct}%</div><div class="stat-lbl">درصد بهره‌وری فضاها</div></div>
-          <div class="stat-box"><div class="stat-val">${noShowPct}%</div><div class="stat-lbl">نرخ عدم حضور</div></div>
-          <div class="stat-box"><div class="stat-val">${totalHrs.toFixed(1)}h</div><div class="stat-lbl">مجموع ساعات استفاده</div></div>
-        </div>
-      `;
-    }
-
-    function exportCsv() {
-      const rows = [["کد رهگیری", "کد ورود", "فضا", "تاریخ", "شروع", "پایان", "رزروکننده", "کد ملی", "تلفن", "واحد", "اولویت", "وضعیت"]];
-      state.bookings.forEach(b => rows.push([b.id, b.accessCode, getSpace(b.spaceId).name, b.date, b.start, b.end, b.requester, b.nationalId, b.phone, b.unit, b.priority, b.status]));
-      const csv = "\uFEFF" + rows.map(r => r.map(c => `"${String(c || "").replace(/"/g, '""')}"`).join(",")).join("\n");
-      const a = document.createElement("a");
-      a.href = URL.createObjectURL(new Blob([csv], { type: "text/csv;charset=utf-8;" }));
-      a.download = `mardani-smartspace-${todayIso()}.csv`;
-      a.click();
-    }
-
-    function exportJsonBackup() {
-      const a = document.createElement("a");
-      a.href = URL.createObjectURL(new Blob([JSON.stringify(state, null, 2)], { type: "application/json" }));
-      a.download = `mardani-smartspace-backup-${todayIso()}.json`;
-      a.click();
-    }
-
-    function importJsonBackup(ev) {
-      const file = ev.target.files[0];
-      if (!file) return;
-      const reader = new FileReader();
-      reader.onload = () => {
-        try {
-          state = { ...createDefaultState(), ...JSON.parse(reader.result) };
-          saveState();
-          refreshAllViews();
-          showToast("پشتیبان JSON بازیابی شد.");
-        } catch {
-          showToast("فایل JSON معتبر نیست.");
-        }
-      };
-      reader.readAsText(file);
-    }
-
-    function renderEntryLiveSpaces() {
-      const q = (document.getElementById("entryQuickSearch")?.value || "").trim().toLowerCase();
-      const list = state.spaces.filter(s => !q || `${s.name} ${s.equipment} ${s.rule}`.toLowerCase().includes(q));
-      document.getElementById("entryLiveSpaces").innerHTML = list.map(s => `
-        <div class="stat-box">
-          <div style="font-weight:800;">${s.name} <span class="pill ${s.active ? "pill-ok" : "pill-danger"}">${s.active ? "فعال" : "غیرفعال"}</span></div>
-          <div style="font-size:0.8rem; color:var(--text-muted); margin-top:4px;">ظرفیت ${s.capacity} • ${s.rule || s.equipment}</div>
-        </div>
-      `).join("");
-    }
-
-    function startVoiceSearch() {
-      const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
-      if (!SR) { showToast("مرورگر شما از جستجوی صوتی پشتیبانی نمی‌کند."); return; }
-      const rec = new SR();
-      rec.lang = "fa-IR";
-      rec.onresult = (ev) => {
-        const txt = ev.results[0][0].transcript;
-        document.getElementById("entryQuickSearch").value = txt;
-        renderEntryLiveSpaces();
-      };
-      rec.start();
-    }
-
-    function renderShowcase() {
-      document.getElementById("showcaseTitle").textContent = state.config.appTitle;
-      document.getElementById("showcaseSub").textContent = state.config.appSub;
-      const t = todayIso();
-      const todayB = state.bookings.filter(b => b.date === t && b.status !== "لغوشده").length;
-      const activeSp = state.spaces.filter(s => s.active).length;
-      document.getElementById("showcaseStats").innerHTML = `
-        <div class="stat-box"><div class="stat-val">${state.spaces.length}</div><div class="stat-lbl">کل فضاها</div></div>
-        <div class="stat-box"><div class="stat-val">${activeSp}</div><div class="stat-lbl">فضای فعال</div></div>
-        <div class="stat-box"><div class="stat-val">${todayB}</div><div class="stat-lbl">رزرو امروز</div></div>
-        <div class="stat-box"><div class="stat-val">${state.config.bufferMinutes} دقیقه</div><div class="stat-lbl">بافر تاخیر</div></div>
-      `;
-      renderEntryLiveSpaces();
-      renderCustomItems();
-    }
-
-    function populateSelects() {
-      const activeSpaces = state.spaces.filter(s => s.active);
-      const opts = activeSpaces.map(s => `<option value="${s.id}">${s.name} (${s.capacity} نفر)</option>`).join("");
-      const allOpts = state.spaces.map(s => `<option value="${s.id}">${s.name}</option>`).join("");
-      const prevB = document.getElementById("bookingSpaceId").value;
-      document.getElementById("bookingSpaceId").innerHTML = opts || `<option value="">فضای فعالی موجود نیست</option>`;
-      if (prevB && activeSpaces.some(s => s.id === prevB)) document.getElementById("bookingSpaceId").value = prevB;
-
-      document.getElementById("wlSpaceId").innerHTML = opts;
-      document.getElementById("ticketSpaceId").innerHTML = allOpts;
-      const prevK = document.getElementById("kioskSpaceSelect").value;
-      document.getElementById("kioskSpaceSelect").innerHTML = allOpts;
-      if (prevK && state.spaces.some(s => s.id === prevK)) document.getElementById("kioskSpaceSelect").value = prevK;
-
-      document.getElementById("unitProfileSelect").innerHTML =
-        `<option value="">-- انتخاب سریع واحد --</option>` +
-        state.unitProfiles.map(u => `<option value="${u.unit}">${u.unit} (${u.defaultCap} نفر)</option>`).join("");
-    }
-
-    function updateClock() {
-      const now = new Date();
-      const j = toJalali(now).formatted;
-      const hm = `${String(now.getHours()).padStart(2, "0")}:${String(now.getMinutes()).padStart(2, "0")}`;
-      if (document.getElementById("liveClock")) document.getElementById("liveClock").textContent = hm;
-      if (document.getElementById("liveJalaliDate")) document.getElementById("liveJalaliDate").textContent = j;
-      if (document.getElementById("showcaseJalaliDate")) document.getElementById("showcaseJalaliDate").textContent = j;
-      if (document.getElementById("showcaseDigitalClock")) document.getElementById("showcaseDigitalClock").textContent = `ساعت: ${hm}`;
-    }
-
-    function refreshAllViews() {
-      applyAppTheme(state.config.theme);
-      document.getElementById("headerTitle").textContent = state.config.appTitle;
-      document.getElementById("headerSub").textContent = state.config.appSub;
-      document.getElementById("newsTickerText").textContent = state.config.tickerText;
-      document.getElementById("tickerBar").style.display = state.config.tickerVisible ? "block" : "none";
-
-      if (!document.getElementById("bookingDate").value) document.getElementById("bookingDate").value = todayIso();
-      if (!document.getElementById("wlDate").value) document.getElementById("wlDate").value = todayIso();
-      if (!document.getElementById("timelineDateFilter").value) document.getElementById("timelineDateFilter").value = todayIso();
-
-      updateTimeHints();
-      populateSelects();
-      renderSpaceRuleBox();
-      renderBufferPreview();
-      renderTodayAndOrBoard();
-      renderWaitlist();
-      renderTimelineAndMap();
-      renderMyBookings();
-      renderKioskView();
-      renderTicketsAndShift();
-      renderCustomItems();
-      if (document.getElementById("adminPanelContent").style.display === "block") {
-        populateAdminPanel();
-      }
-    }
-
-    updateClock();
-    setInterval(updateClock, 1000);
-    setInterval(renderTodayAndOrBoard, 20000);
-
-    if (state.directEntry) {
-      enterApp(true);
-    } else {
-      renderShowcase();
-    }
-  </script>
-</body>
-</html>
+                
