@@ -51,6 +51,18 @@
       --app-bg: linear-gradient(150deg, #450a0a 0%, #7f1d1d 55%, #78350f 100%);
     }
 
+    @keyframes blinkPulse {
+      0%, 100% { opacity: 1; transform: scale(1); box-shadow: 0 0 0 0 rgba(251, 191, 36, 0.85); }
+      50% { opacity: 0.72; transform: scale(1.04); box-shadow: 0 0 12px 3px rgba(251, 191, 36, 0.75); }
+    }
+
+    .blink-reminder-btn {
+      background: #f59e0b !important;
+      color: #0f172a !important;
+      font-weight: 900 !important;
+      animation: blinkPulse 1.15s infinite;
+    }
+
     .entry-screen {
       min-height: 100vh;
       display: flex;
@@ -442,7 +454,7 @@
       width: 100%;
       background: #f8fafc;
       border: none;
-      padding: 11px 14px;
+      padding: 12px 14px;
       display: flex;
       justify-content: space-between;
       align-items: center;
@@ -450,13 +462,13 @@
       cursor: pointer;
       text-align: right;
       font-weight: 800;
-      font-size: 0.85rem;
+      font-size: 0.86rem;
       color: var(--ink);
     }
 
     .accordion-body {
       display: none;
-      padding: 12px 14px;
+      padding: 14px;
       border-top: 1px solid #e2e8f0;
       background: #ffffff;
       font-size: 0.83rem;
@@ -568,6 +580,7 @@
           <button type="button" class="btn-secondary-hero" onclick="openInstallModal()">نصب برنامه</button>
           <button type="button" class="btn-secondary-hero" onclick="enterSystem('admin')">ورود ادمین</button>
         </div>
+        <button type="button" class="btn-secondary-hero" onclick="exitSystem()">خروج</button>
       </div>
     </div>
   </section>
@@ -580,11 +593,12 @@
           <div style="font-size:0.76rem; opacity:0.92;">بیمارستان کودکان مردانی آذری تبریز | mardani-campus.ir</div>
         </div>
         <div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap; font-size:0.8rem;">
+          <button type="button" class="btn btn-xs blink-reminder-btn" id="topBlinkReminderBtn" onclick="triggerTopBlinkReminder()">🔔 یادآوری</button>
           <span id="endAlertBadge" class="badge b-warn" style="display:none;">هشدار پایان زمان جلسه</span>
           <span id="topClock">---</span>
           <button type="button" class="btn btn-xs btn-light" onclick="openTab('admin')">ورود / پنل ادمین</button>
           <button type="button" class="btn btn-xs btn-ok" onclick="openInstallModal()">نصب برنامه</button>
-          <button type="button" class="btn btn-xs btn-light" onclick="backToEntry()">صفحه ورود</button>
+          <button type="button" class="btn btn-xs btn-red" onclick="exitSystem()">خروج</button>
         </div>
       </div>
     </header>
@@ -607,7 +621,7 @@
       <div id="customButtonsArea" style="display:flex; gap:8px; flex-wrap:wrap; margin-bottom:12px;"></div>
       <div id="customSectionsArea"></div>
 
-      <!-- تب ۱: یک نگاه و جستجوگر هوشمند + نقشه + تلویزیون اتاق عملی + یادآوری -->
+      <!-- تب ۱: یک نگاه و جستجوگر هوشمند -->
       <section id="panel-overview" class="panel active">
         <div class="kpi-grid" id="overviewKpis"></div>
 
@@ -631,11 +645,11 @@
               </select>
             </div>
             <div>
-              <label>اولویت جلسه</label>
+              <label>نوع رزرو / تایید</label>
               <select id="fltPriority" onchange="renderOverviewSpaces()">
-                <option value="">آموزشی / بالینی</option>
-                <option value="direct">رزرو مستقیم سریع</option>
-                <option value="approval">هماهنگی مدیریتی</option>
+                <option value="">همه موارد</option>
+                <option value="direct">رزرو مستقیم</option>
+                <option value="approval">تایید ادمین</option>
               </select>
             </div>
             <div>
@@ -671,7 +685,7 @@
           <div class="sat-map-grid" id="satelliteMapGrid"></div>
         </div>
 
-        <div class="card">
+        <div class="card" id="remindersCardBox">
           <div class="card-title">
             <span>یادآوری فوری برای رزروکننده، ادمین، نظافتچی و تاسیساتی</span>
             <div style="display:flex; gap:6px; flex-wrap:wrap;">
@@ -685,7 +699,7 @@
         </div>
       </section>
 
-      <!-- تب ۲: تایم‌لاین روزانه (۰۷:۰۰ تا ۲۰:۰۰) -->
+      <!-- تب ۲: تایم‌لاین روزانه -->
       <section id="panel-timeline" class="panel">
         <div class="card">
           <div class="card-title">
@@ -706,7 +720,7 @@
               <thead>
                 <tr>
                   <th>فضا و ظرفیت</th>
-                  <th>وضعیت</th>
+                  <th>وضعیت و نوع رزرو</th>
                   <th>بازه‌های زمانی امروز (۰۷:۰۰ تا ۲۰:۰۰)</th>
                 </tr>
               </thead>
@@ -721,7 +735,7 @@
         <div class="card">
           <div class="card-title"><span>ثبت رزرو جدید و صدور کد دسترسی</span></div>
           <form onsubmit="handleBookingSubmit(event)">
-            <div class="grid-2">
+            <div class="grid-3">
               <div>
                 <label>انتخاب سریع واحد / بخش بیمارستان</label>
                 <select id="unitPreset" onchange="applyUnitPreset()">
@@ -730,7 +744,16 @@
               </div>
               <div>
                 <label>انتخاب فضا</label>
-                <select id="resSpace" required onchange="drawSpaceRuleNote()"></select>
+                <select id="resSpace" required onchange="syncReservationSpaceDefaults()"></select>
+              </div>
+              <div>
+                <label>نوع ورود و تایید رزرو فضا</label>
+                <select id="resSpaceModeSelect" onchange="applyReservationSpaceMode()">
+                  <option value="code|direct">ورود با کد — رزرو مستقیم</option>
+                  <option value="code|approval">ورود با کد — تایید ادمین</option>
+                  <option value="key|direct">ورود با کلید — رزرو مستقیم</option>
+                  <option value="key|approval">ورود با کلید — تایید ادمین</option>
+                </select>
               </div>
             </div>
 
@@ -833,6 +856,11 @@
             </label>
 
             <label class="chk-row">
+              <input type="checkbox" id="chkCleanAfter" checked />
+              <span>درخواست نظافت و تحویل بعد از جلسه</span>
+            </label>
+
+            <label class="chk-row">
               <input type="checkbox" id="chkRefreshment" />
               <span>درخواست پذیرایی و آبدارخانه</span>
             </label>
@@ -897,7 +925,7 @@
       <!-- تب ۶: کارتابل خدمات و نظافت -->
       <section id="panel-services" class="panel">
         <div class="card">
-          <div class="card-title"><span>ثبت درخواست نظافت، پذیرایی، خرابی تجهیزات، تاسیسات یا سمعی و بصری</span></div>
+          <div class="card-title"><span>ثبت درخواست نظافت (قبل و بعد جلسه)، پذیرایی، خرابی تجهیزات، تاسیسات یا سمعی و بصری</span></div>
           <form onsubmit="addTicket(event)">
             <div class="grid-3">
               <div>
@@ -907,7 +935,8 @@
               <div>
                 <label>نوع درخواست و نقش مسئول</label>
                 <select id="ticketType" onchange="syncTicketAssigneeSelect()">
-                  <option value="نظافت و ضدعفونی|نظافتچی">نظافت و ضدعفونی (نظافتچی)</option>
+                  <option value="نظافت و ضدعفونی قبل از جلسه|نظافتچی">نظافت و ضدعفونی قبل از جلسه (نظافتچی)</option>
+                  <option value="نظافت و تحویل بعد از جلسه|نظافتچی">نظافت و تحویل بعد از جلسه (نظافتچی)</option>
                   <option value="پذیرایی و آبدارخانه|ادمین">پذیرایی و آبدارخانه (ادمین)</option>
                   <option value="خرابی تجهیزات و تاسیسات|تاسیساتی">خرابی تجهیزات و تاسیسات (تاسیساتی)</option>
                   <option value="تجهیزات سمعی و بصری|سمعی و بصری">تجهیزات سمعی و بصری (سمعی و بصری)</option>
@@ -925,12 +954,12 @@
         </div>
 
         <div class="card">
-          <div class="card-title"><span>آکاردئون پیگیری درخواست‌ها</span></div>
+          <div class="card-title"><span>آکاردئون پیگیری درخواست‌ها (وضعیت و پاسخ مسئولین)</span></div>
           <div id="ticketsAccordionBox"></div>
         </div>
       </section>
 
-      <!-- تب ۷: پنل مدیریت ادمین -->
+      <!-- تب ۷: پنل مدیریت ادمین (آکاردئونی کامل) -->
       <section id="panel-admin" class="panel">
         <div id="adminLoginCard" class="card" style="max-width:420px; margin:16px auto;">
           <div class="card-title"><span>ورود به پنل مدیریت ادمین</span></div>
@@ -944,249 +973,278 @@
         </div>
 
         <div id="adminPanelBox" style="display:none;">
-          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px; gap:8px; flex-wrap:wrap;">
             <span class="badge b-ok">پنل مدیریت ادمین باز است</span>
-            <button type="button" class="btn btn-xs btn-light" onclick="lockAdmin()">خروج ادمین</button>
+            <div style="display:flex; gap:6px; flex-wrap:wrap;">
+              <button type="button" class="btn btn-xs btn-light" onclick="lockAdmin()">خروج از حساب ادمین</button>
+              <button type="button" class="btn btn-xs btn-red" onclick="exitSystem()">خروج</button>
+            </div>
           </div>
 
           <div id="adminLiveChangesBox" class="live-change-box" style="margin-bottom:14px;"></div>
 
-          <!-- ۱. مدیریت فضاها و تجهیزات (افزودن، ویرایش، حذف) -->
-          <div class="card">
-            <div class="card-title"><span>۱. مدیریت فضاها، تجهیزات و نوع دسترسی (افزودن، ویرایش و حذف)</span></div>
-            <form onsubmit="saveSpaceItem(event)">
-              <input type="hidden" id="editSpaceId" />
+          <!-- آکاردئون ۱: مدیریت فضاها و تجهیزات -->
+          <div class="accordion-item open" id="adm-acc-spaces">
+            <button type="button" class="accordion-trigger" onclick="toggleAccordion('adm-acc-spaces')">
+              <span>۱. مدیریت فضاها، تجهیزات، کلید/کد و رزرو مستقیم/تایید ادمین</span>
+              <span>▾</span>
+            </button>
+            <div class="accordion-body">
+              <form onsubmit="saveSpaceItem(event)">
+                <input type="hidden" id="editSpaceId" />
+                <div class="grid-3">
+                  <div>
+                    <label>نام فضا</label>
+                    <input type="text" id="spName" required placeholder="مثلاً: کلاس آموزشی ۱" />
+                  </div>
+                  <div>
+                    <label>ظرفیت (نفر)</label>
+                    <input type="number" id="spCap" min="1" value="25" required />
+                  </div>
+                  <div>
+                    <label>نوع دسترسی</label>
+                    <select id="spAccessType" onchange="toggleSpacePinField()">
+                      <option value="code">کددار</option>
+                      <option value="key">کلیددار</option>
+                    </select>
+                  </div>
+                </div>
+                <div class="grid-3">
+                  <div>
+                    <label id="spPinLabel">رمز اضطراری / کد دسترسی</label>
+                    <input type="text" id="spPin" value="9500" required />
+                  </div>
+                  <div>
+                    <label>وضعیت فضا</label>
+                    <select id="spActive">
+                      <option value="true">فعال</option>
+                      <option value="false">غیرفعال</option>
+                    </select>
+                  </div>
+                  <div>
+                    <label>نحوه رزرو فضا</label>
+                    <select id="spApproval">
+                      <option value="direct">رزرو مستقیم</option>
+                      <option value="approval">تایید ادمین</option>
+                    </select>
+                  </div>
+                </div>
+                <label>تجهیزات فضا</label>
+                <input type="text" id="spEq" placeholder="تلویزیون، وایت‌برد، کامپیوتر، اینترنت، پرژکتور..." />
+                <div style="display:flex; gap:8px; flex-wrap:wrap;">
+                  <button type="submit" class="btn btn-xs" id="spSubmitBtn">ذخیره فضا و تجهیزات</button>
+                  <button type="button" class="btn btn-xs btn-light" onclick="resetSpaceForm()">پاک کردن فرم</button>
+                </div>
+              </form>
+              <div id="adminSpacesBox" style="margin-top:14px;"></div>
+            </div>
+          </div>
+
+          <!-- آکاردئون ۲: مدیریت نفرات -->
+          <div class="accordion-item" id="adm-acc-staff">
+            <button type="button" class="accordion-trigger" onclick="toggleAccordion('adm-acc-staff')">
+              <span>۲. مدیریت نفرات (ادمین، نظافتچی، تاسیساتی و سمعی و بصری)</span>
+              <span>▾</span>
+            </button>
+            <div class="accordion-body">
               <div class="grid-3">
                 <div>
-                  <label>نام فضا</label>
-                  <input type="text" id="spName" required placeholder="مثلاً: کلاس آموزشی ۱" />
-                </div>
-                <div>
-                  <label>ظرفیت (نفر)</label>
-                  <input type="number" id="spCap" min="1" value="25" required />
-                </div>
-                <div>
-                  <label>نوع دسترسی</label>
-                  <select id="spAccessType" onchange="toggleSpacePinField()">
-                    <option value="code">کددار</option>
-                    <option value="key">کلیددار</option>
-                  </select>
-                </div>
-              </div>
-              <div class="grid-3">
-                <div>
-                  <label id="spPinLabel">رمز اضطراری / کد دسترسی</label>
-                  <input type="text" id="spPin" value="9500" required />
-                </div>
-                <div>
-                  <label>وضعیت فضا</label>
-                  <select id="spActive">
-                    <option value="true">فعال</option>
-                    <option value="false">غیرفعال</option>
+                  <label>نقش / گروه</label>
+                  <select id="staffRole">
+                    <option value="ادمین">ادمین</option>
+                    <option value="نظافتچی">نظافتچی</option>
+                    <option value="تاسیساتی">تاسیساتی</option>
+                    <option value="سمعی و بصری">سمعی و بصری</option>
                   </select>
                 </div>
                 <div>
-                  <label>نحوه رزرو</label>
-                  <select id="spApproval">
-                    <option value="direct">ثبت آنی بدون نیاز به تایید</option>
-                    <option value="approval">نیاز به تایید مدیر</option>
-                  </select>
+                  <label>نام و نام خانوادگی</label>
+                  <input type="text" id="staffName" placeholder="نام فرد" style="margin-bottom:0;" />
+                </div>
+                <div>
+                  <label>شماره تماس / داخلی</label>
+                  <input type="text" id="staffPhone" placeholder="داخلی یا موبایل" style="margin-bottom:0;" />
                 </div>
               </div>
-              <label>تجهیزات فضا</label>
-              <input type="text" id="spEq" placeholder="تلویزیون، وایت‌برد، کامپیوتر، اینترنت، پرژکتور..." />
-              <div style="display:flex; gap:8px; flex-wrap:wrap;">
-                <button type="submit" class="btn btn-xs" id="spSubmitBtn">ذخیره فضا و تجهیزات</button>
-                <button type="button" class="btn btn-xs btn-light" onclick="resetSpaceForm()">پاک کردن فرم</button>
-              </div>
-            </form>
-            <div id="adminSpacesBox" style="margin-top:14px;"></div>
-          </div>
-
-          <!-- ۲. مدیریت نفرات (ادمین، نظافتچی، تاسیساتی، سمعی و بصری) -->
-          <div class="card">
-            <div class="card-title"><span>۲. مدیریت نفرات (ادمین، نظافتچی، تاسیساتی و سمعی و بصری)</span></div>
-            <div class="grid-3">
-              <div>
-                <label>نقش / گروه</label>
-                <select id="staffRole">
-                  <option value="ادمین">ادمین</option>
-                  <option value="نظافتچی">نظافتچی</option>
-                  <option value="تاسیساتی">تاسیساتی</option>
-                  <option value="سمعی و بصری">سمعی و بصری</option>
-                </select>
-              </div>
-              <div>
-                <label>نام و نام خانوادگی</label>
-                <input type="text" id="staffName" placeholder="نام فرد" style="margin-bottom:0;" />
-              </div>
-              <div>
-                <label>شماره تماس / داخلی</label>
-                <input type="text" id="staffPhone" placeholder="داخلی یا موبایل" style="margin-bottom:0;" />
-              </div>
-            </div>
-            <button type="button" class="btn btn-xs" style="margin-top:10px;" onclick="addStaffMember()">افزودن به لیست نفرات</button>
-            <div id="staffListBox" style="margin-top:12px;"></div>
-          </div>
-
-          <!-- ۳. مدیریت واحدها و بخش‌های بیمارستان + تقویم روزهای تعطیل / مسدود -->
-          <div class="grid-2">
-            <div class="card">
-              <div class="card-title"><span>۳. مدیریت واحدها و بخش‌های بیمارستان</span></div>
-              <div style="display:flex; gap:8px; flex-wrap:wrap; margin-bottom:10px;">
-                <input type="text" id="newUnitName" placeholder="نام واحد یا بخش" style="margin:0; flex:1; min-width:140px;" />
-                <input type="number" id="newUnitCap" value="20" min="1" style="width:85px; margin:0;" />
-                <button type="button" class="btn btn-xs" onclick="addUnitItem()">افزودن</button>
-              </div>
-              <div id="unitsListBox"></div>
-            </div>
-
-            <div class="card">
-              <div class="card-title"><span>۴. مدیریت روزهای تعطیل و مسدودسازی تقویم (Blackout Dates)</span></div>
-              <div class="grid-3" style="margin-bottom:8px;">
-                <select id="blkJDay"></select>
-                <select id="blkJMonth"></select>
-                <select id="blkJYear"></select>
-              </div>
-              <div style="display:flex; gap:8px; flex-wrap:wrap; margin-bottom:10px;">
-                <input type="text" id="blkReason" placeholder="علت تعطیلی یا مسدودسازی" style="margin:0; flex:1; min-width:150px;" />
-                <button type="button" class="btn btn-xs btn-red" onclick="addBlockedDay()">مسدود کن</button>
-              </div>
-              <div id="blockedDaysBox"></div>
+              <button type="button" class="btn btn-xs" style="margin-top:10px;" onclick="addStaffMember()">افزودن به لیست نفرات</button>
+              <div id="staffListBox" style="margin-top:12px;"></div>
             </div>
           </div>
 
-          <!-- ۵. مدیریت رزروهای تکی و گروهی + خروجی CSV و شبیه‌ساز زنده -->
-          <div class="card">
-            <div class="card-title">
-              <span>۵. مدیریت رزروهای تکی و گروهی + خروجی اکسل (CSV) و شبیه‌ساز زنده</span>
-              <div style="display:flex; gap:6px; flex-wrap:wrap;">
+          <!-- آکاردئون ۳: مدیریت واحدها و تقویم روزهای مسدود -->
+          <div class="accordion-item" id="adm-acc-units">
+            <button type="button" class="accordion-trigger" onclick="toggleAccordion('adm-acc-units')">
+              <span>۳. مدیریت واحدها و بخش‌های بیمارستان + تقویم روزهای تعطیل / مسدود (Blackout Dates)</span>
+              <span>▾</span>
+            </button>
+            <div class="accordion-body">
+              <div class="grid-2">
+                <div>
+                  <label>افزودن واحد / بخش</label>
+                  <div style="display:flex; gap:8px; flex-wrap:wrap; margin-bottom:10px;">
+                    <input type="text" id="newUnitName" placeholder="نام واحد یا بخش" style="margin:0; flex:1; min-width:140px;" />
+                    <input type="number" id="newUnitCap" value="20" min="1" style="width:85px; margin:0;" />
+                    <button type="button" class="btn btn-xs" onclick="addUnitItem()">افزودن</button>
+                  </div>
+                  <div id="unitsListBox"></div>
+                </div>
+
+                <div>
+                  <label>مسدودسازی تاریخ شمسی</label>
+                  <div class="grid-3" style="margin-bottom:8px;">
+                    <select id="blkJDay"></select>
+                    <select id="blkJMonth"></select>
+                    <select id="blkJYear"></select>
+                  </div>
+                  <div style="display:flex; gap:8px; flex-wrap:wrap; margin-bottom:10px;">
+                    <input type="text" id="blkReason" placeholder="علت تعطیلی یا مسدودسازی" style="margin:0; flex:1; min-width:150px;" />
+                    <button type="button" class="btn btn-xs btn-red" onclick="addBlockedDay()">مسدود کن</button>
+                  </div>
+                  <div id="blockedDaysBox"></div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- آکاردئون ۴: مدیریت رزروها + خروجی CSV + شبیه‌ساز + گزارش‌ها -->
+          <div class="accordion-item" id="adm-acc-bookings">
+            <button type="button" class="accordion-trigger" onclick="toggleAccordion('adm-acc-bookings')">
+              <span>۴. مدیریت رزروهای تکی و گروهی، خروجی CSV، شبیه‌ساز زنده و گزارش بهره‌وری</span>
+              <span>▾</span>
+            </button>
+            <div class="accordion-body">
+              <div style="display:flex; gap:6px; flex-wrap:wrap; margin-bottom:10px;">
                 <button type="button" class="btn btn-xs btn-ok" onclick="bulkApproveSelected()">تایید گروهی</button>
                 <button type="button" class="btn btn-xs btn-red" onclick="bulkDeleteSelected()">حذف گروهی</button>
                 <button type="button" class="btn btn-xs btn-light" onclick="exportCsv()">خروجی اکسل (CSV)</button>
                 <button type="button" class="btn btn-xs btn-light" onclick="simulateLiveSession()">شبیه‌ساز زنده جلسه</button>
               </div>
-            </div>
-            <div class="tbl-wrap">
-              <table>
-                <thead>
-                  <tr>
-                    <th><input type="checkbox" id="chkAllBookings" onchange="toggleAllBookingChecks(this.checked)" /></th>
-                    <th>رهگیری / دسترسی</th>
-                    <th>فضا</th>
-                    <th>تاریخ شمسی و ساعت</th>
-                    <th>موضوع و رزروکننده</th>
-                    <th>وضعیت</th>
-                    <th>عملیات</th>
-                  </tr>
-                </thead>
-                <tbody id="adminBookingsTbody"></tbody>
-              </table>
-            </div>
-          </div>
-
-          <!-- ۶. گزارش‌ها، بهره‌وری فضاها و نرخ عدم حضور + گزارش تکی -->
-          <div class="card">
-            <div class="card-title"><span>۶. گزارش‌ها، درصد بهره‌وری فضاها و نرخ عدم حضور (Space Utilization)</span></div>
-            <div id="groupReportsBox"></div>
-            <hr style="border:none; border-top:1px solid #e2e8f0; margin:14px 0;" />
-            <label>گزارش تکی رزرو</label>
-            <div style="display:flex; gap:8px; flex-wrap:wrap; margin-bottom:10px;">
-              <select id="singleReportSelect" style="margin:0; flex:1; min-width:220px;" onchange="renderSingleReport()"></select>
-              <button type="button" class="btn btn-xs" onclick="renderSingleReport()">نمایش گزارش تکی</button>
-            </div>
-            <div id="singleReportBox"></div>
-          </div>
-
-          <!-- ۷. تنظیمات رنگ، رمز، صوت، آهنگ یادآوری، بافر، زیرنویس و کلید/بخش سفارشی -->
-          <div class="card">
-            <div class="card-title"><span>۷. تنظیمات رنگ، رمز، پیام صوتی، آهنگ یادآوری، بافر، زیرنویس و کلید/بخش سفارشی</span></div>
-
-            <label>انتخاب ترکیب رنگ (۸ رنگ)</label>
-            <div id="themeSwatches" class="theme-grid"></div>
-
-            <div class="grid-2">
-              <div>
-                <label>لیست انتخاب رنگ</label>
-                <select id="themeSelect" onchange="applyTheme(this.value)"></select>
+              <div class="tbl-wrap">
+                <table>
+                  <thead>
+                    <tr>
+                      <th><input type="checkbox" id="chkAllBookings" onchange="toggleAllBookingChecks(this.checked)" /></th>
+                      <th>رهگیری / دسترسی</th>
+                      <th>فضا</th>
+                      <th>تاریخ شمسی و ساعت</th>
+                      <th>موضوع و رزروکننده</th>
+                      <th>وضعیت</th>
+                      <th>عملیات</th>
+                    </tr>
+                  </thead>
+                  <tbody id="adminBookingsTbody"></tbody>
+                </table>
               </div>
-              <div>
-                <label>رمز جدید مدیر</label>
-                <div class="pass-wrap">
-                  <input type="password" id="newPinInput" placeholder="حداقل ۴ کاراکتر" />
-                  <button type="button" class="eye-btn" onclick="togglePassVisibility('newPinInput', this)" title="نمایش/مخفی کردن رمز">👁</button>
+
+              <hr style="border:none; border-top:1px solid #e2e8f0; margin:14px 0;" />
+              <div id="groupReportsBox"></div>
+              <label style="margin-top:10px;">گزارش تکی رزرو</label>
+              <div style="display:flex; gap:8px; flex-wrap:wrap; margin-bottom:10px;">
+                <select id="singleReportSelect" style="margin:0; flex:1; min-width:220px;" onchange="renderSingleReport()"></select>
+                <button type="button" class="btn btn-xs" onclick="renderSingleReport()">نمایش گزارش تکی</button>
+              </div>
+              <div id="singleReportBox"></div>
+            </div>
+          </div>
+
+          <!-- آکاردئون ۵: تنظیمات رنگ، رمز، صوت، یادآوری، بافر، زیرنویس و کلید/بخش سفارشی -->
+          <div class="accordion-item" id="adm-acc-settings">
+            <button type="button" class="accordion-trigger" onclick="toggleAccordion('adm-acc-settings')">
+              <span>۵. تنظیمات رنگ، رمز، پیام صوتی، آهنگ یادآوری، بافر، زیرنویس و کلید/بخش سفارشی</span>
+              <span>▾</span>
+            </button>
+            <div class="accordion-body">
+              <label>انتخاب ترکیب رنگ (۸ رنگ)</label>
+              <div id="themeSwatches" class="theme-grid"></div>
+
+              <div class="grid-2">
+                <div>
+                  <label>لیست انتخاب رنگ</label>
+                  <select id="themeSelect" onchange="applyTheme(this.value)"></select>
+                </div>
+                <div>
+                  <label>رمز جدید مدیر</label>
+                  <div class="pass-wrap">
+                    <input type="password" id="newPinInput" placeholder="حداقل ۴ کاراکتر" />
+                    <button type="button" class="eye-btn" onclick="togglePassVisibility('newPinInput', this)" title="نمایش/مخفی کردن رمز">👁</button>
+                  </div>
                 </div>
               </div>
+
+              <div class="grid-3">
+                <div>
+                  <label>پیام صوتی برای رزروکننده در پایان جلسه</label>
+                  <select id="cfgVoiceEnd">
+                    <option value="true">فعال</option>
+                    <option value="false">غیرفعال</option>
+                  </select>
+                </div>
+                <div>
+                  <label>آهنگ و سیگنال یادآوری</label>
+                  <select id="cfgSoundReminder">
+                    <option value="true">فعال</option>
+                    <option value="false">غیرفعال</option>
+                  </select>
+                </div>
+                <div>
+                  <label>تغییر رنگ در زمان پایان جلسه</label>
+                  <select id="cfgEndColorAuto">
+                    <option value="true">فعال (خودکار)</option>
+                    <option value="false">غیرفعال</option>
+                  </select>
+                </div>
+              </div>
+
+              <div class="grid-2">
+                <div>
+                  <label>بافر تأخیر بین رزروها (دقیقه)</label>
+                  <input type="number" id="cfgBuffer" min="0" max="120" />
+                </div>
+                <div>
+                  <label>متن نوار زیرنویس متحرک</label>
+                  <input type="text" id="cfgMarqueeText" />
+                </div>
+              </div>
+
+              <button type="button" class="btn btn-xs" onclick="saveAdminSettings()">ذخیره تنظیمات و رمز</button>
+
+              <hr style="border:none; border-top:1px solid #e2e8f0; margin:16px 0;" />
+              <div style="font-weight:900; margin-bottom:10px;">افزودن یا حذف کلید/دکمه و بخش سفارشی</div>
+              <div class="grid-3">
+                <div>
+                  <label>نوع آیتم</label>
+                  <select id="customKind">
+                    <option value="button">کلید / دکمه سفارشی</option>
+                    <option value="section">بخش سفارشی</option>
+                  </select>
+                </div>
+                <div>
+                  <label>عنوان</label>
+                  <input type="text" id="customTitle" placeholder="عنوان کلید یا بخش" />
+                </div>
+                <div>
+                  <label>توضیح یا پیام</label>
+                  <input type="text" id="customBody" placeholder="متن یا توضیح" />
+                </div>
+              </div>
+              <button type="button" class="btn btn-xs" onclick="addCustomItem()">افزودن کلید / بخش</button>
+              <div id="adminCustomsList" style="margin-top:12px;"></div>
             </div>
+          </div>
 
-            <div class="grid-3">
-              <div>
-                <label>پیام صوتی برای رزروکننده در پایان جلسه</label>
-                <select id="cfgVoiceEnd">
-                  <option value="true">فعال</option>
-                  <option value="false">غیرفعال</option>
-                </select>
+          <!-- آکاردئون ۶: امنیت، لاگ رویدادها و پشتیبان‌گیری -->
+          <div class="accordion-item" id="adm-acc-logs">
+            <button type="button" class="accordion-trigger" onclick="toggleAccordion('adm-acc-logs')">
+              <span>۶. امنیت، لاگ رویدادها و پشتیبان‌گیری</span>
+              <span>▾</span>
+            </button>
+            <div class="accordion-body">
+              <div style="display:flex; gap:8px; flex-wrap:wrap; margin-bottom:10px;">
+                <button type="button" class="btn btn-xs btn-light" onclick="exportJson()">دانلود پشتیبان (JSON)</button>
+                <button type="button" class="btn btn-xs btn-red" onclick="clearEventLogs()">پاک کردن لاگ رویدادها</button>
               </div>
-              <div>
-                <label>آهنگ و سیگنال یادآوری</label>
-                <select id="cfgSoundReminder">
-                  <option value="true">فعال</option>
-                  <option value="false">غیرفعال</option>
-                </select>
-              </div>
-              <div>
-                <label>تغییر رنگ در زمان پایان جلسه</label>
-                <select id="cfgEndColorAuto">
-                  <option value="true">فعال (خودکار)</option>
-                  <option value="false">غیرفعال</option>
-                </select>
-              </div>
+              <div id="logsBox"></div>
             </div>
-
-            <div class="grid-2">
-              <div>
-                <label>بافر تأخیر بین رزروها (دقیقه)</label>
-                <input type="number" id="cfgBuffer" min="0" max="120" />
-              </div>
-              <div>
-                <label>متن نوار زیرنویس متحرک</label>
-                <input type="text" id="cfgMarqueeText" />
-              </div>
-            </div>
-
-            <button type="button" class="btn btn-xs" onclick="saveAdminSettings()">ذخیره تنظیمات و رمز</button>
-
-            <hr style="border:none; border-top:1px solid #e2e8f0; margin:16px 0;" />
-
-            <div class="card-title"><span>افزودن یا حذف کلید/دکمه و بخش سفارشی</span></div>
-            <div class="grid-3">
-              <div>
-                <label>نوع آیتم</label>
-                <select id="customKind">
-                  <option value="button">کلید / دکمه سفارشی</option>
-                  <option value="section">بخش سفارشی</option>
-                </select>
-              </div>
-              <div>
-                <label>عنوان</label>
-                <input type="text" id="customTitle" placeholder="عنوان کلید یا بخش" />
-              </div>
-              <div>
-                <label>توضیح یا پیام</label>
-                <input type="text" id="customBody" placeholder="متن یا توضیح" />
-              </div>
-            </div>
-            <button type="button" class="btn btn-xs" onclick="addCustomItem()">افزودن کلید / بخش</button>
-            <div id="adminCustomsList" style="margin-top:12px;"></div>
-
-            <hr style="border:none; border-top:1px solid #e2e8f0; margin:16px 0;" />
-
-            <div class="card-title"><span>۸. امنیت، لاگ رویدادها و پشتیبان‌گیری</span></div>
-            <div style="display:flex; gap:8px; flex-wrap:wrap; margin-bottom:10px;">
-              <button type="button" class="btn btn-xs btn-light" onclick="exportJson()">دانلود پشتیبان (JSON)</button>
-              <button type="button" class="btn btn-xs btn-red" onclick="clearEventLogs()">پاک کردن لاگ رویدادها</button>
-            </div>
-            <div id="logsBox"></div>
           </div>
         </div>
       </section>
@@ -1205,7 +1263,7 @@
   <div class="toast-wrap" id="toastWrap"></div>
 
   <script>
-    const STORAGE_KEY = "MARDANI_SMARTSPACE_FULL_V1";
+    const STORAGE_KEY = "MARDANI_SMARTSPACE_FULL_V2";
     const J_MONTHS = ["فروردین", "اردیبهشت", "خرداد", "تیر", "مرداد", "شهریور", "مهر", "آبان", "آذر", "دی", "بهمن", "اسفند"];
     const WEEKDAYS = ["یکشنبه", "دوشنبه", "سه‌شنبه", "چهارشنبه", "پنجشنبه", "جمعه", "شنبه"];
 
@@ -1385,7 +1443,7 @@
           reminders: raw?.reminders || [
             { id: "rm-1", role: "رزروکننده", text: "یادآوری تحویل فضا و رعایت زمان پایان جلسه.", time: "سیستم" },
             { id: "rm-2", role: "ادمین", text: "بررسی رزروهای در انتظار تایید و روزهای مسدود.", time: "سیستم" },
-            { id: "rm-3", role: "نظافتچی", text: "آماده‌سازی و ضدعفونی فضاها پیش از شروع جلسات.", time: "سیستم" },
+            { id: "rm-3", role: "نظافتچی", text: "آماده‌سازی و ضدعفونی قبل و بعد از جلسات.", time: "سیستم" },
             { id: "rm-4", role: "تاسیساتی", text: "بررسی تجهیزات، تهویه، صوت و تصویر فضاها.", time: "سیستم" }
           ],
           spaces: raw?.spaces || DEFAULT_SPACES,
@@ -1498,6 +1556,23 @@
       toast("پیام صوتی پایان جلسه برای رزروکننده پخش شد.");
     }
 
+    function triggerTopBlinkReminder() {
+      playReminderChime();
+      const hhmm = new Date().toTimeString().slice(0, 5);
+      db.reminders.unshift({
+        id: "RM-" + Date.now(),
+        role: "عمومی",
+        text: "یادآوری فوری از دکمه بالای صفحه برای هماهنگی جلسات و خدمات.",
+        time: hhmm
+      });
+      if (db.reminders.length > 15) db.reminders.pop();
+      saveState("فعال‌سازی یادآوری چشمک‌زن بالای صفحه");
+      renderReminders();
+      const box = document.getElementById("remindersCardBox");
+      if (box) box.scrollIntoView({ behavior: "smooth", block: "nearest" });
+      toast("سیگنال یادآوری فعال شد و در فید یادآوری ثبت گردید.");
+    }
+
     function sendRoleReminder(role) {
       playReminderChime();
       const person = db.staff.find(s => s.role === role);
@@ -1509,7 +1584,7 @@
         text: `یادآوری ارسال‌شده برای ${role}: ${targetName}`,
         time: hhmm
       });
-      if (db.reminders.length > 12) db.reminders.pop();
+      if (db.reminders.length > 15) db.reminders.pop();
       saveState(`ارسال یادآوری برای ${role}`);
       renderReminders();
       toast(`یادآوری برای «${role}» ثبت شد.`);
@@ -1603,7 +1678,7 @@
           <button type="button" class="sat-node ${highlightedSpaceId === s.id ? "highlighted" : ""}" onclick="selectSpaceOnMap('${s.id}')">
             <div style="font-size:0.72rem; color:#6ee7b7;">موقعیت ${idx + 1}</div>
             <div style="font-weight:900; font-size:0.86rem; margin:2px 0;">${s.name}</div>
-            <div style="font-size:0.74rem; color:#cbd5e1;">${s.accessType === "key" ? "کلیددار" : "کددار"} • ${s.capacity} نفر</div>
+            <div style="font-size:0.74rem; color:#cbd5e1;">${s.accessType === "key" ? "کلیددار" : "کددار"} • ${s.approval === "approval" ? "تایید ادمین" : "مستقیم"}</div>
           </button>
         `).join("");
       }
@@ -1615,7 +1690,7 @@
       const resSel = document.getElementById("resSpace");
       if (resSel && sp && sp.active) {
         resSel.value = sp.id;
-        drawSpaceRuleNote();
+        syncReservationSpaceDefaults();
       }
       renderOrTvAndSatelliteMap();
       if (sp) toast(`فضای «${sp.name}» روی نقشه انتخاب شد.`);
@@ -1713,9 +1788,10 @@
       openTab(tab || "overview");
     }
 
-    function backToEntry() {
+    function exitSystem() {
       document.getElementById("appShell").classList.remove("active");
       document.getElementById("entryScreen").style.display = "flex";
+      toast("از محیط سامانه خارج شدید.");
     }
 
     function openTab(tab) {
@@ -1736,13 +1812,47 @@
       document.getElementById("spPinLabel").textContent = type === "key" ? "شناسه / شماره کلید فیزیکی" : "رمز اضطراری / کد دسترسی";
     }
 
+    function syncReservationSpaceDefaults() {
+      const sp = db.spaces.find(s => s.id === document.getElementById("resSpace").value);
+      const modeSel = document.getElementById("resSpaceModeSelect");
+      if (sp && modeSel) {
+        modeSel.value = `${sp.accessType || "code"}|${sp.approval || "direct"}`;
+      }
+      drawSpaceRuleNote();
+    }
+
+    function applyReservationSpaceMode() {
+      const sp = db.spaces.find(s => s.id === document.getElementById("resSpace").value);
+      const raw = document.getElementById("resSpaceModeSelect")?.value || "code|direct";
+      const [acc, appr] = raw.split("|");
+      if (sp) {
+        sp.accessType = acc;
+        sp.approval = appr;
+        saveState(`تنظیم ${sp.name} روی ${acc === "key" ? "کلید" : "کد"} و ${appr === "approval" ? "تایید ادمین" : "رزرو مستقیم"}`);
+      }
+      drawSpaceRuleNote();
+    }
+
+    function quickReserveSpaceWithMode(spaceId, acc, appr) {
+      const sp = db.spaces.find(s => s.id === spaceId);
+      if (sp) {
+        sp.accessType = acc;
+        sp.approval = appr;
+        saveState(`انتخاب ${acc === "key" ? "کلید" : "کد"} و ${appr === "approval" ? "تایید ادمین" : "رزرو مستقیم"} برای ${sp.name}`);
+      }
+      openTab("reserve");
+      document.getElementById("resSpace").value = spaceId;
+      document.getElementById("resSpaceModeSelect").value = `${acc}|${appr}`;
+      drawSpaceRuleNote();
+    }
+
     function drawSpaceRuleNote() {
       const sp = db.spaces.find(s => s.id === document.getElementById("resSpace").value);
       const note = document.getElementById("spaceRuleNote");
       if (!sp || !note) return;
-      const modeTxt = sp.accessType === "key" ? "کلیددار" : "کددار";
-      const apprTxt = sp.approval === "approval" ? "نیاز به تایید مدیر" : "ثبت آنی بدون نیاز به تایید";
-      note.textContent = `${sp.name} • ظرفیت: ${sp.capacity} نفر • دسترسی: ${modeTxt} • ${apprTxt} • تجهیزات: ${sp.eq || "-"}`;
+      const modeTxt = sp.accessType === "key" ? "ورود با کلید" : "ورود با کد";
+      const apprTxt = sp.approval === "approval" ? "تایید ادمین" : "رزرو مستقیم";
+      note.textContent = `${sp.name} • ظرفیت: ${sp.capacity} نفر • ${modeTxt} • ${apprTxt} • تجهیزات: ${sp.eq || "-"}`;
     }
 
     function applyUnitPreset() {
@@ -1767,7 +1877,7 @@
       if (best && banner) {
         banner.innerHTML = `<div class="badge b-ok" style="padding:8px 12px; border-radius:10px;">پیشنهاد هوشمند: <strong>${best.name}</strong> (ظرفیت ${best.capacity} نفر • ${best.eq || "-"})</div>`;
         const resSel = document.getElementById("resSpace");
-        if (resSel) { resSel.value = best.id; drawSpaceRuleNote(); }
+        if (resSel) { resSel.value = best.id; syncReservationSpaceDefaults(); }
       }
     }
 
@@ -1787,10 +1897,14 @@
             <span class="badge ${s.active ? "b-ok" : "b-err"}">${s.active ? "فعال و آماده رزرو" : "غیرفعال"}</span>
           </div>
           <div style="font-size:0.78rem; color:var(--ink-soft); margin-top:5px;">
-            ظرفیت: ${s.capacity} نفر • ${s.approval === "direct" ? "ثبت آنی بدون نیاز به تایید" : "نیاز به تایید"} • ${s.accessType === "key" ? "کلیددار" : "کددار"}
+            ظرفیت: ${s.capacity} نفر • ${s.accessType === "key" ? "کلیددار" : "کددار"} • ${s.approval === "approval" ? "تایید ادمین" : "رزرو مستقیم"}
           </div>
           <div style="font-size:0.8rem; margin-top:4px;">${s.eq || "-"}</div>
-          <button type="button" class="btn btn-xs" style="margin-top:8px;" onclick="selectSpaceOnMap('${s.id}'); openTab('reserve');">رزرو این فضا</button>
+          <div style="display:flex; gap:6px; flex-wrap:wrap; margin-top:9px;">
+            <button type="button" class="btn btn-xs btn-ok" onclick="quickReserveSpaceWithMode('${s.id}', 'key', 'direct')">کلید + مستقیم</button>
+            <button type="button" class="btn btn-xs" onclick="quickReserveSpaceWithMode('${s.id}', 'code', 'direct')">کد + مستقیم</button>
+            <button type="button" class="btn btn-xs btn-warn" onclick="quickReserveSpaceWithMode('${s.id}', '${s.accessType || "code"}', 'approval')">تایید ادمین</button>
+          </div>
         </div>
       `).join("");
     }
@@ -1820,7 +1934,11 @@
         return `
           <tr>
             <td><strong>${s.name}</strong><br/><span style="font-size:0.75rem; color:var(--ink-soft);">ظرفیت ${s.capacity} نفر</span></td>
-            <td><span class="badge ${s.active ? "b-ok" : "b-err"}">${s.active ? "فعال" : "غیرفعال"}</span></td>
+            <td>
+              <span class="badge ${s.active ? "b-ok" : "b-err"}">${s.active ? "فعال" : "غیرفعال"}</span>
+              <span class="badge b-info">${s.accessType === "key" ? "کلیددار" : "کددار"}</span>
+              <span class="badge b-warn">${s.approval === "approval" ? "تایید ادمین" : "مستقیم"}</span>
+            </td>
             <td>${slotsHtml}</td>
           </tr>
         `;
@@ -1830,7 +1948,7 @@
     function quickBookFromTimeline(spaceId, hhmm) {
       openTab("reserve");
       document.getElementById("resSpace").value = spaceId;
-      drawSpaceRuleNote();
+      syncReservationSpaceDefaults();
       const [h, m] = hhmm.split(":");
       populateTimeSelects("resStartH", "resStartM", `${h}:${m}`);
       const endH = String(Math.min(23, Number(h) + 1)).padStart(2, "0");
@@ -1865,6 +1983,11 @@
       e.preventDefault();
       const sp = db.spaces.find(x => x.id === document.getElementById("resSpace").value);
       if (!sp || !sp.active) { toast("این فضا فعال نیست."); return; }
+
+      const [selAccess, selApproval] = (document.getElementById("resSpaceModeSelect")?.value || `${sp.accessType || "code"}|${sp.approval || "direct"}`).split("|");
+      sp.accessType = selAccess;
+      sp.approval = selApproval;
+
       const startIso = readJalaliIso("resJDay", "resJMonth", "resJYear");
       const startStr = readTimeVal("resStartH", "resStartM");
       const endStr = readTimeVal("resEndH", "resEndM");
@@ -1896,11 +2019,12 @@
       const priority = document.getElementById("resPriority").value;
       const notes = document.getElementById("resNotes").value.trim();
       const cleanBefore = document.getElementById("chkCleanBefore").checked;
+      const cleanAfter = document.getElementById("chkCleanAfter").checked;
       const refreshment = document.getElementById("chkRefreshment").checked;
 
       const initialStatus = priority === "emergency"
         ? "تاییدشده (اورژانس/بحران)"
-        : (sp.approval === "approval" ? "در انتظار تایید" : "تاییدشده");
+        : (selApproval === "approval" ? "در انتظار تایید ادمین" : "تاییدشده (مستقیم)");
 
       let added = 0;
       let skipped = 0;
@@ -1908,13 +2032,13 @@
 
       for (const d of dates) {
         if (hasConflict(sp.id, d, startStr, endStr)) { skipped++; continue; }
-        const accessCode = sp.accessType === "key"
+        const accessCode = selAccess === "key"
           ? (sp.pin || "KEY-01")
           : (priority === "emergency" ? (sp.pin || "9900") : String(Math.floor(1000 + Math.random() * 9000)));
 
         db.bookings.unshift({
           id: "TRK-" + Math.floor(1000 + Math.random() * 9000),
-          accessType: sp.accessType || "code",
+          accessType: selAccess,
           code: accessCode,
           spaceId: sp.id,
           spaceName: sp.name,
@@ -1942,7 +2066,21 @@
           assignee: db.staff.find(s => s.role === "نظافتچی")?.name || "نظافتچی",
           desc: `نظافت قبل از جلسه «${topic}» (${startStr})`,
           time: hhmm,
-          status: "در حال انجام"
+          status: "در حال انجام",
+          replyNote: ""
+        });
+      }
+      if (cleanAfter) {
+        db.tickets.unshift({
+          id: "TK-" + Math.floor(100 + Math.random() * 900),
+          spaceName: sp.name,
+          type: "نظافت و تحویل بعد از جلسه",
+          role: "نظافتچی",
+          assignee: db.staff.find(s => s.role === "نظافتچی")?.name || "نظافتچی",
+          desc: `نظافت بعد از جلسه «${topic}» (${endStr})`,
+          time: hhmm,
+          status: "در حال انجام",
+          replyNote: ""
         });
       }
       if (refreshment) {
@@ -1954,7 +2092,8 @@
           assignee: db.staff.find(s => s.role === "ادمین")?.name || "ادمین",
           desc: `پذیرایی جلسه «${topic}» (${startStr})`,
           time: hhmm,
-          status: "در حال انجام"
+          status: "در حال انجام",
+          replyNote: ""
         });
       }
 
@@ -2083,7 +2222,7 @@
     }
 
     function syncTicketAssigneeSelect() {
-      const raw = document.getElementById("ticketType")?.value || "نظافت و ضدعفونی|نظافتچی";
+      const raw = document.getElementById("ticketType")?.value || "نظافت و ضدعفونی قبل از جلسه|نظافتچی";
       const role = raw.split("|")[1] || "ادمین";
       const sel = document.getElementById("ticketAssignee");
       if (!sel) return;
@@ -2096,7 +2235,7 @@
     function addTicket(e) {
       e.preventDefault();
       const sp = db.spaces.find(x => x.id === document.getElementById("ticketSpace").value) || db.spaces[0];
-      const [typeLabel, role] = (document.getElementById("ticketType").value || "نظافت و ضدعفونی|نظافتچی").split("|");
+      const [typeLabel, role] = (document.getElementById("ticketType").value || "نظافت و ضدعفونی قبل از جلسه|نظافتچی").split("|");
       const assignee = document.getElementById("ticketAssignee").value || role;
       const desc = document.getElementById("ticketDesc").value.trim();
       const hhmm = new Date().toTimeString().slice(0, 5);
@@ -2109,7 +2248,8 @@
         assignee,
         desc,
         time: hhmm,
-        status: "در حال انجام"
+        status: "در حال انجام",
+        replyNote: ""
       });
       db.reminders.unshift({
         id: "RM-" + Date.now(),
@@ -2129,10 +2269,13 @@
       if (item) item.classList.toggle("open");
     }
 
-    function updateTicketStatus(ticketId, nextStatus) {
+    function updateTicketStatus(ticketId, nextStatus, replyNote) {
       const t = db.tickets.find(x => x.id === ticketId);
       if (!t) return;
       t.status = nextStatus;
+      if (typeof replyNote === "string" && replyNote.trim()) {
+        t.replyNote = replyNote.trim();
+      }
       saveState(`وضعیت درخواست ${ticketId} به «${nextStatus}»`);
       renderTicketsAccordion();
       toast(`وضعیت به «${nextStatus}» تغییر کرد.`);
@@ -2153,12 +2296,14 @@
                 <span class="badge ${t.status === "انجام‌شده" ? "b-ok" : "b-warn"}">${t.status} ▾</span>
               </button>
               <div class="accordion-body">
-                <p style="margin-bottom:8px;"><strong>شرح:</strong> ${t.desc}</p>
-                <p style="margin-bottom:10px; color:var(--ink-soft);"><strong>زمان:</strong> ${t.time || "---"}</p>
+                <p style="margin-bottom:6px;"><strong>شرح درخواست‌کننده:</strong> ${t.desc}</p>
+                <p style="margin-bottom:6px;"><strong>پاسخ / گزارش مسئول (${t.assignee}):</strong> ${t.replyNote || "هنوز پاسخی ثبت نشده است."}</p>
+                <p style="margin-bottom:10px; color:var(--ink-soft);"><strong>زمان ثبت:</strong> ${t.time || "---"}</p>
+                <input type="text" id="reply-${t.id}" placeholder="پاسخ مسئول نظافت/تاسیسات (مثلاً: انجام شد و فضا تحویل است)..." value="${t.replyNote || ""}" style="margin-bottom:8px;" />
                 <div style="display:flex; gap:8px; flex-wrap:wrap;">
                   <button type="button" class="btn btn-xs btn-light" onclick="sendRoleReminder('${t.role || "ادمین"}')">یادآوری مسئول</button>
-                  <button type="button" class="btn btn-xs btn-ok" onclick="updateTicketStatus('${t.id}', 'انجام‌شده')">انجام‌شده</button>
-                  <button type="button" class="btn btn-xs btn-light" onclick="updateTicketStatus('${t.id}', 'در حال انجام')">در حال انجام</button>
+                  <button type="button" class="btn btn-xs btn-ok" onclick="updateTicketStatus('${t.id}', 'انجام‌شده', document.getElementById('reply-${t.id}').value)">ثبت پاسخ و انجام‌شده</button>
+                  <button type="button" class="btn btn-xs btn-light" onclick="updateTicketStatus('${t.id}', 'در حال انجام', document.getElementById('reply-${t.id}').value)">در حال انجام</button>
                 </div>
               </div>
             </div>
@@ -2349,6 +2494,7 @@
             <strong>${s.name}</strong>
             <span class="badge ${s.active ? "b-ok" : "b-err"}">${s.active ? "فعال" : "غیرفعال"}</span>
             <span class="badge b-warn">${s.accessType === "key" ? "کلیددار" : "کددار"}</span>
+            <span class="badge b-info">${s.approval === "approval" ? "تایید ادمین" : "رزرو مستقیم"}</span>
             <div style="font-size:0.78rem; color:var(--ink-soft); margin-top:3px;">ظرفیت: ${s.capacity} نفر | رمز/کلید: ${s.pin || "-"} | تجهیزات: ${s.eq || "-"}</div>
           </div>
           <div style="display:flex; gap:6px; flex-wrap:wrap;">
@@ -2560,7 +2706,7 @@
       const prevRes = document.getElementById("resSpace").value;
       document.getElementById("resSpace").innerHTML = activeSpaces.map(s => `<option value="${s.id}">${s.name} (${s.capacity} نفر)</option>`).join("");
       if (prevRes && activeSpaces.some(s => s.id === prevRes)) document.getElementById("resSpace").value = prevRes;
-      drawSpaceRuleNote();
+      syncReservationSpaceDefaults();
 
       const allOpts = db.spaces.map(s => `<option value="${s.id}">${s.name}</option>`).join("");
       const prevKiosk = document.getElementById("kioskSpace").value;
