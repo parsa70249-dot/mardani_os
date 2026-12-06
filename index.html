@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <meta name="theme-color" content="#0d9488" id="metaThemeColor" />
+  <meta name="theme-color" content="#0f766e" id="metaThemeColor" />
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-title" content="Mardani SmartSpace" />
@@ -12,21 +12,21 @@
   <link id="pwaManifestLink" rel="manifest" />
   <style>
     :root {
-      --header-bg: linear-gradient(125deg, #064e3b 0%, #0f766e 50%, #0284c7 100%);
+      --header-bg: linear-gradient(125deg, #064e3b 0%, #0f766e 55%, #0d9488 100%);
       --header-solid: #0f766e;
       --app-bg:
-        radial-gradient(circle at 15% 15%, rgba(16, 185, 129, 0.35), transparent 45%),
-        radial-gradient(circle at 85% 20%, rgba(14, 165, 233, 0.3), transparent 45%),
-        linear-gradient(150deg, #042f2e 0%, #0f172a 55%, #1e1b4b 100%);
-      --card-bg: rgba(255, 255, 255, 0.9);
-      --card-soft: rgba(248, 250, 252, 0.85);
+        radial-gradient(circle at 15% 15%, rgba(16, 185, 129, 0.28), transparent 45%),
+        radial-gradient(circle at 85% 20%, rgba(13, 148, 136, 0.24), transparent 45%),
+        linear-gradient(160deg, #042f2e 0%, #0f172a 60%, #111827 100%);
+      --card-bg: rgba(255, 255, 255, 0.94);
+      --card-soft: rgba(248, 250, 252, 0.9);
       --border: rgba(15, 23, 42, 0.14);
       --ink: #0f172a;
       --ink-soft: #475569;
-      --ok: #047857;
-      --warn: #b45309;
-      --err: #b91c1c;
-      --info: #0369a1;
+      --ok: #059669;
+      --warn: #d97706;
+      --err: #e11d48;
+      --info: #0284c7;
     }
 
     * {
@@ -42,37 +42,43 @@
       background-attachment: fixed;
       color: var(--ink);
       line-height: 1.65;
+      transition: background 0.35s ease;
     }
 
-    /* ویترین صفحه ورود */
+    body.end-time-alert {
+      --header-bg: linear-gradient(125deg, #881337 0%, #dc2626 55%, #b45309 100%);
+      --header-solid: #dc2626;
+      --app-bg: linear-gradient(150deg, #450a0a 0%, #7f1d1d 55%, #78350f 100%);
+    }
+
     .entry-screen {
       min-height: 100vh;
       display: flex;
       align-items: center;
       justify-content: center;
-      padding: 20px;
+      padding: 18px;
     }
 
     .entry-card {
       width: 100%;
       max-width: 560px;
-      background: rgba(6, 78, 59, 0.45);
+      background: rgba(6, 78, 59, 0.55);
       backdrop-filter: blur(18px);
       -webkit-backdrop-filter: blur(18px);
-      border: 1px solid rgba(255, 255, 255, 0.22);
+      border: 1px solid rgba(255, 255, 255, 0.24);
       border-radius: 26px;
-      padding: 26px 22px;
+      padding: 24px 20px;
       color: #f8fafc;
-      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.4);
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.42);
     }
 
     .entry-top {
       display: flex;
       justify-content: space-between;
       align-items: center;
-      gap: 10px;
+      gap: 8px;
       flex-wrap: wrap;
-      margin-bottom: 16px;
+      margin-bottom: 14px;
     }
 
     .pill {
@@ -83,53 +89,28 @@
       border-radius: 999px;
       font-size: 0.78rem;
       font-weight: 700;
-      background: rgba(255, 255, 255, 0.12);
-      border: 1px solid rgba(255, 255, 255, 0.2);
-      color: #e2e8f0;
+      background: rgba(255, 255, 255, 0.14);
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      color: #f8fafc;
     }
 
     .clock-pill {
       padding: 6px 12px;
       border-radius: 999px;
-      font-size: 0.82rem;
+      font-size: 0.8rem;
       font-weight: 800;
-      background: rgba(15, 23, 42, 0.55);
-      border: 1px solid rgba(255, 255, 255, 0.18);
+      background: rgba(15, 23, 42, 0.6);
+      border: 1px solid rgba(255, 255, 255, 0.2);
       color: #6ee7b7;
     }
 
-    .entry-title {
-      font-size: 1.65rem;
-      font-weight: 900;
-      margin-top: 6px;
-      color: #ffffff;
-    }
+    .entry-title { font-size: 1.55rem; font-weight: 900; color: #ffffff; }
+    .entry-sub { font-size: 0.86rem; color: #cbd5e1; margin-top: 2px; }
+    .entry-headline { font-size: 1.2rem; font-weight: 900; line-height: 1.5; color: #ffffff; margin: 16px 0 8px; }
+    .entry-desc { font-size: 0.86rem; color: #e2e8f0; margin-bottom: 18px; }
 
-    .entry-sub {
-      font-size: 0.88rem;
-      color: #cbd5e1;
-      margin-top: 4px;
-    }
-
-    .entry-headline {
-      font-size: 1.25rem;
-      font-weight: 900;
-      line-height: 1.5;
-      color: #ffffff;
-      margin: 18px 0 10px;
-    }
-
-    .entry-desc {
-      font-size: 0.88rem;
-      color: #cbd5e1;
-      margin-bottom: 20px;
-    }
-
-    .entry-actions {
-      display: flex;
-      flex-direction: column;
-      gap: 10px;
-    }
+    .entry-actions { display: flex; flex-direction: column; gap: 10px; }
+    .entry-sub-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
 
     .btn-primary-hero {
       width: 100%;
@@ -138,39 +119,25 @@
       border: none;
       background: linear-gradient(120deg, #10b981, #059669);
       color: #ffffff;
-      font-size: 0.96rem;
+      font-size: 0.95rem;
       font-weight: 900;
       cursor: pointer;
     }
 
     .btn-secondary-hero {
       width: 100%;
-      padding: 12px 16px;
+      padding: 11px 14px;
       border-radius: 14px;
-      border: 1px solid rgba(255, 255, 255, 0.24);
+      border: 1px solid rgba(255, 255, 255, 0.25);
       background: rgba(15, 23, 42, 0.55);
-      color: #f8fafc;
-      font-size: 0.9rem;
+      color: #ffffff;
+      font-size: 0.88rem;
       font-weight: 800;
       cursor: pointer;
     }
 
-    .entry-sub-row {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 10px;
-    }
-
-    /* محیط داخلی سامانه */
-    .app-shell {
-      display: none;
-      min-height: 100vh;
-      flex-direction: column;
-    }
-
-    .app-shell.active {
-      display: flex;
-    }
+    .app-shell { display: none; min-height: 100vh; flex-direction: column; }
+    .app-shell.active { display: flex; }
 
     header.top-bar {
       background: var(--header-bg);
@@ -183,7 +150,7 @@
     }
 
     .top-bar-inner {
-      max-width: 1280px;
+      max-width: 1360px;
       margin: 0 auto;
       display: flex;
       flex-wrap: wrap;
@@ -214,7 +181,7 @@
     }
 
     nav.tabs {
-      max-width: 1280px;
+      max-width: 1360px;
       width: 100%;
       margin: 12px auto 0;
       padding: 0 14px;
@@ -227,9 +194,9 @@
       padding: 9px 14px;
       border-radius: 12px;
       border: 1px solid rgba(255, 255, 255, 0.25);
-      background: rgba(255, 255, 255, 0.85);
+      background: rgba(255, 255, 255, 0.88);
       color: var(--ink);
-      font-size: 0.84rem;
+      font-size: 0.83rem;
       font-weight: 800;
       cursor: pointer;
       white-space: nowrap;
@@ -242,9 +209,9 @@
     }
 
     main.container {
-      max-width: 1280px;
+      max-width: 1360px;
       width: 100%;
-      margin: 14px auto 36px;
+      margin: 14px auto 40px;
       padding: 0 14px;
       flex: 1;
     }
@@ -273,6 +240,73 @@
       gap: 8px;
     }
 
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(165px, 1fr));
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+
+    .kpi-box {
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      border-radius: 14px;
+      padding: 12px;
+    }
+
+    .kpi-num { font-size: 1.25rem; font-weight: 900; color: var(--ink); }
+    .kpi-lbl { font-size: 0.8rem; color: var(--ink-soft); font-weight: 700; }
+
+    .tv-screen {
+      background: linear-gradient(135deg, #090d16 0%, #111827 65%, #064e3b 100%);
+      color: #f8fafc;
+      border: 3px solid #334155;
+      border-radius: 20px;
+      padding: 16px;
+    }
+
+    .sat-map-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));
+      gap: 10px;
+      background:
+        radial-gradient(circle at 20% 20%, rgba(16, 185, 129, 0.22), transparent 40%),
+        radial-gradient(circle at 80% 70%, rgba(14, 165, 233, 0.22), transparent 45%),
+        linear-gradient(160deg, #0f291e 0%, #102a43 60%, #1e1b4b 100%);
+      border: 2px solid rgba(255, 255, 255, 0.25);
+      border-radius: 18px;
+      padding: 14px;
+      color: #f8fafc;
+    }
+
+    .sat-node {
+      background: rgba(15, 23, 42, 0.75);
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      border-radius: 13px;
+      padding: 10px;
+      cursor: pointer;
+      text-align: right;
+      color: #f8fafc;
+    }
+
+    .sat-node.highlighted { outline: 3px solid #fbbf24; background: rgba(6, 78, 59, 0.88); }
+
+    .slot-chip {
+      display: inline-block;
+      padding: 4px 8px;
+      margin: 2px;
+      border-radius: 8px;
+      font-size: 0.74rem;
+      font-weight: 800;
+      cursor: pointer;
+      border: 1px solid transparent;
+    }
+    .slot-free { background: #d1fae5; color: #065f46; border-color: #6ee7b7; }
+    .slot-booked { background: #ccfbf1; color: #115e59; border-color: #5eead4; }
+    .slot-emerg { background: #ffe4e6; color: #9f1239; border-color: #fda4af; }
+    .slot-pending { background: #fef3c7; color: #92400e; border-color: #fcd34d; }
+    .slot-off { background: #e2e8f0; color: #475569; cursor: not-allowed; }
+
     .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 14px; }
     .grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 12px; }
     .grid-time { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
@@ -298,6 +332,61 @@
 
     input[type="checkbox"] { width: auto; margin-bottom: 0; }
 
+    .chk-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      border-radius: 12px;
+      padding: 10px 12px;
+      margin-bottom: 10px;
+      font-size: 0.84rem;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    .pass-wrap {
+      position: relative;
+      display: flex;
+      align-items: center;
+      margin-bottom: 12px;
+    }
+
+    .pass-wrap input { margin-bottom: 0; padding-left: 42px; }
+
+    .eye-btn {
+      position: absolute;
+      left: 8px;
+      background: transparent;
+      border: none;
+      color: #0284c7;
+      font-size: 1.05rem;
+      cursor: pointer;
+      padding: 4px 6px;
+    }
+
+    .theme-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(185px, 1fr));
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .theme-chip {
+      border: 2px solid rgba(255, 255, 255, 0.85);
+      border-radius: 14px;
+      padding: 10px;
+      color: #ffffff;
+      cursor: pointer;
+      text-align: right;
+      font-weight: 800;
+      font-size: 0.82rem;
+      box-shadow: 0 6px 16px rgba(0, 0, 0, 0.15);
+    }
+
+    .theme-chip.selected { outline: 3px solid #0f172a; }
+
     .btn {
       padding: 9px 14px;
       border-radius: 11px;
@@ -314,6 +403,7 @@
 
     .btn-light { background: #e2e8f0; color: #0f172a; }
     .btn-ok { background: #059669; color: #ffffff; }
+    .btn-warn { background: #d97706; color: #ffffff; }
     .btn-red { background: #dc2626; color: #ffffff; }
     .btn-xs { padding: 5px 10px; font-size: 0.76rem; border-radius: 8px; }
 
@@ -329,6 +419,51 @@
     .b-info { background: #e0f2fe; color: #075985; }
     .b-warn { background: #fef3c7; color: #92400e; }
 
+    .live-change-box {
+      background: #ecfdf5;
+      border: 1px solid #a7f3d0;
+      color: #065f46;
+      border-radius: 12px;
+      padding: 10px 12px;
+      font-size: 0.82rem;
+      font-weight: 700;
+      margin-top: 10px;
+    }
+
+    .accordion-item {
+      border: 1px solid #cbd5e1;
+      border-radius: 14px;
+      background: #ffffff;
+      margin-bottom: 10px;
+      overflow: hidden;
+    }
+
+    .accordion-trigger {
+      width: 100%;
+      background: #f8fafc;
+      border: none;
+      padding: 11px 14px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      cursor: pointer;
+      text-align: right;
+      font-weight: 800;
+      font-size: 0.85rem;
+      color: var(--ink);
+    }
+
+    .accordion-body {
+      display: none;
+      padding: 12px 14px;
+      border-top: 1px solid #e2e8f0;
+      background: #ffffff;
+      font-size: 0.83rem;
+    }
+
+    .accordion-item.open .accordion-body { display: block; }
+
     .repeat-box {
       display: none;
       background: #f1f5f9;
@@ -338,13 +473,7 @@
       margin-bottom: 12px;
     }
 
-    .weekdays {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 8px;
-      margin-bottom: 10px;
-    }
-
+    .weekdays { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 10px; }
     .wd-chip {
       display: inline-flex;
       align-items: center;
@@ -356,6 +485,19 @@
       font-size: 0.82rem;
       font-weight: 700;
       cursor: pointer;
+    }
+
+    .list-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      border-radius: 12px;
+      padding: 9px 12px;
+      margin-bottom: 8px;
+      font-size: 0.84rem;
     }
 
     .tbl-wrap { overflow-x: auto; }
@@ -404,26 +546,24 @@
 </head>
 <body>
 
-  <!-- صفحه ورود ویترینی ساده -->
   <section id="entryScreen" class="entry-screen">
     <div class="entry-card">
       <div class="entry-top">
-        <span class="pill">● همگام‌سازی محلی فعال / آماده استفاده</span>
+        <span class="pill">● پردیس هوشمند آموزش، پژوهش و جلسات</span>
         <span class="clock-pill" id="entryClock">---</span>
       </div>
 
-      <div class="pill" style="margin-bottom:8px;">بیمارستان کودکان مردانی آذر تبریز</div>
       <h1 class="entry-title">Mardani SmartSpace OS</h1>
-      <p class="entry-sub">پردیس هوشمند آموزش، پژوهش و جلسات</p>
+      <p class="entry-sub">بیمارستان کودکان مردانی آذری تبریز | mardani-campus.ir</p>
 
-      <h2 class="entry-headline">هماهنگی آرام، هوشمند و لحظه‌ای برای آموزش و درمان کودکان</h2>
+      <h2 class="entry-headline">به محیط یکپارچه بیمارستان کودکان مردانی آذری خوش آمدید</h2>
       <p class="entry-desc">
-        رزرو سریع و دوره‌ای کلاس‌ها و سالن‌ها با کد ورود اختصاصی هر فضا، بررسی تداخل زمانی، کیوسک کنترل درب و کارتابل خدمات و نظافت.
+        یک نگاه و جستجوگر هوشمند، تایم‌لاین روزانه، نقشه ماهواره‌ای و پویای طبقات، تلویزیون اتاق عملی، پیدا کردن صوتی فضا، پیام صوتی پایان جلسه، یادآوری نقش‌ها و کارتابل آکاردئونی خدمات.
       </p>
 
       <div class="entry-actions">
-        <button type="button" class="btn-primary-hero" onclick="enterSystem('today')">ورود به سامانه رزرو و فضاها</button>
-        <button type="button" class="btn-secondary-hero" onclick="enterSystem('mybookings')">پیگیری رزرو و کد درب من</button>
+        <button type="button" class="btn-primary-hero" onclick="enterSystem('overview')">رزرو سریع کلاس / جلسه و ورود به سامانه</button>
+        <button type="button" class="btn-secondary-hero" onclick="enterSystem('mybookings')">پیگیری، ویرایش و حذف رزرو من</button>
         <div class="entry-sub-row">
           <button type="button" class="btn-secondary-hero" onclick="openInstallModal()">نصب برنامه</button>
           <button type="button" class="btn-secondary-hero" onclick="enterSystem('admin')">ورود ادمین</button>
@@ -432,65 +572,169 @@
     </div>
   </section>
 
-  <!-- محیط داخلی سامانه -->
   <div id="appShell" class="app-shell">
     <header class="top-bar">
       <div class="top-bar-inner">
         <div>
-          <div style="font-weight:900; font-size:1.08rem;">Mardani SmartSpace OS</div>
-          <div style="font-size:0.78rem; opacity:0.9;">بیمارستان کودکان مردانی آذر تبریز</div>
+          <div style="font-weight:900; font-size:1.06rem;">Mardani SmartSpace OS</div>
+          <div style="font-size:0.76rem; opacity:0.92;">بیمارستان کودکان مردانی آذری تبریز | mardani-campus.ir</div>
         </div>
-        <div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap; font-size:0.82rem;">
+        <div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap; font-size:0.8rem;">
+          <span id="endAlertBadge" class="badge b-warn" style="display:none;">هشدار پایان زمان جلسه</span>
           <span id="topClock">---</span>
-          <button type="button" class="btn btn-xs btn-light" onclick="backToEntry()">صفحه ورود</button>
+          <button type="button" class="btn btn-xs btn-light" onclick="openTab('admin')">ورود / پنل ادمین</button>
           <button type="button" class="btn btn-xs btn-ok" onclick="openInstallModal()">نصب برنامه</button>
+          <button type="button" class="btn btn-xs btn-light" onclick="backToEntry()">صفحه ورود</button>
         </div>
       </div>
     </header>
 
-    <div class="marquee-bar">
-      <div class="marquee-track">سامانه هوشمند رزرو فضاها و کلاس‌های بیمارستان کودکان مردانی آذر تبریز • پشتیبانی از رزرو عادی، دوره‌ای و اضطراری با تقویم شمسی و کد ورود اختصاصی</div>
+    <div class="marquee-bar" id="marqueeBar">
+      <div class="marquee-track" id="marqueeTrack"></div>
     </div>
 
     <nav class="tabs">
-      <button type="button" class="tab-btn active" data-tab="today" onclick="openTab('today')">برنامه امروز و فضاها</button>
-      <button type="button" class="tab-btn" data-tab="reserve" onclick="openTab('reserve')">ثبت رزرو و دوره‌ای</button>
-      <button type="button" class="tab-btn" data-tab="mybookings" onclick="openTab('mybookings')">رزروهای من و عمومی</button>
+      <button type="button" class="tab-btn active" data-tab="overview" onclick="openTab('overview')">یک نگاه و جستجوگر هوشمند</button>
+      <button type="button" class="tab-btn" data-tab="timeline" onclick="openTab('timeline')">تایم‌لاین روزانه</button>
+      <button type="button" class="tab-btn" data-tab="reserve" onclick="openTab('reserve')">ثبت رزرو جدید</button>
+      <button type="button" class="tab-btn" data-tab="mybookings" onclick="openTab('mybookings')">رزروهای من</button>
       <button type="button" class="tab-btn" data-tab="kiosk" onclick="openTab('kiosk')">کیوسک کنترل درب</button>
-      <button type="button" class="tab-btn" data-tab="services" onclick="openTab('services')">خدمات و نظافت</button>
-      <button type="button" class="tab-btn" data-tab="admin" onclick="openTab('admin')">پنل مدیریت</button>
+      <button type="button" class="tab-btn" data-tab="services" onclick="openTab('services')">کارتابل خدمات و نظافت</button>
+      <button type="button" class="tab-btn" data-tab="admin" onclick="openTab('admin')">پنل مدیریت ادمین</button>
     </nav>
 
     <main class="container">
-      <!-- تب ۱: وضعیت فضاها -->
-      <section id="panel-today" class="panel active">
+      <div id="customButtonsArea" style="display:flex; gap:8px; flex-wrap:wrap; margin-bottom:12px;"></div>
+      <div id="customSectionsArea"></div>
+
+      <!-- تب ۱: یک نگاه و جستجوگر هوشمند + نقشه + تلویزیون اتاق عملی + یادآوری -->
+      <section id="panel-overview" class="panel active">
+        <div class="kpi-grid" id="overviewKpis"></div>
+
         <div class="card">
           <div class="card-title">
-            <span>وضعیت زنده کلاس‌ها و سالن‌ها</span>
-            <button type="button" class="btn btn-xs" onclick="openTab('reserve')">+ ثبت رزرو جدید</button>
+            <span>جستجوگر هوشمند فضا و پیشنهاد بهترین فضا</span>
+            <div style="display:flex; gap:6px; flex-wrap:wrap;">
+              <button type="button" class="btn btn-xs btn-ok" onclick="openTab('reserve')">رزرو سریع کلاس / جلسه</button>
+              <button type="button" class="btn btn-xs btn-light" onclick="suggestBestSpace()">پیشنهاد بهترین فضا</button>
+            </div>
           </div>
-          <div class="grid-3" id="todayGrid"></div>
+          <div class="grid-3">
+            <div>
+              <label>تجهیز کلیدی</label>
+              <select id="fltEq" onchange="renderOverviewSpaces()">
+                <option value="">همه تجهیزات استاندارد</option>
+                <option value="تلویزیون">تلویزیون / نمایشگر</option>
+                <option value="پرژکتور">ویدئو پروژکتور / پرژکتور</option>
+                <option value="کامپیوتر">کامپیوتر و اینترنت</option>
+                <option value="وایت‌برد">وایت‌برد</option>
+              </select>
+            </div>
+            <div>
+              <label>اولویت جلسه</label>
+              <select id="fltPriority" onchange="renderOverviewSpaces()">
+                <option value="">آموزشی / بالینی</option>
+                <option value="direct">رزرو مستقیم سریع</option>
+                <option value="approval">هماهنگی مدیریتی</option>
+              </select>
+            </div>
+            <div>
+              <label>حداقل ظرفیت (نفر)</label>
+              <input type="number" id="fltCap" min="1" placeholder="مثلاً: 20" oninput="renderOverviewSpaces()" style="margin-bottom:0;" />
+            </div>
+          </div>
+          <div id="bestSpaceBanner" style="margin-top:8px;"></div>
+          <div class="grid-3" id="overviewSpacesGrid" style="margin-top:12px;"></div>
+        </div>
+
+        <div class="card">
+          <div class="card-title">
+            <span>تلویزیون اتاق عملی و پایش زنده جلسات (شمارش معکوس زنده)</span>
+            <div style="display:flex; gap:6px; flex-wrap:wrap;">
+              <button type="button" class="btn btn-xs btn-ok" onclick="playEndSessionVoice('رزروکننده محترم، زمان جلسه به پایان رسیده است. لطفاً فضا را تحویل دهید.')">تست پیام صوتی پایان جلسه</button>
+              <button type="button" class="btn btn-xs btn-light" onclick="playReminderChime()">تست آهنگ یادآوری</button>
+              <button type="button" class="btn btn-xs btn-light" onclick="triggerEndTimeColor(true)">تست تغییر رنگ پایان زمان</button>
+              <button type="button" class="btn btn-xs btn-light" onclick="triggerEndTimeColor(false)">بازگشت رنگ عادی</button>
+            </div>
+          </div>
+          <div class="tv-screen" id="orTvBox"></div>
+        </div>
+
+        <div class="card">
+          <div class="card-title">
+            <span>نقشه ماهواره‌ای و پویای طبقات + پیدا کردن صوتی فضا</span>
+            <div style="display:flex; gap:6px; flex-wrap:wrap; align-items:center;">
+              <input type="text" id="voiceSpaceQuery" placeholder="نام فضا یا جستجوی صوتی..." style="width:200px; margin:0;" oninput="highlightSpaceFromSearch(this.value)" />
+              <button type="button" class="btn btn-xs btn-ok" onclick="startVoiceSpaceFind()">🎤 پیدا کردن صوتی فضا</button>
+            </div>
+          </div>
+          <div class="sat-map-grid" id="satelliteMapGrid"></div>
+        </div>
+
+        <div class="card">
+          <div class="card-title">
+            <span>یادآوری فوری برای رزروکننده، ادمین، نظافتچی و تاسیساتی</span>
+            <div style="display:flex; gap:6px; flex-wrap:wrap;">
+              <button type="button" class="btn btn-xs btn-light" onclick="sendRoleReminder('رزروکننده')">یادآوری رزروکننده</button>
+              <button type="button" class="btn btn-xs btn-light" onclick="sendRoleReminder('ادمین')">یادآوری ادمین</button>
+              <button type="button" class="btn btn-xs btn-light" onclick="sendRoleReminder('نظافتچی')">یادآوری نظافتچی</button>
+              <button type="button" class="btn btn-xs btn-light" onclick="sendRoleReminder('تاسیساتی')">یادآوری تاسیساتی</button>
+            </div>
+          </div>
+          <div id="remindersFeedBox"></div>
         </div>
       </section>
 
-      <!-- تب ۲: ثبت رزرو (تکی، دوره‌ای، اضطراری) -->
+      <!-- تب ۲: تایم‌لاین روزانه (۰۷:۰۰ تا ۲۰:۰۰) -->
+      <section id="panel-timeline" class="panel">
+        <div class="card">
+          <div class="card-title">
+            <span>تایم‌لاین روزانه فضاها (۰۷:۰۰ تا ۲۰:۰۰)</span>
+            <div style="display:flex; gap:6px; flex-wrap:wrap;">
+              <span class="badge b-ok">آزاد و آماده</span>
+              <span class="badge b-info">رزرو تاییدشده</span>
+              <span class="badge b-err">اورژانس / کمیته بحران</span>
+              <span class="badge b-warn">در انتظار تایید</span>
+              <span class="badge" style="background:#e2e8f0; color:#475569;">غیرفعال</span>
+            </div>
+          </div>
+          <p style="font-size:0.82rem; color:var(--ink-soft); margin-bottom:12px;">
+            روی بازه‌های آزاد کلیک کنید تا مستقیم به فرم ثبت رزرو در همان ساعت بروید.
+          </p>
+          <div class="tbl-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>فضا و ظرفیت</th>
+                  <th>وضعیت</th>
+                  <th>بازه‌های زمانی امروز (۰۷:۰۰ تا ۲۰:۰۰)</th>
+                </tr>
+              </thead>
+              <tbody id="timelineTbody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- تب ۳: ثبت رزرو جدید -->
       <section id="panel-reserve" class="panel">
         <div class="card">
-          <div class="card-title"><span>ثبت رزرو (عادی، دوره‌ای یا اضطراری)</span></div>
+          <div class="card-title"><span>ثبت رزرو جدید و صدور کد دسترسی</span></div>
           <form onsubmit="handleBookingSubmit(event)">
             <div class="grid-2">
               <div>
-                <label>انتخاب فضا</label>
-                <select id="resSpace" required></select>
-              </div>
-              <div>
-                <label>نوع رزرو</label>
-                <select id="resPriority">
-                  <option value="normal">رزرو عادی</option>
-                  <option value="emergency">رزرو / جلسه اضطراری</option>
+                <label>انتخاب سریع واحد / بخش بیمارستان</label>
+                <select id="unitPreset" onchange="applyUnitPreset()">
+                  <option value="">-- انتخاب سریع واحد --</option>
                 </select>
               </div>
+              <div>
+                <label>انتخاب فضا</label>
+                <select id="resSpace" required onchange="drawSpaceRuleNote()"></select>
+              </div>
             </div>
+
+            <div id="spaceRuleNote" class="badge b-info" style="display:block; padding:9px 12px; border-radius:11px; margin-bottom:12px;"></div>
 
             <div class="grid-2">
               <div>
@@ -498,15 +742,25 @@
                 <input type="text" id="resRequester" required placeholder="مثلاً: دکتر کاظمی - آموزش پزشکی" />
               </div>
               <div>
-                <label>شماره تماس</label>
+                <label>شماره تماس (برای مدیریت رزرو خودتان)</label>
                 <input type="text" id="resPhone" required placeholder="0914..." />
               </div>
             </div>
 
-            <label>موضوع جلسه / کلاس</label>
-            <input type="text" id="resTopic" required placeholder="عنوان جلسه یا کلاس" />
+            <div class="grid-2">
+              <div>
+                <label>نوع رزرو</label>
+                <select id="resPriority">
+                  <option value="normal">رزرو عادی</option>
+                  <option value="emergency">اورژانس / کمیته بحران (اضطراری)</option>
+                </select>
+              </div>
+              <div>
+                <label>موضوع جلسه / کلاس</label>
+                <input type="text" id="resTopic" required placeholder="عنوان جلسه یا کلاس" />
+              </div>
+            </div>
 
-            <!-- تاریخ شمسی شروع -->
             <label>تاریخ شروع (شمسی)</label>
             <div class="grid-3">
               <select id="resJDay"></select>
@@ -514,7 +768,6 @@
               <select id="resJYear"></select>
             </div>
 
-            <!-- ساعت شروع و پایان -->
             <div class="grid-2">
               <div>
                 <label>ساعت شروع</label>
@@ -532,7 +785,6 @@
               </div>
             </div>
 
-            <!-- الگوی رزرو دوره‌ای -->
             <label>نوع تکرار / رزرو دوره‌ای</label>
             <select id="resRepeatMode" onchange="toggleRepeatPanel()">
               <option value="single">تک‌جلسه‌ای (عادی)</option>
@@ -575,28 +827,45 @@
               </div>
             </div>
 
-            <button type="submit" class="btn" style="width:100%; justify-content:center;">ثبت رزرو و صدور کد ورود</button>
+            <label class="chk-row">
+              <input type="checkbox" id="chkCleanBefore" checked />
+              <span>درخواست نظافت و ضدعفونی قبل از جلسه</span>
+            </label>
+
+            <label class="chk-row">
+              <input type="checkbox" id="chkRefreshment" />
+              <span>درخواست پذیرایی و آبدارخانه</span>
+            </label>
+
+            <label>توضیحات یا تجهیزات خاص مورد نیاز</label>
+            <textarea id="resNotes" rows="2" placeholder="توضیحات اختیاری برای واحد آموزش، سمعی و بصری یا خدمات..."></textarea>
+
+            <button type="submit" class="btn-primary-hero">ثبت نهایی رزرو و صدور کد دسترسی</button>
           </form>
         </div>
       </section>
 
-      <!-- تب ۳: رزروهای من و عمومی -->
+      <!-- تب ۴: رزروهای من -->
       <section id="panel-mybookings" class="panel">
         <div class="card">
           <div class="card-title">
-            <span>رزروهای ثبت‌شده</span>
-            <input type="text" id="searchBooking" placeholder="جستجو با کد رهگیری، نام یا فضا..." style="width:240px; margin:0;" oninput="renderBookings()" />
+            <span>رزروهای ثبت‌شده (ویرایش و حذف رزرو خودتان)</span>
+            <div style="display:flex; gap:8px; flex-wrap:wrap;">
+              <input type="text" id="myOwnerVerify" placeholder="کد رهگیری یا شماره تماس شما..." style="width:225px; margin:0;" oninput="renderBookings()" />
+              <input type="text" id="searchBooking" placeholder="جستجو..." style="width:185px; margin:0;" oninput="renderBookings()" />
+            </div>
           </div>
           <div class="tbl-wrap">
             <table>
               <thead>
                 <tr>
                   <th>کد رهگیری</th>
-                  <th>کد ورود</th>
+                  <th>دسترسی</th>
                   <th>فضا</th>
                   <th>تاریخ شمسی و ساعت</th>
                   <th>موضوع و رزروکننده</th>
-                  <th>حذف</th>
+                  <th>وضعیت</th>
+                  <th>عملیات</th>
                 </tr>
               </thead>
               <tbody id="bookingsTbody"></tbody>
@@ -605,549 +874,253 @@
         </div>
       </section>
 
-      <!-- تب ۴: کیوسک کنترل درب -->
+      <!-- تب ۵: کیوسک کنترل درب -->
       <section id="panel-kiosk" class="panel">
         <div class="card">
-          <div class="card-title"><span>کیوسک کنترل درب</span></div>
+          <div class="card-title"><span>کیوسک کنترل درب (کددار یا کلیددار)</span></div>
           <div class="grid-2">
             <div>
               <label>انتخاب فضا</label>
-              <select id="kioskSpace"></select>
+              <select id="kioskSpace" onchange="renderKioskSpaceMode()"></select>
             </div>
             <div>
-              <label>کد ورود یا رمز اضطراری</label>
+              <label>کد ورود یا رمز اضطراری / شناسه کلید</label>
               <input type="text" id="kioskInput" placeholder="کد ۴ رقمی یا کد رهگیری" />
             </div>
           </div>
-          <button type="button" class="btn" onclick="verifyKiosk()">بررسی و باز کردن درب</button>
+          <div id="kioskModeBanner" style="margin-bottom:10px;"></div>
+          <button type="button" class="btn" onclick="verifyKiosk()">بررسی دسترسی درب</button>
           <div id="kioskResult" style="margin-top:12px;"></div>
         </div>
       </section>
 
-      <!-- تب ۵: خدمات و نظافت -->
+      <!-- تب ۶: کارتابل خدمات و نظافت -->
       <section id="panel-services" class="panel">
         <div class="card">
-          <div class="card-title"><span>ثبت درخواست نظافت، پذیرایی یا خرابی</span></div>
+          <div class="card-title"><span>ثبت درخواست نظافت، پذیرایی، خرابی تجهیزات، تاسیسات یا سمعی و بصری</span></div>
           <form onsubmit="addTicket(event)">
-            <div class="grid-2">
+            <div class="grid-3">
               <div>
                 <label>فضا</label>
                 <select id="ticketSpace"></select>
               </div>
               <div>
-                <label>نوع درخواست</label>
-                <select id="ticketType">
-                  <option value="نظافت و ضدعفونی">نظافت و ضدعفونی</option>
-                  <option value="پذیرایی">پذیرایی</option>
-                  <option value="خرابی تجهیزات">خرابی تجهیزات</option>
+                <label>نوع درخواست و نقش مسئول</label>
+                <select id="ticketType" onchange="syncTicketAssigneeSelect()">
+                  <option value="نظافت و ضدعفونی|نظافتچی">نظافت و ضدعفونی (نظافتچی)</option>
+                  <option value="پذیرایی و آبدارخانه|ادمین">پذیرایی و آبدارخانه (ادمین)</option>
+                  <option value="خرابی تجهیزات و تاسیسات|تاسیساتی">خرابی تجهیزات و تاسیسات (تاسیساتی)</option>
+                  <option value="تجهیزات سمعی و بصری|سمعی و بصری">تجهیزات سمعی و بصری (سمعی و بصری)</option>
                 </select>
+              </div>
+              <div>
+                <label>انتخاب فرد مسئول</label>
+                <select id="ticketAssignee"></select>
               </div>
             </div>
             <label>توضیحات</label>
             <input type="text" id="ticketDesc" required placeholder="شرح درخواست" />
-            <button type="submit" class="btn">ثبت در کارتابل</button>
+            <button type="submit" class="btn">ثبت در کارتابل و ارسال یادآوری</button>
           </form>
-          <div id="ticketsBox" style="margin-top:14px;"></div>
+        </div>
+
+        <div class="card">
+          <div class="card-title"><span>آکاردئون پیگیری درخواست‌ها</span></div>
+          <div id="ticketsAccordionBox"></div>
         </div>
       </section>
 
-      <!-- تب ۶: پنل مدیریت -->
+      <!-- تب ۷: پنل مدیریت ادمین -->
       <section id="panel-admin" class="panel">
         <div id="adminLoginCard" class="card" style="max-width:420px; margin:16px auto;">
-          <div class="card-title"><span>ورود به پنل مدیریت</span></div>
+          <div class="card-title"><span>ورود به پنل مدیریت ادمین</span></div>
           <label>رمز مدیریت</label>
-          <input type="password" id="adminPinInput" placeholder="رمز مدیریت را وارد کنید" />
+          <div class="pass-wrap">
+            <input type="password" id="adminPinInput" placeholder="رمز مدیریت را وارد کنید" />
+            <button type="button" class="eye-btn" onclick="togglePassVisibility('adminPinInput', this)" title="نمایش/مخفی کردن رمز">👁</button>
+          </div>
           <button type="button" class="btn" style="width:100%; justify-content:center;" onclick="unlockAdmin()">ورود</button>
           <div id="adminErr" style="color:var(--err); font-size:0.82rem; font-weight:800; margin-top:8px;"></div>
         </div>
 
         <div id="adminPanelBox" style="display:none;">
+          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+            <span class="badge b-ok">پنل مدیریت ادمین باز است</span>
+            <button type="button" class="btn btn-xs btn-light" onclick="lockAdmin()">خروج ادمین</button>
+          </div>
+
+          <div id="adminLiveChangesBox" class="live-change-box" style="margin-bottom:14px;"></div>
+
+          <!-- ۱. مدیریت فضاها و تجهیزات (افزودن، ویرایش، حذف) -->
           <div class="card">
-            <div class="card-title">
-              <span>تنظیمات رنگ و رمز مدیریت</span>
-              <button type="button" class="btn btn-xs btn-light" onclick="lockAdmin()">خروج از پنل</button>
-            </div>
-            <div class="grid-2">
+            <div class="card-title"><span>۱. مدیریت فضاها، تجهیزات و نوع دسترسی (افزودن، ویرایش و حذف)</span></div>
+            <form onsubmit="saveSpaceItem(event)">
+              <input type="hidden" id="editSpaceId" />
+              <div class="grid-3">
+                <div>
+                  <label>نام فضا</label>
+                  <input type="text" id="spName" required placeholder="مثلاً: کلاس آموزشی ۱" />
+                </div>
+                <div>
+                  <label>ظرفیت (نفر)</label>
+                  <input type="number" id="spCap" min="1" value="25" required />
+                </div>
+                <div>
+                  <label>نوع دسترسی</label>
+                  <select id="spAccessType" onchange="toggleSpacePinField()">
+                    <option value="code">کددار</option>
+                    <option value="key">کلیددار</option>
+                  </select>
+                </div>
+              </div>
+              <div class="grid-3">
+                <div>
+                  <label id="spPinLabel">رمز اضطراری / کد دسترسی</label>
+                  <input type="text" id="spPin" value="9500" required />
+                </div>
+                <div>
+                  <label>وضعیت فضا</label>
+                  <select id="spActive">
+                    <option value="true">فعال</option>
+                    <option value="false">غیرفعال</option>
+                  </select>
+                </div>
+                <div>
+                  <label>نحوه رزرو</label>
+                  <select id="spApproval">
+                    <option value="direct">ثبت آنی بدون نیاز به تایید</option>
+                    <option value="approval">نیاز به تایید مدیر</option>
+                  </select>
+                </div>
+              </div>
+              <label>تجهیزات فضا</label>
+              <input type="text" id="spEq" placeholder="تلویزیون، وایت‌برد، کامپیوتر، اینترنت، پرژکتور..." />
+              <div style="display:flex; gap:8px; flex-wrap:wrap;">
+                <button type="submit" class="btn btn-xs" id="spSubmitBtn">ذخیره فضا و تجهیزات</button>
+                <button type="button" class="btn btn-xs btn-light" onclick="resetSpaceForm()">پاک کردن فرم</button>
+              </div>
+            </form>
+            <div id="adminSpacesBox" style="margin-top:14px;"></div>
+          </div>
+
+          <!-- ۲. مدیریت نفرات (ادمین، نظافتچی، تاسیساتی، سمعی و بصری) -->
+          <div class="card">
+            <div class="card-title"><span>۲. مدیریت نفرات (ادمین، نظافتچی، تاسیساتی و سمعی و بصری)</span></div>
+            <div class="grid-3">
               <div>
-                <label>ترکیب رنگ سامانه</label>
-                <select id="themeSelect" onchange="applyTheme(this.value)">
-                  <option value="emerald">زمردی و اقیانوسی (پیش‌فرض)</option>
-                  <option value="aurora">شفق فیروزه‌ای و بنفش</option>
-                  <option value="sunset">غروب مرجانی و کهربایی</option>
+                <label>نقش / گروه</label>
+                <select id="staffRole">
+                  <option value="ادمین">ادمین</option>
+                  <option value="نظافتچی">نظافتچی</option>
+                  <option value="تاسیساتی">تاسیساتی</option>
+                  <option value="سمعی و بصری">سمعی و بصری</option>
                 </select>
               </div>
               <div>
-                <label>رمز جدید مدیر</label>
-                <input type="text" id="newPinInput" placeholder="حداقل ۴ کاراکتر" />
+                <label>نام و نام خانوادگی</label>
+                <input type="text" id="staffName" placeholder="نام فرد" style="margin-bottom:0;" />
+              </div>
+              <div>
+                <label>شماره تماس / داخلی</label>
+                <input type="text" id="staffPhone" placeholder="داخلی یا موبایل" style="margin-bottom:0;" />
               </div>
             </div>
-            <button type="button" class="btn btn-xs" onclick="saveNewPin()">ذخیره رمز</button>
+            <button type="button" class="btn btn-xs" style="margin-top:10px;" onclick="addStaffMember()">افزودن به لیست نفرات</button>
+            <div id="staffListBox" style="margin-top:12px;"></div>
           </div>
-        </div>
-      </section>
-    </main>
-  </div>
 
-  <!-- مودال راهنمای نصب -->
-  <div id="installModal" class="modal-bg" onclick="if(event.target.id==='installModal') closeInstallModal()">
-    <div class="modal-box" onclick="event.stopPropagation()">
-      <h3 style="margin-bottom:10px;">نصب برنامه روی گوشی</h3>
-      <p style="margin-bottom:8px;">۱. در مرورگر گوشی روی منوی <strong>سه‌نقطه (⋮)</strong> بزنید.</p>
-      <p style="margin-bottom:8px;">۲. گزینه <strong>«اضافه شود به ...»</strong> یا <strong>Add to Home screen</strong> را انتخاب کنید.</p>
-      <p style="font-size:0.82rem; color:var(--ink-soft); margin-bottom:14px;">در آیفون (Safari) دکمه Share را بزنید و گزینه <strong>Add to Home Screen</strong> را انتخاب کنید.</p>
-      <button type="button" class="btn btn-light" onclick="closeInstallModal()">بستن</button>
-    </div>
-  </div>
+          <!-- ۳. مدیریت واحدها و بخش‌های بیمارستان + تقویم روزهای تعطیل / مسدود -->
+          <div class="grid-2">
+            <div class="card">
+              <div class="card-title"><span>۳. مدیریت واحدها و بخش‌های بیمارستان</span></div>
+              <div style="display:flex; gap:8px; flex-wrap:wrap; margin-bottom:10px;">
+                <input type="text" id="newUnitName" placeholder="نام واحد یا بخش" style="margin:0; flex:1; min-width:140px;" />
+                <input type="number" id="newUnitCap" value="20" min="1" style="width:85px; margin:0;" />
+                <button type="button" class="btn btn-xs" onclick="addUnitItem()">افزودن</button>
+              </div>
+              <div id="unitsListBox"></div>
+            </div>
 
-  <div class="toast-wrap" id="toastWrap"></div>
-
-  <script>
-    const STORAGE_KEY = "MARDANI_JALALI_V7";
-    const J_MONTHS = ["فروردین", "اردیبهشت", "خرداد", "تیر", "مرداد", "شهریور", "مهر", "آبان", "آذر", "دی", "بهمن", "اسفند"];
-    const WEEKDAYS = ["یکشنبه", "دوشنبه", "سه‌شنبه", "چهارشنبه", "پنجشنبه", "جمعه", "شنبه"];
-
-    const THEMES = {
-      emerald: {
-        header: "linear-gradient(125deg, #064e3b 0%, #0f766e 50%, #0284c7 100%)",
-        solid: "#0f766e",
-        bg: "radial-gradient(circle at 15% 15%, rgba(16, 185, 129, 0.35), transparent 45%), linear-gradient(150deg, #042f2e 0%, #0f172a 60%, #1e1b4b 100%)"
-      },
-      aurora: {
-        header: "linear-gradient(125deg, #0f766e 0%, #0284c7 52%, #6d28d9 100%)",
-        solid: "#0284c7",
-        bg: "linear-gradient(140deg, #0f766e 0%, #0284c7 52%, #6d28d9 100%)"
-      },
-      sunset: {
-        header: "linear-gradient(125deg, #be123c 0%, #ea580c 52%, #d97706 100%)",
-        solid: "#ea580c",
-        bg: "linear-gradient(140deg, #881337 0%, #9a3412 52%, #78350f 100%)"
-      }
-    };
-
-    const DEFAULT_SPACES = [
-      { id: "sp-1", name: "کلاس ۱", cap: 60, eq: "کامپیوتر، تلویزیون، وایت‌برد، اینترنت", active: true, pin: "9101" },
-      { id: "sp-2", name: "کلاس ۲", cap: 21, eq: "میز استاد و صندلی، وایت‌برد", active: true, pin: "9102" },
-      { id: "sp-3", name: "کلاس ۳", cap: 30, eq: "تلویزیون، وایت‌برد، کامپیوتر، اینترنت", active: true, pin: "9103" },
-      { id: "sp-4", name: "کلاس ۴", cap: 30, eq: "تلویزیون، وایت‌برد، کامپیوتر، اینترنت", active: true, pin: "9104" },
-      { id: "sp-5", name: "کلاس ۵", cap: 20, eq: "تلویزیون، وایت‌برد، کامپیوتر، اینترنت", active: true, pin: "9105" },
-      { id: "sp-6", name: "کلاس ۶ (مهارت‌های بالینی)", cap: 23, eq: "تلویزیون، وایت‌برد، کامپیوتر، اینترنت", active: true, pin: "9106" },
-      { id: "sp-c1", name: "سالن کنفرانس شماره ۱", cap: 80, eq: "در حال احداث", active: false, pin: "9201" },
-      { id: "sp-c2", name: "سالن کنفرانس شماره ۲", cap: 24, eq: "تلویزیون، کامپیوتر، اینترنت", active: true, pin: "9202" },
-      { id: "sp-c3", name: "سالن کنفرانس شماره ۳", cap: 16, eq: "تلویزیون، میز و صندلی، اینترنت", active: true, pin: "9203" },
-      { id: "sp-am", name: "آمفی تئاتر", cap: 240, eq: "ویدئو پروژکتور، سیستم صوتی، پرده نمایش", active: false, pin: "9300" },
-      { id: "sp-rs", name: "اتاق جلسات / مرکز تحقیقات", cap: 40, eq: "پرژکتور، ۴۰ صندلی، میز کنفرانس، اینترنت", active: true, pin: "9400" }
-    ];
-
-    function gregorianToJalali(gy, gm, gd) {
-      const gDays = [0, 31, 59, 90, 120, 151, 181, 212, 243, 273, 304, 334];
-      let jy = gy > 1600 ? 979 : 0;
-      gy -= gy > 1600 ? 1600 : 621;
-      const gy2 = gm > 2 ? gy + 1 : gy;
-      let days = 365 * gy + Math.floor((gy2 + 3) / 4) - Math.floor((gy2 + 99) / 100) + Math.floor((gy2 + 399) / 400) - 80 + gd + gDays[gm - 1];
-      jy += 33 * Math.floor(days / 12053);
-      days %= 12053;
-      jy += 4 * Math.floor(days / 1461);
-      days %= 1461;
-      jy += Math.floor((days - 1) / 365);
-      if (days > 365) days = (days - 1) % 365;
-      const jm = days < 186 ? 1 + Math.floor(days / 31) : 7 + Math.floor((days - 186) / 30);
-      const jd = 1 + (days < 186 ? days % 31 : (days - 186) % 30);
-      return { jy, jm, jd };
-    }
-
-    function jalaliToGregorianIso(jy, jm, jd) {
-      jy = Number(jy); jm = Number(jm); jd = Number(jd);
-      let gy = jy > 979 ? 1600 : 621;
-      jy -= jy > 979 ? 979 : 0;
-      const days = 365 * jy + Math.floor(jy / 33) * 8 + Math.floor(((jy % 33) + 3) / 4) + 78 + jd + (jm < 7 ? (jm - 1) * 31 : (jm - 7) * 30 + 186);
-      gy += 400 * Math.floor(days / 146097);
-      let rem = days % 146097;
-      let leap = true;
-      if (rem >= 36525) {
-        rem--;
-        gy += 100 * Math.floor(rem / 36524);
-        rem %= 36524;
-        if (rem >= 365) rem++; else leap = false;
-      }
-      gy += 4 * Math.floor(rem / 1461);
-      rem %= 1461;
-      if (rem >= 366) { leap = false; rem--; gy += Math.floor(rem / 365); rem %= 365; }
-      const md = [0, 31, leap ? 29 : 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31];
-      let gm = 1;
-      while (gm <= 12 && rem >= md[gm]) { rem -= md[gm]; gm++; }
-      const gd = rem + 1;
-      return `${gy}-${String(gm).padStart(2, "0")}-${String(gd).padStart(2, "0")}`;
-    }
-
-    function formatJalaliFull(dateObj) {
-      const p = gregorianToJalali(dateObj.getFullYear(), dateObj.getMonth() + 1, dateObj.getDate());
-      return `${WEEKDAYS[dateObj.getDay()]} ${p.jd} ${J_MONTHS[p.jm - 1]} ${p.jy}`;
-    }
-
-    function formatJalaliSlash(isoStr) {
-      const d = new Date((isoStr || new Date().toISOString().slice(0, 10)) + "T00:00:00");
-      const p = gregorianToJalali(d.getFullYear(), d.getMonth() + 1, d.getDate());
-      return `${p.jy}/${String(p.jm).padStart(2, "0")}/${String(p.jd).padStart(2, "0")}`;
-    }
-
-    function populateJalaliSelects(dayId, monthId, yearId, isoDate) {
-      const dEl = document.getElementById(dayId);
-      const mEl = document.getElementById(monthId);
-      const yEl = document.getElementById(yearId);
-      const dObj = new Date((isoDate || new Date().toISOString().slice(0, 10)) + "T00:00:00");
-      const cur = gregorianToJalali(dObj.getFullYear(), dObj.getMonth() + 1, dObj.getDate());
-
-      dEl.innerHTML = Array.from({ length: 31 }, (_, i) => `<option value="${i + 1}">${i + 1}</option>`).join("");
-      mEl.innerHTML = J_MONTHS.map((m, i) => `<option value="${i + 1}">${m}</option>`).join("");
-      yEl.innerHTML = [cur.jy - 1, cur.jy, cur.jy + 1, cur.jy + 2].map(y => `<option value="${y}">${y}</option>`).join("");
-
-      dEl.value = String(cur.jd);
-      mEl.value = String(cur.jm);
-      yEl.value = String(cur.jy);
-    }
-
-    function readJalaliIso(dayId, monthId, yearId) {
-      return jalaliToGregorianIso(
-        document.getElementById(yearId).value,
-        document.getElementById(monthId).value,
-        document.getElementById(dayId).value
-      );
-    }
-
-    function populateTimeSelects(hId, mId, hhmm) {
-      const hEl = document.getElementById(hId);
-      const mEl = document.getElementById(mId);
-      hEl.innerHTML = Array.from({ length: 24 }, (_, i) => {
-        const v = String(i).padStart(2, "0");
-        return `<option value="${v}">${v}</option>`;
-      }).join("");
-      mEl.innerHTML = ["00", "15", "30", "45"].map(v => `<option value="${v}">${v}</option>`).join("");
-      const [h, m] = (hhmm || "09:00").split(":");
-      hEl.value = String(h || "09").padStart(2, "0");
-      mEl.value = ["00", "15", "30", "45"].includes(m) ? m : "00";
-    }
-
-    function readTimeVal(hId, mId) {
-      return `${document.getElementById(hId).value}:${document.getElementById(mId).value}`;
-    }
-
-    function loadState() {
-      try {
-        const raw = JSON.parse(localStorage.getItem(STORAGE_KEY));
-        return {
-          theme: raw?.theme || "emerald",
-          pin: raw?.pin || "1405",
-          spaces: raw?.spaces || DEFAULT_SPACES,
-          bookings: raw?.bookings || [],
-          tickets: raw?.tickets || []
-        };
-      } catch (_) {
-        return { theme: "emerald", pin: "1405", spaces: DEFAULT_SPACES, bookings: [], tickets: [] };
-      }
-    }
-
-    let db = loadState();
-    let deferredInstall = null;
-
-    function saveState() {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(db));
-    }
-
-    function toast(msg) {
-      const el = document.createElement("div");
-      el.className = "toast";
-      el.textContent = msg;
-      document.getElementById("toastWrap").appendChild(el);
-      setTimeout(() => el.remove(), 3500);
-    }
-
-    function applyTheme(name) {
-      const t = THEMES[name] || THEMES.emerald;
-      db.theme = name in THEMES ? name : "emerald";
-      document.documentElement.style.setProperty("--header-bg", t.header);
-      document.documentElement.style.setProperty("--header-solid", t.solid);
-      document.documentElement.style.setProperty("--app-bg", t.bg);
-      document.getElementById("metaThemeColor").setAttribute("content", t.solid);
-      const sel = document.getElementById("themeSelect");
-      if (sel) sel.value = db.theme;
-      saveState();
-    }
-
-    (function initPwa() {
-      const manifest = {
-        name: "Mardani SmartSpace OS",
-        short_name: "Mardani Reserve",
-        start_url: "./",
-        display: "standalone",
-        background_color: "#0f766e",
-        theme_color: "#0f766e"
-      };
-      document.getElementById("pwaManifestLink").href = URL.createObjectURL(
-        new Blob([JSON.stringify(manifest)], { type: "application/manifest+json" })
-      );
-      window.addEventListener("beforeinstallprompt", (e) => {
-        e.preventDefault();
-        deferredInstall = e;
-      });
-    })();
-
-    function openInstallModal() {
-      if (deferredInstall) {
-        deferredInstall.prompt();
-        deferredInstall.userChoice.finally(() => { deferredInstall = null; });
-        return;
-      }
-      document.getElementById("installModal").classList.add("open");
-    }
-
-    function closeInstallModal() {
-      document.getElementById("installModal").classList.remove("open");
-    }
-
-    function enterSystem(tab) {
-      document.getElementById("entryScreen").style.display = "none";
-      document.getElementById("appShell").classList.add("active");
-      openTab(tab || "today");
-    }
-
-    function backToEntry() {
-      document.getElementById("appShell").classList.remove("active");
-      document.getElementById("entryScreen").style.display = "flex";
-    }
-
-    function openTab(tab) {
-      document.querySelectorAll(".tab-btn").forEach(b => b.classList.toggle("active", b.dataset.tab === tab));
-      document.querySelectorAll(".panel").forEach(p => p.classList.toggle("active", p.id === "panel-" + tab));
-      renderAll();
-    }
-
-    function toggleRepeatPanel() {
-      const mode = document.getElementById("resRepeatMode").value;
-      document.getElementById("repeatPanel").style.display = mode === "single" ? "none" : "block";
-      document.getElementById("repeatWeekdaysWrap").style.display = mode === "weekdays" ? "block" : "none";
-      document.getElementById("repeatMonthWrap").style.display = mode === "monthRange" ? "block" : "none";
-    }
-
-    function toMins(hhmm) {
-      const [h, m] = (hhmm || "00:00").split(":").map(Number);
-      return h * 60 + m;
-    }
-
-    function hasConflict(spaceId, dateIso, startStr, endStr) {
-      const sA = toMins(startStr);
-      const eA = toMins(endStr);
-      return db.bookings.some(b => b.spaceId === spaceId && b.date === dateIso && sA < toMins(b.end) && eA > toMins(b.start));
-    }
-
-    function handleBookingSubmit(e) {
-      e.preventDefault();
-      const sp = db.spaces.find(x => x.id === document.getElementById("resSpace").value);
-      if (!sp || !sp.active) {
-        toast("این فضا در حال حاضر فعال نیست.");
-        return;
-      }
-      const startIso = readJalaliIso("resJDay", "resJMonth", "resJYear");
-      const startStr = readTimeVal("resStartH", "resStartM");
-      const endStr = readTimeVal("resEndH", "resEndM");
-      if (toMins(endStr) <= toMins(startStr)) {
-        toast("ساعت پایان باید بعد از ساعت شروع باشد.");
-        return;
-      }
-
-      const mode = document.getElementById("resRepeatMode").value;
-      const dates = [];
-      if (mode === "single") {
-        dates.push(startIso);
-      } else {
-        const endIso = readJalaliIso("repEndJDay", "repEndJMonth", "repEndJYear");
-        let cur = new Date(startIso + "T00:00:00");
-        const last = new Date(endIso + "T00:00:00");
-        const selectedWds = Array.from(document.querySelectorAll(".wd-chk:checked")).map(c => Number(c.value));
-        const dFrom = Math.max(1, Math.min(31, Number(document.getElementById("repFromDay").value || 1)));
-        const dTo = Math.max(dFrom, Math.min(31, Number(document.getElementById("repToDay").value || 31)));
-
-        while (cur <= last) {
-          const iso = `${cur.getFullYear()}-${String(cur.getMonth() + 1).padStart(2, "0")}-${String(cur.getDate()).padStart(2, "0")}`;
-          const jDay = gregorianToJalali(cur.getFullYear(), cur.getMonth() + 1, cur.getDate()).jd;
-          if (mode === "weekdays" && selectedWds.includes(cur.getDay())) dates.push(iso);
-          if (mode === "monthRange" && jDay >= dFrom && jDay <= dTo) dates.push(iso);
-          cur.setDate(cur.getDate() + 1);
-        }
-      }
-
-      const requester = document.getElementById("resRequester").value.trim();
-      const phone = document.getElementById("resPhone").value.trim();
-      const topic = document.getElementById("resTopic").value.trim();
-      const priority = document.getElementById("resPriority").value;
-
-      let added = 0;
-      let skipped = 0;
-      for (const d of dates) {
-        if (hasConflict(sp.id, d, startStr, endStr)) {
-          skipped++;
-          continue;
-        }
-        db.bookings.unshift({
-          id: "TRK-" + Math.floor(1000 + Math.random() * 9000),
-          code: priority === "emergency" ? sp.pin : String(Math.floor(1000 + Math.random() * 9000)),
-          spaceId: sp.id,
-          spaceName: sp.name,
-          requester,
-          phone,
-          topic,
-          priority,
-          date: d,
-          start: startStr,
-          end: endStr
-        });
-        added++;
-      }
-
-      if (!added) {
-        toast("در بازه‌های انتخاب‌شده تداخل زمانی وجود دارد.");
-        return;
-      }
-
-      saveState();
-      renderAll();
-      openTab("mybookings");
-      toast(`${added} رزرو ثبت شد` + (skipped ? ` (${skipped} روز به دلیل تداخل ثبت نشد)` : ""));
-    }
-
-    function deleteBooking(id) {
-      db.bookings = db.bookings.filter(b => b.id !== id);
-      saveState();
-      renderAll();
-      toast("رزرو حذف شد.");
-    }
-
-    function verifyKiosk() {
-      const spId = document.getElementById("kioskSpace").value;
-      const sp = db.spaces.find(x => x.id === spId);
-      const code = (document.getElementById("kioskInput").value || "").trim();
-      const out = document.getElementById("kioskResult");
-      if (!code) {
-        out.innerHTML = `<span class="badge b-warn">لطفاً کد ورود را وارد کنید.</span>`;
-        return;
-      }
-      if (code === sp.pin) {
-        out.innerHTML = `<div class="badge b-ok" style="padding:10px; border-radius:12px;">رمز اضطراری ${sp.name} تایید شد.</div>`;
-        return;
-      }
-      const match = db.bookings.find(b => b.spaceId === spId && (b.code === code || b.id === code));
-      out.innerHTML = match
-        ? `<div class="badge b-ok" style="padding:10px; border-radius:12px;">ورود تایید شد — ${match.topic} (${formatJalaliSlash(match.date)} • ${match.start} تا ${match.end})</div>`
-        : `<div class="badge b-err" style="padding:10px; border-radius:12px;">کد واردشده برای این فضا معتبر نیست.</div>`;
-    }
-
-    function addTicket(e) {
-      e.preventDefault();
-      const sp = db.spaces.find(x => x.id === document.getElementById("ticketSpace").value) || db.spaces[0];
-      db.tickets.unshift({
-        id: "TK-" + Math.floor(100 + Math.random() * 900),
-        spaceName: sp.name,
-        type: document.getElementById("ticketType").value,
-        desc: document.getElementById("ticketDesc").value.trim(),
-        status: "در حال انجام"
-      });
-      document.getElementById("ticketDesc").value = "";
-      saveState();
-      renderAll();
-      toast("درخواست در کارتابل ثبت شد.");
-    }
-
-    function unlockAdmin() {
-      if ((document.getElementById("adminPinInput").value || "").trim() === db.pin) {
-        document.getElementById("adminLoginCard").style.display = "none";
-        document.getElementById("adminPanelBox").style.display = "block";
-        document.getElementById("adminErr").textContent = "";
-      } else {
-        document.getElementById("adminErr").textContent = "رمز مدیریت اشتباه است.";
-      }
-    }
-
-    function lockAdmin() {
-      document.getElementById("adminPanelBox").style.display = "none";
-      document.getElementById("adminLoginCard").style.display = "block";
-      document.getElementById("adminPinInput").value = "";
-    }
-
-    function saveNewPin() {
-      const p = (document.getElementById("newPinInput").value || "").trim();
-      if (p.length < 4) {
-        toast("رمز باید حداقل ۴ کاراکتر باشد.");
-        return;
-      }
-      db.pin = p;
-      document.getElementById("newPinInput").value = "";
-      saveState();
-      toast("رمز جدید مدیر ذخیره شد.");
-    }
-
-    function renderBookings() {
-      const q = (document.getElementById("searchBooking")?.value || "").trim().toLowerCase();
-      const list = db.bookings.filter(b => !q || `${b.id} ${b.code} ${b.spaceName} ${b.requester} ${b.topic}`.toLowerCase().includes(q));
-      document.getElementById("bookingsTbody").innerHTML = list.length
-        ? list.map(b => `
-            <tr>
-              <td><strong>${b.id}</strong></td>
-              <td><span class="badge b-info">${b.code}</span></td>
-              <td>${b.spaceName}</td>
-              <td>${formatJalaliSlash(b.date)} (${b.start} - ${b.end})</td>
-              <td>${b.topic} — ${b.requester} ${b.priority === "emergency" ? `<span class="badge b-err">اضطراری</span>` : ""}</td>
-              <td><button type="button" class="btn btn-xs btn-red" onclick="deleteBooking('${b.id}')">حذف</button></td>
-            </tr>
-          `).join("")
-        : `<tr><td colspan="6">رزروی ثبت نشده است.</td></tr>`;
-    }
-
-    function renderAll() {
-      applyTheme(db.theme);
-      const activeSpaces = db.spaces.filter(s => s.active);
-      const activeOpts = activeSpaces.map(s => `<option value="${s.id}">${s.name} (${s.cap} نفر)</option>`).join("");
-      const allOpts = db.spaces.map(s => `<option value="${s.id}">${s.name}</option>`).join("");
-
-      document.getElementById("resSpace").innerHTML = activeOpts;
-      document.getElementById("kioskSpace").innerHTML = allOpts;
-      document.getElementById("ticketSpace").innerHTML = allOpts;
-
-      document.getElementById("todayGrid").innerHTML = db.spaces.map(s => `
-        <div class="card" style="margin:0; background:var(--card-soft);">
-          <div style="display:flex; justify-content:space-between; align-items:center;">
-            <strong>${s.name}</strong>
-            <span class="badge ${s.active ? "b-ok" : "b-err"}">${s.active ? "فعال" : "غیرفعال"}</span>
+            <div class="card">
+              <div class="card-title"><span>۴. مدیریت روزهای تعطیل و مسدودسازی تقویم (Blackout Dates)</span></div>
+              <div class="grid-3" style="margin-bottom:8px;">
+                <select id="blkJDay"></select>
+                <select id="blkJMonth"></select>
+                <select id="blkJYear"></select>
+              </div>
+              <div style="display:flex; gap:8px; flex-wrap:wrap; margin-bottom:10px;">
+                <input type="text" id="blkReason" placeholder="علت تعطیلی یا مسدودسازی" style="margin:0; flex:1; min-width:150px;" />
+                <button type="button" class="btn btn-xs btn-red" onclick="addBlockedDay()">مسدود کن</button>
+              </div>
+              <div id="blockedDaysBox"></div>
+            </div>
           </div>
-          <div style="font-size:0.8rem; color:var(--ink-soft); margin-top:6px;">ظرفیت: ${s.cap} نفر</div>
-          <div style="font-size:0.8rem; color:var(--ink); margin-top:4px;">${s.eq}</div>
-        </div>
-      `).join("");
 
-      renderBookings();
+          <!-- ۵. مدیریت رزروهای تکی و گروهی + خروجی CSV و شبیه‌ساز زنده -->
+          <div class="card">
+            <div class="card-title">
+              <span>۵. مدیریت رزروهای تکی و گروهی + خروجی اکسل (CSV) و شبیه‌ساز زنده</span>
+              <div style="display:flex; gap:6px; flex-wrap:wrap;">
+                <button type="button" class="btn btn-xs btn-ok" onclick="bulkApproveSelected()">تایید گروهی</button>
+                <button type="button" class="btn btn-xs btn-red" onclick="bulkDeleteSelected()">حذف گروهی</button>
+                <button type="button" class="btn btn-xs btn-light" onclick="exportCsv()">خروجی اکسل (CSV)</button>
+                <button type="button" class="btn btn-xs btn-light" onclick="simulateLiveSession()">شبیه‌ساز زنده جلسه</button>
+              </div>
+            </div>
+            <div class="tbl-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th><input type="checkbox" id="chkAllBookings" onchange="toggleAllBookingChecks(this.checked)" /></th>
+                    <th>رهگیری / دسترسی</th>
+                    <th>فضا</th>
+                    <th>تاریخ شمسی و ساعت</th>
+                    <th>موضوع و رزروکننده</th>
+                    <th>وضعیت</th>
+                    <th>عملیات</th>
+                  </tr>
+                </thead>
+                <tbody id="adminBookingsTbody"></tbody>
+              </table>
+            </div>
+          </div>
 
-      document.getElementById("ticketsBox").innerHTML = db.tickets.map(t => `
-        <div class="card" style="margin-bottom:8px; padding:12px;">
-          <strong>${t.spaceName}</strong> • ${t.type} <span class="badge b-warn">${t.status}</span>
-          <div style="font-size:0.82rem; color:var(--ink-soft); margin-top:4px;">${t.desc}</div>
-        </div>
-      `).join("");
-    }
+          <!-- ۶. گزارش‌ها، بهره‌وری فضاها و نرخ عدم حضور + گزارش تکی -->
+          <div class="card">
+            <div class="card-title"><span>۶. گزارش‌ها، درصد بهره‌وری فضاها و نرخ عدم حضور (Space Utilization)</span></div>
+            <div id="groupReportsBox"></div>
+            <hr style="border:none; border-top:1px solid #e2e8f0; margin:14px 0;" />
+            <label>گزارش تکی رزرو</label>
+            <div style="display:flex; gap:8px; flex-wrap:wrap; margin-bottom:10px;">
+              <select id="singleReportSelect" style="margin:0; flex:1; min-width:220px;" onchange="renderSingleReport()"></select>
+              <button type="button" class="btn btn-xs" onclick="renderSingleReport()">نمایش گزارش تکی</button>
+            </div>
+            <div id="singleReportBox"></div>
+          </div>
 
-    function tickClock() {
-      const now = new Date();
-      const jFull = formatJalaliFull(now);
-      const hhmm = now.toTimeString().slice(0, 5);
-      document.getElementById("entryClock").textContent = `${jFull} | ${hhmm}`;
-      document.getElementById("topClock").textContent = `${jFull} | ${hhmm}`;
-    }
+          <!-- ۷. تنظیمات رنگ، رمز، صوت، آهنگ یادآوری، بافر، زیرنویس و کلید/بخش سفارشی -->
+          <div class="card">
+            <div class="card-title"><span>۷. تنظیمات رنگ، رمز، پیام صوتی، آهنگ یادآوری، بافر، زیرنویس و کلید/بخش سفارشی</span></div>
 
-    const todayIso = new Date().toISOString().slice(0, 10);
-    populateJalaliSelects("resJDay", "resJMonth", "resJYear", todayIso);
-    populateJalaliSelects("repEndJDay", "repEndJMonth", "repEndJYear", todayIso);
-    populateTimeSelects("resStartH", "resStartM", "09:00");
-    populateTimeSelects("resEndH", "resEndM", "10:30");
-    tickClock();
-    setInterval(tickClock, 1000);
-    renderAll();
-  </script>
-</body>
-</html>
+            <label>انتخاب ترکیب رنگ (۸ رنگ)</label>
+            <div id="themeSwatches" class="theme-grid"></div>
+
+            <div class="grid-2">
+              <div>
+                <label>لیست انتخاب رنگ</label>
+                <select id="themeSelect" onchange="applyTheme(this.value)"></select>
+              </div>
+              <div>
+                <label>رمز جدید مدیر</label>
+                <div class="pass-wrap">
+                  <input type="password" id="newPinInput" placeholder="حداقل ۴ کاراکتر" />
+                  <button type="button" class="eye-btn" onclick="togglePassVisibility('newPinInput', this)" title="نمایش/مخفی کردن رمز">👁</button>
+                </div>
+              </div>
+            </div>
+
+            <div class="grid-3">
+              <div>
+                <label>پیام صوتی برای رزروکننده در پایان جلسه</label>
+                <select id="cfgVoiceEnd">
+                  <option value="true
