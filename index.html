@@ -52,7 +52,6 @@
       50% { box-shadow: inset 0 0 0 18px rgba(220, 38, 38, 0.72); }
     }
 
-    /* صفحه ورود */
     .entry-screen {
       min-height: 100vh;
       display: flex;
@@ -150,7 +149,6 @@
       color: var(--ink-soft);
     }
 
-    /* پوسته اصلی برنامه */
     .app-shell {
       display: none;
       min-height: 100vh;
@@ -289,6 +287,7 @@
 
     .cols-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 16px; }
     .cols-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(225px, 1fr)); gap: 12px; }
+    .cols-time { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
 
     label {
       display: block;
@@ -477,7 +476,6 @@
 </head>
 <body>
 
-  <!-- صفحه ورود -->
   <section id="entryScreen" class="entry-screen">
     <div class="entry-panel">
       <div class="entry-head">
@@ -516,7 +514,6 @@
     </div>
   </section>
 
-  <!-- محیط اصلی برنامه -->
   <div id="mainApp" class="app-shell">
     <header class="top-bar">
       <div class="top-bar-inner">
@@ -552,7 +549,6 @@
       <div id="customButtonsRow" style="display:flex; gap:8px; flex-wrap:wrap; margin-bottom:12px;"></div>
       <div id="customSectionsRow"></div>
 
-      <!-- تب امروز -->
       <section id="panel-today" class="tab-panel active">
         <div class="glass-card">
           <div class="card-head">
@@ -581,7 +577,6 @@
         </div>
       </section>
 
-      <!-- تب رزرو -->
       <section id="panel-reserve" class="tab-panel">
         <div class="cols-2">
           <div class="glass-card">
@@ -642,32 +637,52 @@
                 </div>
               </div>
 
-              <div class="cols-3">
-                <div>
-                  <label>تاریخ شروع</label>
-                  <input type="date" id="resDate" required onchange="syncDateTimeNotes(); drawConflictPreview();" />
-                  <div class="meta-note" id="resJalaliNote"></div>
+              <!-- تاریخ شمسی واقعی (روز / ماه / سال) -->
+              <div>
+                <label>تاریخ شروع (شمسی)</label>
+                <div class="cols-3" style="margin-bottom:4px;">
+                  <div>
+                    <select id="resJDay" onchange="syncDateTimeNotes(); drawConflictPreview();"></select>
+                  </div>
+                  <div>
+                    <select id="resJMonth" onchange="syncDateTimeNotes(); drawConflictPreview();"></select>
+                  </div>
+                  <div>
+                    <select id="resJYear" onchange="syncDateTimeNotes(); drawConflictPreview();"></select>
+                  </div>
                 </div>
+                <div class="meta-note" id="resJalaliNote"></div>
+              </div>
+
+              <!-- انتخاب دقیق ساعت شروع و پایان -->
+              <div class="cols-2">
                 <div>
                   <label>ساعت شروع (۲۴ ساعته)</label>
-                  <input type="time" id="resStart" value="09:00" required onchange="syncDateTimeNotes(); drawConflictPreview();" />
-                  <div class="meta-note" id="resStartNote">ساعت ۲۴ ساعته: 09:00</div>
+                  <div class="cols-time" style="margin-bottom:4px;">
+                    <select id="resStartHour" onchange="syncDateTimeNotes(); drawConflictPreview();"></select>
+                    <select id="resStartMin" onchange="syncDateTimeNotes(); drawConflictPreview();"></select>
+                  </div>
+                  <div class="meta-note" id="resStartNote">ساعت شروع: 09:00</div>
                 </div>
                 <div>
                   <label>ساعت پایان (۲۴ ساعته)</label>
-                  <input type="time" id="resEnd" value="10:30" required onchange="syncDateTimeNotes(); drawConflictPreview();" />
-                  <div class="meta-note" id="resEndNote">ساعت ۲۴ ساعته: 10:30</div>
+                  <div class="cols-time" style="margin-bottom:4px;">
+                    <select id="resEndHour" onchange="syncDateTimeNotes(); drawConflictPreview();"></select>
+                    <select id="resEndMin" onchange="syncDateTimeNotes(); drawConflictPreview();"></select>
+                  </div>
+                  <div class="meta-note" id="resEndNote">ساعت پایان: 10:30</div>
                 </div>
               </div>
 
               <div class="cols-2">
                 <div>
-                  <label>الگوی تکرار</label>
+                  <label>الگوی تکرار / رزرو دوره‌ای</label>
                   <select id="resRepeatMode" onchange="toggleRepeatOptions()">
                     <option value="single">تکی</option>
                     <option value="weekdays">دوره‌ای بر اساس روزهای هفته</option>
                     <option value="monthRange">دوره‌ای در بازه روزهای هر ماه (مثلاً ۶ تا ۱۲)</option>
                   </select>
+                  <div class="meta-note" id="repeatHintNote">برای رزرو دوره‌ای، گزینه دوره‌ای را انتخاب کنید تا کادر پایان دوره و روزها باز شود.</div>
                 </div>
                 <div>
                   <label>توضیحات / هماهنگی مهمان</label>
@@ -675,12 +690,18 @@
                 </div>
               </div>
 
-              <div id="repeatOptionsBox" style="display:none; background:rgba(255,255,255,0.36); padding:12px; border-radius:14px; margin-bottom:12px; border:1px solid var(--glass-border);">
-                <label>تاریخ پایان دوره</label>
-                <input type="date" id="repeatEndDate" />
+              <!-- پنل تنظیمات رزرو دوره‌ای -->
+              <div id="repeatOptionsBox" style="display:none; background:rgba(255,255,255,0.44); padding:14px; border-radius:16px; margin-bottom:12px; border:1.5px solid var(--glass-border);">
+                <div class="card-head" style="margin-bottom:8px;"><span>تنظیمات رزرو دوره‌ای</span></div>
+                <label>تاریخ پایان دوره (شمسی)</label>
+                <div class="cols-3" style="margin-bottom:10px;">
+                  <select id="repEndJDay"></select>
+                  <select id="repEndJMonth"></select>
+                  <select id="repEndJYear"></select>
+                </div>
 
                 <div id="repeatWeekdaysBox">
-                  <label>روزهای هفته:</label>
+                  <label>روزهای هفته در دوره:</label>
                   <div class="days-row">
                     <label class="day-chip"><input type="checkbox" class="wd-box" value="6" checked /> شنبه</label>
                     <label class="day-chip"><input type="checkbox" class="wd-box" value="0" /> یکشنبه</label>
@@ -729,16 +750,25 @@
             <form onsubmit="handleWaitlistAdd(event)">
               <label>فضا</label>
               <select id="wlSpaceSelect"></select>
+              <label>تاریخ (شمسی)</label>
+              <div class="cols-3" style="margin-bottom:10px;">
+                <select id="wlJDay"></select>
+                <select id="wlJMonth"></select>
+                <select id="wlJYear"></select>
+              </div>
               <div class="cols-2">
                 <div>
-                  <label>تاریخ</label>
-                  <input type="date" id="wlDateInput" required />
+                  <label>ساعت شروع</label>
+                  <div class="cols-time">
+                    <select id="wlStartHour"></select>
+                    <select id="wlStartMin"></select>
+                  </div>
                 </div>
                 <div>
-                  <label>بازه زمانی</label>
-                  <div style="display:flex; gap:6px;">
-                    <input type="time" id="wlStartInput" value="09:00" required />
-                    <input type="time" id="wlEndInput" value="10:30" required />
+                  <label>ساعت پایان</label>
+                  <div class="cols-time">
+                    <select id="wlEndHour"></select>
+                    <select id="wlEndMin"></select>
                   </div>
                 </div>
               </div>
@@ -751,12 +781,15 @@
         </div>
       </section>
 
-      <!-- تب تایم‌لاین و نقشه -->
       <section id="panel-timeline" class="tab-panel">
         <div class="glass-card">
           <div class="card-head">
             <span>تایم‌لاین روزانه فضاها</span>
-            <input type="date" id="timelineDateInput" style="width:auto; margin:0;" onchange="drawTimelineAndMap()" />
+            <div style="display:flex; gap:6px; flex-wrap:wrap;">
+              <select id="tlJDay" style="width:auto; margin:0;" onchange="drawTimelineAndMap()"></select>
+              <select id="tlJMonth" style="width:auto; margin:0;" onchange="drawTimelineAndMap()"></select>
+              <select id="tlJYear" style="width:auto; margin:0;" onchange="drawTimelineAndMap()"></select>
+            </div>
           </div>
           <div id="timelineBox"></div>
         </div>
@@ -776,7 +809,6 @@
         </div>
       </section>
 
-      <!-- تب رزروهای من -->
       <section id="panel-mybookings" class="tab-panel">
         <div class="glass-card">
           <div class="card-head">
@@ -825,7 +857,6 @@
         </div>
       </section>
 
-      <!-- تب کیوسک -->
       <section id="panel-kiosk" class="tab-panel">
         <div class="glass-card">
           <div class="card-head">
@@ -836,7 +867,6 @@
         </div>
       </section>
 
-      <!-- تب خدمات -->
       <section id="panel-services" class="tab-panel">
         <div class="cols-2">
           <div class="glass-card">
@@ -882,7 +912,6 @@
         </div>
       </section>
 
-      <!-- تب مدیریت -->
       <section id="panel-admin" class="tab-panel">
         <div id="adminLoginBox" class="glass-card" style="max-width:440px; margin:20px auto;">
           <div class="card-head">ورود به پنل مدیریت</div>
@@ -1037,10 +1066,12 @@
                   <div id="unitsListBox" style="margin-top:8px;"></div>
                 </div>
                 <div>
-                  <label>مسدود کردن روز تعطیل / تعمیرات</label>
-                  <div style="display:flex; gap:8px;">
-                    <input type="date" id="newBlockDate" style="margin:0;" />
-                    <input type="text" id="newBlockReason" placeholder="علت مسدودی" style="margin:0;" />
+                  <label>مسدود کردن روز تعطیل / تعمیرات (شمسی)</label>
+                  <div style="display:flex; gap:6px; flex-wrap:wrap;">
+                    <select id="blkJDay" style="width:auto; margin:0;"></select>
+                    <select id="blkJMonth" style="width:auto; margin:0;"></select>
+                    <select id="blkJYear" style="width:auto; margin:0;"></select>
+                    <input type="text" id="newBlockReason" placeholder="علت مسدودی" style="margin:0; flex:1; min-width:120px;" />
                     <button type="button" class="action-btn btn-xs btn-red" onclick="addBlockDay()">مسدود کن</button>
                   </div>
                   <div id="blockDaysListBox" style="margin-top:8px;"></div>
@@ -1140,7 +1171,6 @@
     </main>
   </div>
 
-  <!-- مودال -->
   <div id="infoModal" class="modal-overlay" onclick="if(event.target.id==='infoModal') closeInfoModal()">
     <div class="modal-card" onclick="event.stopPropagation()">
       <div id="infoModalContent"></div>
@@ -1153,18 +1183,11 @@
   <div class="toast-stack" id="toastStack"></div>
 
   <script>
-    const DB_KEY = "MARDANI_SMARTSPACE_CLEAN_V1";
+    const DB_KEY = "MARDANI_SMARTSPACE_JALALI_V1";
+    const J_MONTHS = ["فروردین", "اردیبهشت", "خرداد", "تیر", "مرداد", "شهریور", "مهر", "آبان", "آذر", "دی", "بهمن", "اسفند"];
+    const WEEKDAYS = ["یکشنبه", "دوشنبه", "سه‌شنبه", "چهارشنبه", "پنجشنبه", "جمعه", "شنبه"];
 
-    function getTodayStr() {
-      const d = new Date();
-      return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
-    }
-
-    function formatJalali(dateObj) {
-      let gy = dateObj.getFullYear();
-      let gm = dateObj.getMonth() + 1;
-      let gd = dateObj.getDate();
-
+    function gregorianToJalaliParts(gy, gm, gd) {
       const gDays = [0, 31, 59, 90, 120, 151, 181, 212, 243, 273, 304, 334];
       let jy = gy > 1600 ? 979 : 0;
       gy -= gy > 1600 ? 1600 : 621;
@@ -1178,10 +1201,123 @@
       if (days > 365) days = (days - 1) % 365;
       const jm = days < 186 ? 1 + Math.floor(days / 31) : 7 + Math.floor((days - 186) / 30);
       const jd = 1 + (days < 186 ? days % 31 : (days - 186) % 30);
+      return { jy, jm, jd };
+    }
 
-      const months = ["فروردین", "اردیبهشت", "خرداد", "تیر", "مرداد", "شهریور", "مهر", "آبان", "آذر", "دی", "بهمن", "اسفند"];
-      const week = ["یکشنبه", "دوشنبه", "سه‌شنبه", "چهارشنبه", "پنجشنبه", "جمعه", "شنبه"];
-      return `${week[dateObj.getDay()]} ${jd} ${months[jm - 1]} ${jy}`;
+    function jalaliToGregorianIso(jy, jm, jd) {
+      jy = Number(jy);
+      jm = Number(jm);
+      jd = Number(jd);
+      let gy;
+      if (jy > 979) {
+        gy = 1600;
+        jy -= 979;
+      } else {
+        gy = 621;
+      }
+      const days =
+        365 * jy +
+        Math.floor(jy / 33) * 8 +
+        Math.floor(((jy % 33) + 3) / 4) +
+        78 +
+        jd +
+        (jm < 7 ? (jm - 1) * 31 : (jm - 7) * 30 + 186);
+      gy += 400 * Math.floor(days / 146097);
+      let rem = days % 146097;
+      let leap = true;
+      if (rem >= 36525) {
+        rem--;
+        gy += 100 * Math.floor(rem / 36524);
+        rem %= 36524;
+        if (rem >= 365) rem++;
+        else leap = false;
+      }
+      gy += 4 * Math.floor(rem / 1461);
+      rem %= 1461;
+      if (rem >= 366) {
+        leap = false;
+        rem--;
+        gy += Math.floor(rem / 365);
+        rem %= 365;
+      }
+      const md = [0, 31, leap ? 29 : 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31];
+      let gm = 1;
+      while (gm <= 12 && rem >= md[gm]) {
+        rem -= md[gm];
+        gm++;
+      }
+      const gd = rem + 1;
+      return `${gy}-${String(gm).padStart(2, "0")}-${String(gd).padStart(2, "0")}`;
+    }
+
+    function getTodayStr() {
+      const d = new Date();
+      return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+    }
+
+    function formatJalali(dateObj) {
+      const p = gregorianToJalaliParts(dateObj.getFullYear(), dateObj.getMonth() + 1, dateObj.getDate());
+      return `${WEEKDAYS[dateObj.getDay()]} ${p.jd} ${J_MONTHS[p.jm - 1]} ${p.jy}`;
+    }
+
+    function formatJalaliShort(isoStr) {
+      const d = new Date((isoStr || getTodayStr()) + "T00:00:00");
+      const p = gregorianToJalaliParts(d.getFullYear(), d.getMonth() + 1, d.getDate());
+      return `${p.jy}/${String(p.jm).padStart(2, "0")}/${String(p.jd).padStart(2, "0")}`;
+    }
+
+    function populateJalaliPicker(daySelId, monthSelId, yearSelId, isoDate) {
+      const dSel = document.getElementById(daySelId);
+      const mSel = document.getElementById(monthSelId);
+      const ySel = document.getElementById(yearSelId);
+      if (!dSel || !mSel || !ySel) return;
+
+      const dObj = new Date((isoDate || getTodayStr()) + "T00:00:00");
+      const cur = gregorianToJalaliParts(dObj.getFullYear(), dObj.getMonth() + 1, dObj.getDate());
+
+      if (!dSel.options.length) {
+        dSel.innerHTML = Array.from({ length: 31 }, (_, i) => `<option value="${i + 1}">${i + 1}</option>`).join("");
+      }
+      if (!mSel.options.length) {
+        mSel.innerHTML = J_MONTHS.map((name, i) => `<option value="${i + 1}">${name}</option>`).join("");
+      }
+      if (!ySel.options.length) {
+        const baseY = cur.jy;
+        ySel.innerHTML = [baseY - 1, baseY, baseY + 1, baseY + 2].map(y => `<option value="${y}">${y}</option>`).join("");
+      }
+
+      dSel.value = String(cur.jd);
+      mSel.value = String(cur.jm);
+      ySel.value = String(cur.jy);
+    }
+
+    function readJalaliPickerToIso(daySelId, monthSelId, yearSelId) {
+      const jd = Number(document.getElementById(daySelId).value || 1);
+      const jm = Number(document.getElementById(monthSelId).value || 1);
+      const jy = Number(document.getElementById(yearSelId).value || 1405);
+      return jalaliToGregorianIso(jy, jm, jd);
+    }
+
+    function populateTimePicker(hourSelId, minSelId, hhmm) {
+      const hSel = document.getElementById(hourSelId);
+      const mSel = document.getElementById(minSelId);
+      if (!hSel || !mSel) return;
+      if (!hSel.options.length) {
+        hSel.innerHTML = Array.from({ length: 24 }, (_, i) => {
+          const v = String(i).padStart(2, "0");
+          return `<option value="${v}">${v}</option>`;
+        }).join("");
+      }
+      if (!mSel.options.length) {
+        mSel.innerHTML = ["00", "15", "30", "45"].map(v => `<option value="${v}">${v}</option>`).join("");
+      }
+      const [h, m] = (hhmm || "09:00").split(":");
+      hSel.value = String(h || "09").padStart(2, "0");
+      mSel.value = ["00", "15", "30", "45"].includes(m) ? m : "00";
+    }
+
+    function readTimePicker(hourSelId, minSelId) {
+      return `${document.getElementById(hourSelId).value}:${document.getElementById(minSelId).value}`;
     }
 
     function defaultData() {
@@ -1244,7 +1380,7 @@
         waitlist: [],
         tickets: [],
         customs: [],
-        logs: [{ time: new Date().toLocaleString("fa-IR"), text: "راه‌اندازی نسخه یکپارچه Mardani SmartSpace OS" }]
+        logs: [{ time: new Date().toLocaleString("fa-IR"), text: "راه‌اندازی نسخه شمسی Mardani SmartSpace OS" }]
       };
     }
 
@@ -1418,20 +1554,20 @@
     }
 
     function syncDateTimeNotes() {
-      const dVal = document.getElementById("resDate")?.value;
+      const iso = readJalaliPickerToIso("resJDay", "resJMonth", "resJYear");
       const jEl = document.getElementById("resJalaliNote");
-      if (dVal && jEl) jEl.textContent = "شمسی: " + formatJalali(new Date(dVal + "T00:00:00"));
-      const sVal = document.getElementById("resStart")?.value || "";
-      const eVal = document.getElementById("resEnd")?.value || "";
-      if (document.getElementById("resStartNote")) document.getElementById("resStartNote").textContent = `ساعت ۲۴ ساعته: ${sVal}`;
-      if (document.getElementById("resEndNote")) document.getElementById("resEndNote").textContent = `ساعت ۲۴ ساعته: ${eVal}`;
+      if (jEl) jEl.textContent = "تاریخ انتخاب‌شده: " + formatJalali(new Date(iso + "T00:00:00"));
+      const sVal = readTimePicker("resStartHour", "resStartMin");
+      const eVal = readTimePicker("resEndHour", "resEndMin");
+      if (document.getElementById("resStartNote")) document.getElementById("resStartNote").textContent = `ساعت شروع: ${sVal}`;
+      if (document.getElementById("resEndNote")) document.getElementById("resEndNote").textContent = `ساعت پایان: ${eVal}`;
     }
 
     function checkSlotConflict(spaceId, dateStr, startStr, endStr, ignoreId) {
       const sp = findSpace(spaceId);
       if (!sp.active) return { conflict: true, reason: `فضای «${sp.name}» غیرفعال است.` };
       const bl = db.blocks.find(b => b.date === dateStr);
-      if (bl) return { conflict: true, reason: `تاریخ ${dateStr} مسدود است (${bl.reason || "تعطیل/مسدود"}).` };
+      if (bl) return { conflict: true, reason: `تاریخ ${formatJalaliShort(dateStr)} مسدود است (${bl.reason || "تعطیل/مسدود"}).` };
 
       const buf = Number(db.settings.bufferMin || 0);
       const reqS = toMins(startStr) - buf;
@@ -1482,9 +1618,9 @@
 
     function drawConflictPreview() {
       const spId = document.getElementById("resSpaceSelect").value;
-      const d = document.getElementById("resDate").value;
-      const st = document.getElementById("resStart").value;
-      const en = document.getElementById("resEnd").value;
+      const d = readJalaliPickerToIso("resJDay", "resJMonth", "resJYear");
+      const st = readTimePicker("resStartHour", "resStartMin");
+      const en = readTimePicker("resEndHour", "resEndMin");
       const box = document.getElementById("conflictPreviewBox");
       if (!spId || !d || !st || !en) return;
       const chk = checkSlotConflict(spId, d, st, en);
@@ -1500,6 +1636,10 @@
       document.getElementById("repeatOptionsBox").style.display = m === "single" ? "none" : "block";
       document.getElementById("repeatWeekdaysBox").style.display = m === "weekdays" ? "block" : "none";
       document.getElementById("repeatMonthBox").style.display = m === "monthRange" ? "block" : "none";
+      document.getElementById("repeatHintNote").textContent =
+        m === "single"
+          ? "برای رزرو دوره‌ای، گزینه دوره‌ای را انتخاب کنید تا کادر پایان دوره و روزها باز شود."
+          : "بخش تنظیمات رزرو دوره‌ای در پایین باز شد؛ تاریخ پایان و روزها را مشخص کنید.";
     }
 
     function applyUnitPreset() {
@@ -1521,9 +1661,9 @@
       const attendees = Number(document.getElementById("resAttendees").value || 1);
       const priority = document.getElementById("resPriority").value;
       const topic = document.getElementById("resTopic").value.trim();
-      const dateStr = document.getElementById("resDate").value;
-      const startStr = document.getElementById("resStart").value;
-      const endStr = document.getElementById("resEnd").value;
+      const dateStr = readJalaliPickerToIso("resJDay", "resJMonth", "resJYear");
+      const startStr = readTimePicker("resStartHour", "resStartMin");
+      const endStr = readTimePicker("resEndHour", "resEndMin");
       const mode = document.getElementById("resRepeatMode").value;
       const notes = document.getElementById("resNotes").value.trim();
 
@@ -1540,7 +1680,7 @@
       if (mode === "single") {
         targetDates.push(dateStr);
       } else {
-        const endD = document.getElementById("repeatEndDate").value || dateStr;
+        const endD = readJalaliPickerToIso("repEndJDay", "repEndJMonth", "repEndJYear") || dateStr;
         let cur = new Date(dateStr + "T00:00:00");
         const last = new Date(endD + "T00:00:00");
         const wds = Array.from(document.querySelectorAll(".wd-box:checked")).map(c => Number(c.value));
@@ -1548,8 +1688,9 @@
         const dTo = Math.max(dFrom, Math.min(31, Number(document.getElementById("monthToDay").value || 31)));
         while (cur <= last) {
           const iso = `${cur.getFullYear()}-${String(cur.getMonth() + 1).padStart(2, "0")}-${String(cur.getDate()).padStart(2, "0")}`;
+          const jDay = gregorianToJalaliParts(cur.getFullYear(), cur.getMonth() + 1, cur.getDate()).jd;
           if (mode === "weekdays" && wds.includes(cur.getDay())) targetDates.push(iso);
-          if (mode === "monthRange" && cur.getDate() >= dFrom && cur.getDate() <= dTo) targetDates.push(iso);
+          if (mode === "monthRange" && jDay >= dFrom && jDay <= dTo) targetDates.push(iso);
           cur.setDate(cur.getDate() + 1);
         }
       }
@@ -1653,9 +1794,9 @@
 
     function useAlternative(spaceId, d, st, en) {
       document.getElementById("resSpaceSelect").value = spaceId;
-      document.getElementById("resDate").value = d;
-      document.getElementById("resStart").value = st;
-      document.getElementById("resEnd").value = en;
+      populateJalaliPicker("resJDay", "resJMonth", "resJYear", d);
+      populateTimePicker("resStartHour", "resStartMin", st);
+      populateTimePicker("resEndHour", "resEndMin", en);
       closeInfoModal();
       syncDateTimeNotes();
       drawSpaceInfo();
@@ -1762,9 +1903,9 @@
       db.waitlist.unshift({
         id: "WL-" + Math.floor(100 + Math.random() * 900),
         spaceId: document.getElementById("wlSpaceSelect").value,
-        date: document.getElementById("wlDateInput").value,
-        start: document.getElementById("wlStartInput").value,
-        end: document.getElementById("wlEndInput").value,
+        date: readJalaliPickerToIso("wlJDay", "wlJMonth", "wlJYear"),
+        start: readTimePicker("wlStartHour", "wlStartMin"),
+        end: readTimePicker("wlEndHour", "wlEndMin"),
         requester: document.getElementById("wlRequesterInput").value.trim()
       });
       writeData();
@@ -1775,7 +1916,7 @@
     function drawWaitlist() {
       document.getElementById("waitlistBox").innerHTML = db.waitlist.length ? db.waitlist.map(w => `
         <div class="list-row">
-          <span style="font-size:0.84rem;"><strong>${findSpace(w.spaceId).name}</strong> • ${w.date} (${w.start}-${w.end}) • ${w.requester}</span>
+          <span style="font-size:0.84rem;"><strong>${findSpace(w.spaceId).name}</strong> • ${formatJalaliShort(w.date)} (${w.start}-${w.end}) • ${w.requester}</span>
           <button type="button" class="action-btn btn-xs btn-red" onclick="db.waitlist=db.waitlist.filter(x=>x.id!=='${w.id}');writeData();drawWaitlist();">حذف</button>
         </div>
       `).join("") : `<p style="color:var(--ink-soft); font-size:0.85rem;">موردی در فهرست انتظار نیست.</p>`;
@@ -1882,7 +2023,9 @@
     }
 
     function drawTimelineAndMap() {
-      const d = document.getElementById("timelineDateInput").value || getTodayStr();
+      const d = document.getElementById("tlJDay")?.options?.length
+        ? readJalaliPickerToIso("tlJDay", "tlJMonth", "tlJYear")
+        : getTodayStr();
       switchMapMode(mapLayerMode);
       document.getElementById("timelineBox").innerHTML = db.spaces.map(sp => {
         const items = db.bookings.filter(b => b.spaceId === sp.id && b.date === d && b.status !== "لغوشده");
@@ -1984,6 +2127,7 @@
       document.getElementById("cfgMarquee").value = db.settings.marquee;
       document.getElementById("cfgMarqueeShow").checked = db.settings.showMarquee;
       document.getElementById("cfgTheme").value = db.settings.theme;
+      populateJalaliPicker("blkJDay", "blkJMonth", "blkJYear", getTodayStr());
 
       document.getElementById("adminSpacesTbody").innerHTML = db.spaces.map(s => `
         <tr>
@@ -2015,7 +2159,7 @@
       `).join("");
 
       document.getElementById("unitsListBox").innerHTML = db.units.map(u => `<span class="badge b-info" style="margin:3px;">${u.unit} (${u.cap})</span>`).join("");
-      document.getElementById("blockDaysListBox").innerHTML = db.blocks.map(b => `<span class="badge b-err" style="margin:3px;">${b.date} — ${b.reason || "مسدود"}</span>`).join("");
+      document.getElementById("blockDaysListBox").innerHTML = db.blocks.map(b => `<span class="badge b-err" style="margin:3px;">${formatJalaliShort(b.date)} — ${b.reason || "مسدود"}</span>`).join("");
       document.getElementById("logsListBox").innerHTML = db.logs.map(l => `<div style="padding:5px 0; border-bottom:1px solid var(--line);"><span style="color:var(--ink-soft);">${l.time}:</span> ${l.text}</div>`).join("");
 
       drawAdminCustoms();
@@ -2093,11 +2237,10 @@
     }
 
     function addBlockDay() {
-      const date = document.getElementById("newBlockDate").value;
+      const date = readJalaliPickerToIso("blkJDay", "blkJMonth", "blkJYear");
       const reason = document.getElementById("newBlockReason").value.trim();
       if (!date) return;
       db.blocks.push({ date, reason });
-      document.getElementById("newBlockDate").value = "";
       document.getElementById("newBlockReason").value = "";
       writeData();
       drawAdminPanel();
@@ -2294,6 +2437,20 @@
         db.units.map(u => `<option value="${u.unit}">${u.unit} (${u.cap} نفر)</option>`).join("");
     }
 
+    function initPickersOnce() {
+      const t = getTodayStr();
+      if (!document.getElementById("resJDay").options.length) {
+        populateJalaliPicker("resJDay", "resJMonth", "resJYear", t);
+        populateJalaliPicker("repEndJDay", "repEndJMonth", "repEndJYear", t);
+        populateJalaliPicker("wlJDay", "wlJMonth", "wlJYear", t);
+        populateJalaliPicker("tlJDay", "tlJMonth", "tlJYear", t);
+        populateTimePicker("resStartHour", "resStartMin", "09:00");
+        populateTimePicker("resEndHour", "resEndMin", "10:30");
+        populateTimePicker("wlStartHour", "wlStartMin", "09:00");
+        populateTimePicker("wlEndHour", "wlEndMin", "10:30");
+      }
+    }
+
     function tickClock() {
       const now = new Date();
       const jDate = formatJalali(now);
@@ -2311,10 +2468,7 @@
       document.getElementById("marqueeText").textContent = db.settings.marquee;
       document.getElementById("marqueeStrip").style.display = db.settings.showMarquee ? "block" : "none";
 
-      if (!document.getElementById("resDate").value) document.getElementById("resDate").value = getTodayStr();
-      if (!document.getElementById("wlDateInput").value) document.getElementById("wlDateInput").value = getTodayStr();
-      if (!document.getElementById("timelineDateInput").value) document.getElementById("timelineDateInput").value = getTodayStr();
-
+      initPickersOnce();
       syncDateTimeNotes();
       fillSelects();
       drawSpaceInfo();
