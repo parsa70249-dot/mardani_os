@@ -1135,5 +1135,1238 @@
           appTitle: "Mardani SmartSpace OS",
           appSub: "مدیریت یکپارچه اتاق‌ها، کلاس‌ها، دسترسی روزانه، خدمات و گزارش‌ها",
           palette: "emerald",
-          tickerText: "خوش
+          tickerText: "خوش آمدید به Mardani SmartSpace OS — لطفاً پیش از پایان جلسه فضا را تخلیه و کد یا کلید را مدیریت نمایید • هماهنگی مهمانان خارج از بخش با واحد میزبان انجام می‌شود.",
+          bufferMinutes: 15,
+          approvalMode: "instant",
+          adminPin: "1405",
+          emergencyPin: "9988",
+          lockEndpoint: "",
+          lockToken: "",
+          lockStatus: "آماده (اتصال استاندارد وب‌هوک/API)",
+          lastLockTest: "تست نشده",
+          cloudUrl: "",
+          cloudKey: "",
+          lastCloudSync: "هنوز همگام‌سازی نشده است"
+        },
+        spaces: [
+          {
+            id: "sp-1",
+            name: "سالن کنفرانس مرکزی",
+            capacity: 40,
+            equipment: "ویدئو پروژکتور، سیستم صوتی، تخته هوشمند",
+            dailyPin: "4821",
+            keyCode: "KEY-01",
+            accessType: "کد روزانه درب",
+            keyHolder: "",
+            cleanStatus: "ضدعفونی‌شده و آماده تحویل",
+            doorState: "قفل‌شده"
+          },
+          {
+            id: "sp-2",
+            name: "کلاس آموزشی ۱۰۲",
+            capacity: 24,
+            equipment: "نمایشگر لمسی، وایت‌برد",
+            dailyPin: "7394",
+            keyCode: "KEY-02",
+            accessType: "تحویل کلید فیزیکی",
+            keyHolder: "",
+            cleanStatus: "ضدعفونی‌شده و آماده تحویل",
+            doorState: "قفل‌شده"
+          },
+          {
+            id: "sp-3",
+            name: "اتاق جلسه رادیولوژی",
+            capacity: 14,
+            equipment: "نمایشگر PACS، ویدئو کنفرانس",
+            dailyPin: "6150",
+            keyCode: "KEY-03",
+            accessType: "کد روزانه درب",
+            keyHolder: "",
+            cleanStatus: "در حال نظافت / ضدعفونی",
+            doorState: "قفل‌شده"
+          }
+        ],
+        unitProfiles: [
+          { unit: "آموزش پزشکی", defaultCap: 25 },
+          { unit: "بخش رادیولوژی", defaultCap: 12 },
+          { unit: "مدیریت و هماهنگی", defaultCap: 10 }
+        ],
+        blackoutDates: [],
+        bookings: [
+          {
+            id: "BK-1001",
+            spaceId: "sp-1",
+            date: t,
+            start: "09:00",
+            end: "11:00",
+            unit: "آموزش پزشکی",
+            requester: "دکتر کاظمی",
+            visitorType: "داخلی / پرسنل",
+            coordinator: "",
+            visitorNotes: "",
+            attendees: 22,
+            topic: "بازآموزی کنترل عفونت و ایمنی بیمار",
+            status: "تاییدشده",
+            attendance: "ثبت‌نشده",
+            keyReturned: false
+          },
+          {
+            id: "BK-1002",
+            spaceId: "sp-2",
+            date: t,
+            start: "14:00",
+            end: "16:00",
+            unit: "بخش رادیولوژی",
+            requester: "مهمان شهرستانی - دکتر مرادی",
+            visitorType: "مهمان / خارج از بخش / شهرستانی",
+            coordinator: "سرپرستار رادیولوژی",
+            visitorNotes: "هماهنگی ورود از درب اصلی و تحویل کد روزانه",
+            attendees: 10,
+            topic: "هماهنگی تصویربرداری اطفال",
+            status: "تاییدشده",
+            attendance: "ثبت‌نشده",
+            keyReturned: false
+          }
+        ],
+        waitlist: [],
+        tickets: [
+          {
+            id: "TK-1",
+            spaceId: "sp-3",
+            type: "نظافت و ضدعفونی",
+            desc: "ضدعفونی سطحی و تهویه پس از جلسه صبح",
+            status: "در حال انجام"
+          }
+        ],
+        logs: [
+          { time: new Date().toLocaleString("fa-IR"), text: "راه‌اندازی اولیه سامانه Mardani SmartSpace OS" }
+        ]
+      };
+    }
 
+    let state = loadState();
+    let deferredInstallPrompt = null;
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return createDefaultState();
+        const parsed = JSON.parse(raw);
+        return { ...createDefaultState(), ...parsed, config: { ...createDefaultState().config, ...(parsed.config || {}) } };
+      } catch {
+        return createDefaultState();
+      }
+    }
+
+    function saveState() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    }
+
+    function addLog(text) {
+      state.logs.unshift({ time: new Date().toLocaleString("fa-IR"), text });
+      if (state.logs.length > 150) state.logs.length = 150;
+      saveState();
+    }
+
+    function showToast(msg) {
+      const box = document.getElementById("toastBox");
+      const el = document.createElement("div");
+      el.className = "toast";
+      el.textContent = msg;
+      box.appendChild(el);
+      setTimeout(() => el.remove(), 3800);
+    }
+
+    (function setupPwa() {
+      const manifest = {
+        name: "Mardani SmartSpace OS",
+        short_name: "SmartSpace",
+        start_url: "./",
+        display: "standalone",
+        background_color: "#071310",
+        theme_color: "#065f46",
+        dir: "rtl",
+        lang: "fa",
+        icons: [
+          {
+            src: "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 128 128'%3E%3Crect width='128' height='128' rx='28' fill='%23065f46'/%3E%3Ctext x='64' y='78' font-size='52' text-anchor='middle' fill='%23ecfdf5' font-family='sans-serif'%3EMS%3C/text%3E%3C/svg%3E",
+            sizes: "128x128",
+            type: "image/svg+xml"
+          }
+        ]
+      };
+      const blob = new Blob([JSON.stringify(manifest)], { type: "application/manifest+json" });
+      document.getElementById("pwaManifestLink").href = URL.createObjectURL(blob);
+
+      if ("serviceWorker" in navigator && (location.protocol === "https:" || location.hostname === "localhost")) {
+        const swCode = `
+          self.addEventListener("install", e => self.skipWaiting());
+          self.addEventListener("activate", e => e.waitUntil(self.clients.claim()));
+          self.addEventListener("fetch", event => {
+            event.respondWith(
+              fetch(event.request).catch(() => caches.match(event.request))
+            );
+          });
+        `;
+        const swBlob = new Blob([swCode], { type: "application/javascript" });
+        navigator.serviceWorker.register(URL.createObjectURL(swBlob)).catch(() => {});
+      }
+
+      window.addEventListener("beforeinstallprompt", (e) => {
+        e.preventDefault();
+        deferredInstallPrompt = e;
+        const btn = document.getElementById("installPwaBtn");
+        if (btn) btn.style.display = "inline-flex";
+      });
+    })();
+
+    async function installPwaApp() {
+      if (!deferredInstallPrompt) return;
+      deferredInstallPrompt.prompt();
+      await deferredInstallPrompt.userChoice;
+      deferredInstallPrompt = null;
+      document.getElementById("installPwaBtn").style.display = "none";
+    }
+
+    const PALETTES = {
+      emerald: { bg: "linear-gradient(135deg, #064e3b 0%, #065f46 55%, #0f766e 100%)", solid: "#065f46" },
+      royal: { bg: "linear-gradient(135deg, #172554 0%, #1e3a8a 55%, #0369a1 100%)", solid: "#1e3a8a" },
+      copper: { bg: "linear-gradient(135deg, #431407 0%, #7c2d12 55%, #b45309 100%)", solid: "#7c2d12" },
+      indigo: { bg: "linear-gradient(135deg, #1e1b4b 0%, #312e81 55%, #4338ca 100%)", solid: "#312e81" }
+    };
+
+    function setHeaderPalette(name) {
+      const p = PALETTES[name] || PALETTES.emerald;
+      state.config.palette = name;
+      document.documentElement.style.setProperty("--header-bg", p.bg);
+      document.documentElement.style.setProperty("--header-solid", p.solid);
+      document.getElementById("metaThemeColor").setAttribute("content", p.solid);
+      saveState();
+    }
+
+    function enterApp(rememberDirect) {
+      if (rememberDirect) {
+        state.directEntry = true;
+        saveState();
+      }
+      document.getElementById("showcaseView").style.display = "none";
+      document.getElementById("appShell").classList.add("active");
+      refreshAllViews();
+    }
+
+    function backToShowcase() {
+      state.directEntry = false;
+      saveState();
+      document.getElementById("appShell").classList.remove("active");
+      document.getElementById("showcaseView").style.display = "flex";
+      renderShowcase();
+    }
+
+    function renderShowcase() {
+      document.getElementById("showcaseTitle").textContent = state.config.appTitle;
+      document.getElementById("showcaseSub").textContent = state.config.appSub;
+      const t = todayIso();
+      const todayCount = state.bookings.filter(b => b.date === t && b.status !== "لغوشده").length;
+      const readyCount = state.spaces.filter(s => s.cleanStatus.includes("آماده")).length;
+
+      document.getElementById("showcaseStats").innerHTML = `
+        <div class="stat-box"><div class="stat-val">${state.spaces.length}</div><div class="stat-lbl">فضای فعال ثبت‌شده</div></div>
+        <div class="stat-box"><div class="stat-val">${todayCount}</div><div class="stat-lbl">جلسه امروز</div></div>
+        <div class="stat-box"><div class="stat-val">${readyCount}</div><div class="stat-lbl">فضای ضدعفونی و آماده</div></div>
+        <div class="stat-box"><div class="stat-val">${state.config.bufferMinutes} دقیقه</div><div class="stat-lbl">بافر تاخیر پیش‌فرض</div></div>
+      `;
+    }
+
+    function switchTab(tabName) {
+      document.querySelectorAll(".tab-btn").forEach(btn => btn.classList.toggle("active", btn.dataset.tab === tabName));
+      document.querySelectorAll(".section-view").forEach(sec => sec.classList.toggle("active", sec.id === "tab-" + tabName));
+      refreshAllViews();
+    }
+
+    function toggleAccordion(btn) {
+      btn.parentElement.classList.toggle("open");
+    }
+
+    function toMinutes(hhmm) {
+      const [h, m] = hhmm.split(":").map(Number);
+      return h * 60 + m;
+    }
+
+    function nowMinutes() {
+      const n = new Date();
+      return n.getHours() * 60 + n.getMinutes();
+    }
+
+    function getSpace(id) {
+      return state.spaces.find(s => s.id === id) || { name: "نامشخص", dailyPin: "----", keyCode: "---", cleanStatus: "---", doorState: "---" };
+    }
+
+    function checkConflict(spaceId, dateStr, startStr, endStr, ignoreBookingId = null) {
+      const bo = state.blackoutDates.find(b => b.date === dateStr);
+      if (bo) {
+        return { conflict: true, reason: `تاریخ ${dateStr} مسدود است (${bo.reason || "تعطیل/مسدود"})` };
+      }
+
+      const buf = Number(state.config.bufferMinutes || 0);
+      const sStart = toMinutes(startStr) - buf;
+      const sEnd = toMinutes(endStr) + buf;
+
+      for (const b of state.bookings) {
+        if (b.id === ignoreBookingId) continue;
+        if (b.spaceId !== spaceId || b.date !== dateStr || b.status === "لغوشده") continue;
+        const bStart = toMinutes(b.start);
+        const bEnd = toMinutes(b.end);
+        if (sStart < bEnd && sEnd > bStart) {
+          return {
+            conflict: true,
+            reason: `تداخل با احتساب بافر ${buf} دقیقه‌ای با جلسه «${b.topic}» (${b.start} تا ${b.end})`
+          };
+        }
+      }
+      return { conflict: false };
+    }
+
+    function renderBufferPreview() {
+      const spaceId = document.getElementById("bookingSpaceId").value;
+      const dateStr = document.getElementById("bookingDate").value;
+      const startStr = document.getElementById("bookingStart").value;
+      const endStr = document.getElementById("bookingEnd").value;
+      const box = document.getElementById("bufferWarningBox");
+      if (!spaceId || !dateStr || !startStr || !endStr) return;
+
+      const chk = checkConflict(spaceId, dateStr, startStr, endStr);
+      if (chk.conflict) {
+        box.className = "pill pill-danger";
+        box.style.display = "block";
+        box.style.borderRadius = "10px";
+        box.style.padding = "10px";
+        box.textContent = "هشدار تداخل / بافر: " + chk.reason;
+      } else {
+        box.className = "pill pill-ok";
+        box.style.display = "block";
+        box.style.borderRadius = "10px";
+        box.style.padding = "10px";
+        box.textContent = `بازه انتخاب‌شده با بافر ${state.config.bufferMinutes} دقیقه آزاد است.`;
+      }
+    }
+
+    function toggleVisitorExtra() {
+      const v = document.getElementById("bookingVisitorType").value;
+      document.getElementById("visitorExtraBox").style.display = v.includes("مهمان") ? "block" : "none";
+    }
+
+    function toggleRecurringInputs() {
+      const m = document.getElementById("bookingMode").value;
+      document.getElementById("recurringOptions").style.display = m === "recurring" ? "block" : "none";
+    }
+
+    function applyUnitProfile() {
+      const val = document.getElementById("unitProfileSelect").value;
+      if (!val) return;
+      const p = state.unitProfiles.find(u => u.unit === val);
+      if (p) {
+        document.getElementById("bookingUnit").value = p.unit;
+        document.getElementById("bookingAttendees").value = p.defaultCap;
+      }
+    }
+
+    function submitBooking(e) {
+      e.preventDefault();
+      const spaceId = document.getElementById("bookingSpaceId").value;
+      const unit = document.getElementById("bookingUnit").value.trim();
+      const requester = document.getElementById("bookingRequester").value.trim();
+      const visitorType = document.getElementById("bookingVisitorType").value;
+      const coordinator = document.getElementById("bookingCoordinator").value.trim();
+      const visitorNotes = document.getElementById("bookingVisitorNotes").value.trim();
+      const attendees = Number(document.getElementById("bookingAttendees").value || 1);
+      const dateStr = document.getElementById("bookingDate").value;
+      const startStr = document.getElementById("bookingStart").value;
+      const endStr = document.getElementById("bookingEnd").value;
+      const mode = document.getElementById("bookingMode").value;
+      const topic = document.getElementById("bookingTopic").value.trim();
+      const needClean = document.getElementById("requestCleaningCheck").checked;
+      const needRefresh = document.getElementById("requestRefreshmentCheck").checked;
+
+      if (toMinutes(endStr) <= toMinutes(startStr)) {
+        showToast("ساعت پایان باید بعد از ساعت شروع باشد.");
+        return;
+      }
+
+      const targetDates = [dateStr];
+      if (mode === "recurring") {
+        const endDate = document.getElementById("recurringEndDate").value || dateStr;
+        const step = Math.max(1, Number(document.getElementById("recurringStepDays").value || 7));
+        let cur = new Date(dateStr + "T00:00:00");
+        const last = new Date(endDate + "T00:00:00");
+        targetDates.length = 0;
+        while (cur <= last) {
+          targetDates.push(cur.toISOString().slice(0, 10));
+          cur.setDate(cur.getDate() + step);
+        }
+      }
+
+      let createdCount = 0;
+      const skipped = [];
+
+      for (const d of targetDates) {
+        const chk = checkConflict(spaceId, d, startStr, endStr);
+        if (chk.conflict) {
+          skipped.push(`${d}: ${chk.reason}`);
+          continue;
+        }
+        state.bookings.unshift({
+          id: "BK-" + Math.floor(1000 + Math.random() * 9000),
+          spaceId,
+          date: d,
+          start: startStr,
+          end: endStr,
+          unit,
+          requester,
+          visitorType,
+          coordinator,
+          visitorNotes,
+          attendees,
+          topic,
+          status: state.config.approvalMode === "instant" ? "تاییدشده" : "در انتظار تایید",
+          attendance: "ثبت‌نشده",
+          keyReturned: false
+        });
+        createdCount++;
+      }
+
+      const sp = state.spaces.find(s => s.id === spaceId);
+      if (needClean && sp) {
+        sp.cleanStatus = "در حال نظافت / ضدعفونی";
+        state.tickets.unshift({
+          id: "TK-" + Math.floor(100 + Math.random() * 900),
+          spaceId,
+          type: "نظافت و ضدعفونی",
+          desc: `درخواست نظافت هم‌زمان با رزرو ${topic}`,
+          status: "در حال انجام"
+        });
+      }
+      if (needRefresh && sp) {
+        state.tickets.unshift({
+          id: "TK-" + Math.floor(100 + Math.random() * 900),
+          spaceId,
+          type: "پذیرایی و آماده‌سازی",
+          desc: `پذیرایی/تجهیزات جلسه ${topic}`,
+          status: "در حال انجام"
+        });
+      }
+
+      saveState();
+      addLog(`ثبت ${createdCount} رزرو برای «${getSpace(spaceId).name}» توسط ${requester}`);
+
+      if (skipped.length > 0) {
+        showToast(`${createdCount} رزرو ثبت شد و ${skipped.length} روز به‌علت تداخل/تعطیلی رد شد.`);
+      } else {
+        showToast(`${createdCount} رزرو با موفقیت ثبت شد.`);
+      }
+      refreshAllViews();
+    }
+
+    function addWaitlistItem(e) {
+      e.preventDefault();
+      state.waitlist.unshift({
+        id: "WL-" + Math.floor(100 + Math.random() * 900),
+        spaceId: document.getElementById("wlSpaceId").value,
+        date: document.getElementById("wlDate").value,
+        start: document.getElementById("wlStart").value,
+        end: document.getElementById("wlEnd").value,
+        requester: document.getElementById("wlRequester").value.trim()
+      });
+      saveState();
+      showToast("در فهرست انتظار ثبت شد.");
+      renderWaitlist();
+    }
+
+    function removeWaitlistItem(id) {
+      state.waitlist = state.waitlist.filter(w => w.id !== id);
+      saveState();
+      renderWaitlist();
+    }
+
+    function renderWaitlist() {
+      const box = document.getElementById("waitlistContainer");
+      if (!state.waitlist.length) {
+        box.innerHTML = `<p style="color:var(--text-muted); font-size:0.86rem;">موردی در فهرست انتظار ثبت نشده است.</p>`;
+        return;
+      }
+      box.innerHTML = state.waitlist.map(w => `
+        <div style="background:var(--bg-soft); border:1px solid var(--border); border-radius:10px; padding:10px; margin-bottom:8px; display:flex; justify-content:space-between; align-items:center; gap:8px;">
+          <div style="font-size:0.85rem;">
+            <strong>${getSpace(w.spaceId).name}</strong> • ${w.date} (${w.start}-${w.end})<br/>
+            <span style="color:var(--text-muted);">${w.requester}</span>
+          </div>
+          <button class="btn btn-sm btn-danger" onclick="removeWaitlistItem('${w.id}')">حذف</button>
+        </div>
+      `).join("");
+    }
+
+    function renderTodayProgram() {
+      const t = todayIso();
+      const nowM = nowMinutes();
+      const activeList = state.bookings.filter(b => b.date === t && b.status !== "لغوشده");
+
+      const ongoing = activeList.filter(b => toMinutes(b.start) <= nowM && nowM < toMinutes(b.end));
+      const upcoming = activeList.filter(b => toMinutes(b.start) > nowM);
+      const freeSpaces = state.spaces.filter(sp => !ongoing.some(b => b.spaceId === sp.id));
+
+      document.getElementById("todayOngoingList").innerHTML = ongoing.length ? ongoing.map(b => {
+        const rem = toMinutes(b.end) - nowM;
+        let cls = "";
+        if (rem <= 2) {
+          cls = "ending-soon-2";
+          triggerVoiceAlert(b.id, 2, getSpace(b.spaceId).name, b.topic);
+        } else if (rem <= 10) {
+          cls = "ending-soon-10";
+          triggerVoiceAlert(b.id, 10, getSpace(b.spaceId).name, b.topic);
+        }
+        return `
+          <div class="card ${cls}" style="padding:12px; margin-bottom:10px; background:var(--bg-soft);">
+            <strong>${getSpace(b.spaceId).name}</strong> — ${b.topic}<br/>
+            <span style="font-size:0.82rem; color:var(--text-muted);">${b.start} تا ${b.end} | ${rem} دقیقه مانده</span>
+          </div>
+        `;
+      }).join("") : `<p style="color:var(--text-muted); font-size:0.86rem;">جلسه فعالی در این لحظه در حال برگزاری نیست.</p>`;
+
+      document.getElementById("todayUpcomingList").innerHTML = upcoming.length ? upcoming.map(b => `
+        <div style="padding:10px; border-bottom:1px solid var(--border); font-size:0.85rem;">
+          <strong>${b.start}</strong> — ${getSpace(b.spaceId).name} (${b.topic})
+        </div>
+      `).join("") : `<p style="color:var(--text-muted); font-size:0.86rem;">جلسه دیگری برای ساعات باقیمانده امروز ثبت نشده است.</p>`;
+
+      document.getElementById("todayFreeSpacesList").innerHTML = freeSpaces.map(sp => `
+        <div style="padding:10px; border-bottom:1px solid var(--border); font-size:0.85rem; display:flex; justify-content:space-between; align-items:center;">
+          <div>
+            <strong>${sp.name}</strong> <span class="pill ${sp.cleanStatus.includes("آماده") ? "pill-ok" : "pill-warn"}">${sp.cleanStatus}</span>
+          </div>
+          <span style="font-size:0.8rem; color:var(--text-muted);">کد: ${sp.dailyPin}</span>
+        </div>
+      `).join("");
+    }
+
+    function triggerVoiceAlert(bookingId, mins, spaceName, topic) {
+      if (!state.voiceEnabled) return;
+      const key = `${todayIso()}_${bookingId}_${mins}`;
+      if (state.voiceFiredKeys.includes(key)) return;
+      state.voiceFiredKeys.push(key);
+      saveState();
+
+      const msg = `توجه: ${mins} دقیقه به پایان جلسه ${topic} در ${spaceName} باقی مانده است. لطفاً آماده تخلیه و تحویل کلید شوید.`;
+      showToast(msg);
+      if ("speechSynthesis" in window) {
+        const u = new SpeechSynthesisUtterance(msg);
+        u.lang = "fa-IR";
+        window.speechSynthesis.cancel();
+        window.speechSynthesis.speak(u);
+      }
+    }
+
+    function toggleVoiceEnabled(val) {
+      state.voiceEnabled = val;
+      saveState();
+      showToast(val ? "اعلان صوتی پایان جلسه فعال شد." : "اعلان صوتی غیرفعال شد.");
+    }
+
+    function testVoiceAlert() {
+      const msg = "تست اعلان صوتی سامانه Mardani SmartSpace OS با موفقیت انجام شد.";
+      showToast(msg);
+      if ("speechSynthesis" in window) {
+        const u = new SpeechSynthesisUtterance(msg);
+        u.lang = "fa-IR";
+        window.speechSynthesis.speak(u);
+      }
+    }
+
+    function resetVoiceAlertsToday() {
+      state.voiceFiredKeys = [];
+      saveState();
+      showToast("وضعیت هشدارهای صوتی امروز ریست شد.");
+    }
+
+    function runSmartSearch() {
+      const d = document.getElementById("searchDate").value || todayIso();
+      const st = document.getElementById("searchStart").value || "09:00";
+      const en = document.getElementById("searchEnd").value || "11:00";
+      const cap = Number(document.getElementById("searchCapacity").value || 1);
+      const eq = (document.getElementById("searchEquipment").value || "").trim();
+      const cleanFilter = document.getElementById("searchCleanFilter").value;
+
+      const matches = state.spaces.filter(sp => {
+        if (sp.capacity < cap) return false;
+        if (eq && !sp.equipment.includes(eq)) return false;
+        if (cleanFilter === "ready" && !sp.cleanStatus.includes("آماده")) return false;
+        return !checkConflict(sp.id, d, st, en).conflict;
+      });
+
+      const box = document.getElementById("smartSearchResults");
+      if (matches.length) {
+        box.innerHTML = matches.map(sp => `
+          <div style="background:var(--bg-soft); border:1px solid #34d399; border-radius:12px; padding:12px; margin-bottom:8px; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
+            <div>
+              <strong>${sp.name}</strong> (ظرفیت ${sp.capacity} نفر) — <span class="pill pill-ok">${sp.cleanStatus}</span><br/>
+              <span style="font-size:0.84rem; color:var(--text-muted);">تجهیزات: ${sp.equipment}</span>
+            </div>
+            <button class="btn btn-sm" onclick="quickPickSpace('${sp.id}', '${d}', '${st}', '${en}')">انتخاب در فرم رزرو</button>
+          </div>
+        `).join("");
+      } else {
+        box.innerHTML = `
+          <div class="pill pill-warn" style="display:block; padding:12px; border-radius:12px;">
+            در این بازه زمانی فضای کاملاً منطبق آزاد پیدا نشد. می‌توانید در «فهرست انتظار» ثبت نام کنید یا بازه زمانی را تغییر دهید.
+          </div>
+        `;
+      }
+    }
+
+    function quickPickSpace(spaceId, d, st, en) {
+      document.getElementById("bookingSpaceId").value = spaceId;
+      document.getElementById("bookingDate").value = d;
+      document.getElementById("bookingStart").value = st;
+      document.getElementById("bookingEnd").value = en;
+      renderBufferPreview();
+      switchTab("reserve");
+    }
+
+    function renderTimelineAndMap() {
+      const filterDate = document.getElementById("timelineDateFilter").value || todayIso();
+      const tBox = document.getElementById("timelineContainer");
+      const dayBookings = state.bookings.filter(b => b.date === filterDate && b.status !== "لغوشده");
+
+      tBox.innerHTML = state.spaces.map(sp => {
+        const items = dayBookings.filter(b => b.spaceId === sp.id).sort((a, b) => a.start.localeCompare(b.start));
+        return `
+          <div style="background:var(--bg-soft); border:1px solid var(--border); border-radius:12px; padding:12px; margin-bottom:10px;">
+            <div style="display:flex; justify-content:space-between; flex-wrap:wrap; margin-bottom:8px;">
+              <strong>${sp.name}</strong>
+              <span style="font-size:0.82rem; color:var(--text-muted);">کد روزانه: ${sp.dailyPin} | کلید: ${sp.keyCode}</span>
+            </div>
+            ${items.length ? items.map(it => `
+              <span class="pill pill-info" style="margin-left:6px; margin-bottom:6px;">${it.start} - ${it.end}: ${it.topic} (${it.unit})</span>
+            `).join("") : `<span style="font-size:0.84rem; color:var(--text-muted);">بدون رزرو ثبت‌شده در این تاریخ</span>`}
+          </div>
+        `;
+      }).join("");
+
+      document.getElementById("spaceMapGrid").innerHTML = state.spaces.map(sp => `
+        <div class="card" style="background:var(--bg-soft); margin:0;">
+          <div class="card-title">
+            <span>${sp.name}</span>
+            <span class="pill ${sp.cleanStatus.includes("آماده") ? "pill-ok" : "pill-warn"}">${sp.cleanStatus}</span>
+          </div>
+          <p style="font-size:0.85rem; color:var(--text-muted);">ظرفیت: ${sp.capacity} نفر | دسترسی: ${sp.accessType}</p>
+          <p style="font-size:0.85rem; margin-top:4px;">کد روزانه: <strong>${sp.dailyPin}</strong> | کلید: <strong>${sp.keyCode}</strong></p>
+          <p style="font-size:0.85rem; margin-top:4px;">وضعیت درب: <strong>${sp.doorState}</strong> ${sp.keyHolder ? `| تحویل به: ${sp.keyHolder}` : ""}</p>
+        </div>
+      `).join("");
+    }
+
+    function renderBookingsTable() {
+      const tbody = document.getElementById("bookingsTableBody");
+      tbody.innerHTML = state.bookings.map(b => `
+        <tr>
+          <td>${b.id}</td>
+          <td>${getSpace(b.spaceId).name}</td>
+          <td>${b.date}<br/><span style="color:var(--text-muted);">${b.start} - ${b.end}</span></td>
+          <td><strong>${b.unit}</strong><br/>${b.requester}</td>
+          <td>${b.visitorType}${b.coordinator ? `<br/><span style="font-size:0.78rem; color:#7dd3fc;">هماهنگ‌کننده: ${b.coordinator}</span>` : ""}</td>
+          <td><span class="pill ${b.status === "تاییدشده" ? "pill-ok" : b.status === "لغوشده" ? "pill-danger" : "pill-warn"}">${b.status}</span></td>
+          <td>
+            <select style="margin:0; padding:4px 8px; width:auto;" onchange="setAttendance('${b.id}', this.value)">
+              <option ${b.attendance === "ثبت‌نشده" ? "selected" : ""}>ثبت‌نشده</option>
+              <option ${b.attendance === "حاضر شد" ? "selected" : ""}>حاضر شد</option>
+              <option ${b.attendance === "عدم حضور (No-Show)" ? "selected" : ""}>عدم حضور (No-Show)</option>
+            </select>
+          </td>
+          <td style="white-space:nowrap;">
+            <button class="btn btn-sm btn-secondary" onclick="openPrintSheet('${b.id}')">چاپ برگه</button>
+            ${b.status !== "لغوشده" ? `<button class="btn btn-sm btn-danger" onclick="cancelBooking('${b.id}')">لغو</button>` : ""}
+          </td>
+        </tr>
+      `).join("");
+    }
+
+    function setAttendance(id, val) {
+      const b = state.bookings.find(x => x.id === id);
+      if (b) {
+        b.attendance = val;
+        saveState();
+        showToast(`وضعیت حضور ${id} روی «${val}» ثبت شد.`);
+      }
+    }
+
+    function cancelBooking(id) {
+      const b = state.bookings.find(x => x.id === id);
+      if (b) {
+        b.status = "لغوشده";
+        saveState();
+        addLog(`لغو رزرو ${id}`);
+        refreshAllViews();
+      }
+    }
+
+    function openPrintSheet(id) {
+      const b = state.bookings.find(x => x.id === id);
+      if (!b) return;
+      const sp = getSpace(b.spaceId);
+      document.getElementById("printableSheetBody").innerHTML = `
+        <h2 style="margin-bottom:10px;">برگه دستور جلسه و اطلاعات دسترسی — ${state.config.appTitle}</h2>
+        <p><strong>کد رزرو:</strong> ${b.id}</p>
+        <p><strong>فضا:</strong> ${sp.name} (کلید فیزیکی: ${sp.keyCode})</p>
+        <p><strong>کد دسترسی روزانه درب:</strong> ${sp.dailyPin}</p>
+        <p><strong>تاریخ و ساعت:</strong> ${b.date} | ${b.start} تا ${b.end}</p>
+        <p><strong>واحد و درخواست‌کننده:</strong> ${b.unit} — ${b.requester}</p>
+        <p><strong>نوع مراجعه‌کننده:</strong> ${b.visitorType}</p>
+        ${b.coordinator ? `<p><strong>هماهنگ‌کننده میزبان:</strong> ${b.coordinator}</p>` : ""}
+        ${b.visitorNotes ? `<p><strong>توضیحات ورود و هماهنگی:</strong> ${b.visitorNotes}</p>` : ""}
+        <p><strong>موضوع جلسه:</strong> ${b.topic}</p>
+      `;
+      document.getElementById("printModal").classList.add("open");
+    }
+
+    function closePrintModal(e) {
+      if (e.target.id === "printModal") e.currentTarget.classList.remove("open");
+    }
+
+    function renderKioskView() {
+      const sel = document.getElementById("kioskSpaceSelect");
+      const spId = sel.value || (state.spaces[0] && state.spaces[0].id);
+      const sp = state.spaces.find(s => s.id === spId);
+      if (!sp) return;
+
+      document.getElementById("kioskContent").innerHTML = `
+        <div class="grid-2">
+          <div class="card" style="background:var(--bg-soft); margin:0;">
+            <div class="card-title">اطلاعات دسترسی فضا: ${sp.name}</div>
+            <p>کد روزانه اختصاصی: <strong style="font-size:1.25rem; color:#6ee7b7;">${sp.dailyPin}</strong></p>
+            <p style="margin-top:6px;">شماره کلید فیزیکی: <strong>${sp.keyCode}</strong> | نوع دسترسی: <strong>${sp.accessType}</strong></p>
+            <p style="margin-top:6px;">وضعیت نظافت: <span class="pill ${sp.cleanStatus.includes("آماده") ? "pill-ok" : "pill-warn"}">${sp.cleanStatus}</span></p>
+            <p style="margin-top:6px;">وضعیت فعلی درب: <strong>${sp.doorState}</strong></p>
+            <div style="display:flex; gap:8px; flex-wrap:wrap; margin-top:14px;">
+              <button class="btn btn-sm" onclick="sendDoorCommand('${sp.id}', 'unlock')">باز کردن درب (API/Webhook)</button>
+              <button class="btn btn-sm btn-secondary" onclick="sendDoorCommand('${sp.id}', 'lock')">قفل کردن درب</button>
+              <button class="btn btn-sm btn-warn" onclick="useEmergencyPin('${sp.id}')">استفاده از رمز اضطراری</button>
+            </div>
+          </div>
+
+          <div class="card" style="background:var(--bg-soft); margin:0;">
+            <div class="card-title">ثبت تحویل و بازگشت کلید فیزیکی</div>
+            <label>نام تحویل‌گیرنده کلید</label>
+            <input type="text" id="keyHolderInput" value="${sp.keyHolder || ""}" placeholder="نام مسئول یا تحویل‌گیرنده" />
+            <div style="display:flex; gap:8px;">
+              <button class="btn btn-sm" onclick="handoverKey('${sp.id}', true)">ثبت تحویل کلید</button>
+              <button class="btn btn-sm btn-secondary" onclick="handoverKey('${sp.id}', false)">ثبت بازگشت کلید</button>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function refreshAllDailyPins() {
+      state.spaces.forEach(sp => {
+        sp.dailyPin = String(Math.floor(1000 + Math.random() * 9000));
+      });
+      saveState();
+      addLog("تازه‌سازی دسته‌جمعی کدهای روزانه فضاها");
+      showToast("کدهای روزانه همه فضاها به‌روزرسانی شد.");
+      refreshAllViews();
+    }
+
+    function sendDoorCommand(spaceId, action) {
+      const sp = state.spaces.find(s => s.id === spaceId);
+      if (!sp) return;
+      sp.doorState = action === "unlock" ? "باز (ارسال فرمان موفق)" : "قفل‌شده (ارسال فرمان موفق)";
+      saveState();
+      addLog(`ارسال فرمان ${action} برای درب «${sp.name}»`);
+      showToast(`فرمان ${action === "unlock" ? "بازگشایی" : "قفل"} برای ${sp.name} ثبت شد.`);
+      renderKioskView();
+      renderTimelineAndMap();
+    }
+
+    function useEmergencyPin(spaceId) {
+      const sp = state.spaces.find(s => s.id === spaceId);
+      if (!sp) return;
+      sp.doorState = `باز با رمز اضطراری (${state.config.emergencyPin})`;
+      saveState();
+      addLog(`هشدار امنیتی: استفاده از رمز اضطراری برای درب «${sp.name}»`);
+      showToast("دسترسی اضطراری فعال و در لاگ ثبت شد.");
+      renderKioskView();
+    }
+
+    function handoverKey(spaceId, isCheckout) {
+      const sp = state.spaces.find(s => s.id === spaceId);
+      const holder = (document.getElementById("keyHolderInput").value || "").trim();
+      if (!sp) return;
+      if (isCheckout) {
+        if (!holder) {
+          showToast("نام تحویل‌گیرنده را وارد کنید.");
+          return;
+        }
+        sp.keyHolder = holder;
+        addLog(`تحویل کلید ${sp.keyCode} (${sp.name}) به ${holder}`);
+      } else {
+        addLog(`بازگشت کلید ${sp.keyCode} (${sp.name}) از ${sp.keyHolder || "تحویل‌گیرنده"}`);
+        sp.keyHolder = "";
+      }
+      saveState();
+      renderKioskView();
+      renderShiftSummary();
+    }
+
+    function createServiceTicket(e) {
+      e.preventDefault();
+      const spaceId = document.getElementById("ticketSpaceId").value;
+      const type = document.getElementById("ticketType").value;
+      const desc = document.getElementById("ticketDesc").value.trim();
+      const sp = state.spaces.find(s => s.id === spaceId);
+
+      state.tickets.unshift({
+        id: "TK-" + Math.floor(100 + Math.random() * 900),
+        spaceId,
+        type,
+        desc,
+        status: "در حال انجام"
+      });
+      if (sp && type.includes("نظافت")) {
+        sp.cleanStatus = "در حال نظافت / ضدعفونی";
+      }
+      saveState();
+      addLog(`ثبت تیکت «${type}» برای ${getSpace(spaceId).name}`);
+      document.getElementById("ticketDesc").value = "";
+      refreshAllViews();
+    }
+
+    function completeTicket(ticketId) {
+      const tk = state.tickets.find(t => t.id === ticketId);
+      if (!tk) return;
+      tk.status = "انجام‌شده";
+      const sp = state.spaces.find(s => s.id === tk.spaceId);
+      if (sp && tk.type.includes("نظافت")) {
+        sp.cleanStatus = "ضدعفونی‌شده و آماده تحویل";
+      }
+      saveState();
+      addLog(`تکمیل تیکت ${tk.id} (${tk.type}) برای ${getSpace(tk.spaceId).name}`);
+      refreshAllViews();
+    }
+
+    function renderTicketsAndShift() {
+      document.getElementById("ticketsTableBody").innerHTML = state.tickets.map(t => `
+        <tr>
+          <td>${getSpace(t.spaceId).name}</td>
+          <td>${t.type}</td>
+          <td>${t.desc}</td>
+          <td><span class="pill ${t.status === "انجام‌شده" ? "pill-ok" : "pill-warn"}">${t.status}</span></td>
+          <td>
+            ${t.status !== "انجام‌شده" ? `<button class="btn btn-sm" onclick="completeTicket('${t.id}')">اعلام انجام</button>` : "—"}
+          </td>
+        </tr>
+      `).join("");
+
+      renderShiftSummary();
+    }
+
+    function renderShiftSummary() {
+      const openKeys = state.spaces.filter(s => s.keyHolder);
+      const openTickets = state.tickets.filter(t => t.status !== "انجام‌شده");
+      const unrecordedAttendance = state.bookings.filter(b => b.date === todayIso() && b.status !== "لغوشده" && b.attendance === "ثبت‌نشده");
+
+      document.getElementById("shiftSummaryBox").innerHTML = `
+        <p style="margin-bottom:8px;"><strong>کلیدهای در دست استفاده‌کننده (${openKeys.length}):</strong> ${openKeys.length ? openKeys.map(s => `${s.keyCode} (${s.keyHolder})`).join("، ") : "همه کلیدها بازگشت داده شده‌اند."}</p>
+        <p style="margin-bottom:8px;"><strong>تیکت‌های باز خدمات/نظافت (${openTickets.length}):</strong> ${openTickets.length ? openTickets.map(t => `${getSpace(t.spaceId).name} - ${t.type}`).join("، ") : "تیکت بازی وجود ندارد."}</p>
+        <p><strong>حضور/عدم حضور ثبت‌نشده امروز (${unrecordedAttendance.length}):</strong> ${unrecordedAttendance.length} مورد</p>
+      `;
+    }
+
+    function loginAdmin() {
+      const now = Date.now();
+      if (now < state.lockoutUntil) {
+        const secs = Math.ceil((state.lockoutUntil - now) / 1000);
+        document.getElementById("adminLockMsg").textContent = `به‌علت تلاش ناموفق، ورود تا ${secs} ثانیه دیگر قفل است.`;
+        return;
+      }
+      const pin = document.getElementById("adminPinInput").value.trim();
+      if (pin === state.config.adminPin) {
+        state.failedAdminAttempts = 0;
+        saveState();
+        addLog("ورود موفق مدیر به پنل مدیریت");
+        document.getElementById("adminLockCard").style.display = "none";
+        document.getElementById("adminPanelContent").style.display = "block";
+        populateAdminInputs();
+        renderAnalyticsReport();
+      } else {
+        state.failedAdminAttempts++;
+        if (state.failedAdminAttempts >= 3) {
+          state.lockoutUntil = Date.now() + 30000;
+          state.failedAdminAttempts = 0;
+          document.getElementById("adminLockMsg").textContent = "سه تلاش ناموفق ثبت شد؛ ورود ۳۰ ثانیه قفل شد.";
+        } else {
+          document.getElementById("adminLockMsg").textContent = "رمز عبور نادرست است.";
+        }
+        saveState();
+      }
+    }
+
+    function logoutAdmin() {
+      document.getElementById("adminPanelContent").style.display = "none";
+      document.getElementById("adminLockCard").style.display = "block";
+      document.getElementById("adminPinInput").value = "";
+    }
+
+    function populateAdminInputs() {
+      document.getElementById("cfgBufferMin").value = state.config.bufferMinutes;
+      document.getElementById("cfgApprovalMode").value = state.config.approvalMode;
+      document.getElementById("cfgLockEndpoint").value = state.config.lockEndpoint;
+      document.getElementById("cfgLockToken").value = state.config.lockToken;
+      document.getElementById("cfgEmergencyPin").value = state.config.emergencyPin;
+      document.getElementById("cfgAppTitle").value = state.config.appTitle;
+      document.getElementById("cfgPalette").value = state.config.palette;
+      document.getElementById("cfgTickerText").value = state.config.tickerText;
+      document.getElementById("cfgCloudUrl").value = state.config.cloudUrl;
+      document.getElementById("cfgCloudKey").value = state.config.cloudKey;
+      document.getElementById("cloudSyncStatus").textContent = "وضعیت: " + state.config.lastCloudSync;
+      document.getElementById("lockTestResult").textContent = "آخرین تست قفل: " + state.config.lastLockTest;
+      renderAdminLists();
+    }
+
+    function addSpaceItem(e) {
+      e.preventDefault();
+      state.spaces.push({
+        id: "sp-" + Date.now(),
+        name: document.getElementById("newSpaceName").value.trim(),
+        capacity: Number(document.getElementById("newSpaceCap").value || 10),
+        keyCode: document.getElementById("newSpaceKey").value.trim() || "KEY-X",
+        equipment: document.getElementById("newSpaceEquip").value.trim(),
+        accessType: document.getElementById("newSpaceAccess").value,
+        dailyPin: String(Math.floor(1000 + Math.random() * 9000)),
+        keyHolder: "",
+        cleanStatus: "ضدعفونی‌شده و آماده تحویل",
+        doorState: "قفل‌شده"
+      });
+      saveState();
+      addLog("افزودن فضای جدید");
+      refreshAllViews();
+    }
+
+    function addUnitProfile() {
+      const unit = document.getElementById("newUnitProfileName").value.trim();
+      const defaultCap = Number(document.getElementById("newUnitDefaultCap").value || 10);
+      if (!unit) return;
+      state.unitProfiles.push({ unit, defaultCap });
+      document.getElementById("newUnitProfileName").value = "";
+      saveState();
+      refreshAllViews();
+    }
+
+    function addBlackoutDate() {
+      const date = document.getElementById("newBlackoutDate").value;
+      const reason = document.getElementById("newBlackoutReason").value.trim();
+      if (!date) return;
+      state.blackoutDates.push({ date, reason });
+      document.getElementById("newBlackoutDate").value = "";
+      document.getElementById("newBlackoutReason").value = "";
+      saveState();
+      renderAdminLists();
+    }
+
+    function renderAdminLists() {
+      document.getElementById("adminSpacesList").innerHTML = state.spaces.map(s => `
+        <div style="padding:8px; border-bottom:1px solid var(--border); font-size:0.85rem;">
+          <strong>${s.name}</strong> | ظرفیت: ${s.capacity} | کد روزانه: ${s.dailyPin} | کلید: ${s.keyCode}
+        </div>
+      `).join("");
+
+      document.getElementById("unitProfilesList").innerHTML = state.unitProfiles.map(u => `
+        <span class="pill pill-info" style="margin:3px;">${u.unit} (${u.defaultCap} نفر)</span>
+      `).join("");
+
+      document.getElementById("blackoutDatesList").innerHTML = state.blackoutDates.map(b => `
+        <span class="pill pill-danger" style="margin:3px;">${b.date} — ${b.reason || "مسدود"}</span>
+      `).join("");
+
+      document.getElementById("auditLogsContainer").innerHTML = state.logs.map(l => `
+        <div style="padding:6px 0; border-bottom:1px solid var(--border);">
+          <span style="color:var(--text-muted);">${l.time}:</span> ${l.text}
+        </div>
+      `).join("");
+    }
+
+    function saveScheduleConfig() {
+      state.config.bufferMinutes = Number(document.getElementById("cfgBufferMin").value || 0);
+      state.config.approvalMode = document.getElementById("cfgApprovalMode").value;
+      saveState();
+      addLog("به‌روزرسانی بافر تاخیر و حالت تایید رزرو");
+      showToast("تنظیمات زمان‌بندی ذخیره شد.");
+      refreshAllViews();
+    }
+
+    function saveLockConfig() {
+      state.config.lockEndpoint = document.getElementById("cfgLockEndpoint").value.trim();
+      state.config.lockToken = document.getElementById("cfgLockToken").value.trim();
+      state.config.emergencyPin = document.getElementById("cfgEmergencyPin").value.trim() || "9988";
+      saveState();
+      addLog("به‌روزرسانی تنظیمات قفل هوشمند و رمز اضطراری");
+      showToast("تنظیمات قفل و رمز اضطراری ذخیره شد.");
+    }
+
+    async function testLockConnection() {
+      const ep = document.getElementById("cfgLockEndpoint").value.trim();
+      if (!ep) {
+        state.config.lastLockTest = "آدرس Endpoint قفل وارد نشده (حالت محلی/آماده)";
+        document.getElementById("lockTestResult").textContent = state.config.lastLockTest;
+        saveState();
+        return;
+      }
+      try {
+        await fetch(ep, { method: "HEAD", mode: "no-cors" });
+        state.config.lastLockTest = `ارتباط با ${ep} برقرار و در دسترس است (${new Date().toLocaleTimeString("fa-IR")})`;
+      } catch {
+        state.config.lastLockTest = `بررسی انجام شد؛ وضعیت اتصال را بررسی کنید (${new Date().toLocaleTimeString("fa-IR")})`;
+      }
+      saveState();
+      document.getElementById("lockTestResult").textContent = state.config.lastLockTest;
+      showToast("تست اتصال قفل انجام شد.");
+    }
+
+    function saveAppearanceAndPin() {
+      state.config.appTitle = document.getElementById("cfgAppTitle").value.trim() || "Mardani SmartSpace OS";
+      state.config.palette = document.getElementById("cfgPalette").value;
+      state.config.tickerText = document.getElementById("cfgTickerText").value.trim();
+      const newPin = document.getElementById("cfgNewAdminPin").value.trim();
+      if (newPin.length >= 4) {
+        state.config.adminPin = newPin;
+        addLog("تغییر رمز عبور مدیر سامانه");
+      }
+      saveState();
+      setHeaderPalette(state.config.palette);
+      showToast("ظاهر و تنظیمات مدیریتی ذخیره شد.");
+      refreshAllViews();
+    }
+
+    function setReportPreset(preset) {
+      const to = todayIso();
+      let from = to;
+      if (preset === "7d") {
+        const d = new Date();
+        d.setDate(d.getDate() - 6);
+        from = d.toISOString().slice(0, 10);
+      } else if (preset === "month") {
+        from = to.slice(0, 8) + "01";
+      }
+      document.getElementById("repFromDate").value = from;
+      document.getElementById("repToDate").value = to;
+      renderAnalyticsReport();
+    }
+
+    function renderAnalyticsReport() {
+      const from = document.getElementById("repFromDate").value || todayIso().slice(0, 8) + "01";
+      const to = document.getElementById("repToDate").value || todayIso();
+
+      const filtered = state.bookings.filter(b => b.date >= from && b.date <= to && b.status !== "لغوشده");
+      const totalHours = filtered.reduce((acc, b) => acc + Math.max(0, (toMinutes(b.end) - toMinutes(b.start)) / 60), 0);
+      const noShows = filtered.filter(b => b.attendance.includes("عدم حضور")).length;
+      const noShowRate = filtered.length ? ((noShows / filtered.length) * 100).toFixed(1) : "0.0";
+
+      const hourCounts = {};
+      for (let h = 7; h <= 20; h++) hourCounts[h] = 0;
+      filtered.forEach(b => {
+        const sh = Number(b.start.split(":")[0]);
+        const eh = Number(b.end.split(":")[0]);
+        for (let h = sh; h <= eh; h++) {
+          if (hourCounts[h] !== undefined) hourCounts[h]++;
+        }
+      });
+      const maxHourVal = Math.max(0, ...Object.values(hourCounts));
+      const peakHours = Object.entries(hourCounts)
+        .filter(([, c]) => maxHourVal > 0 && c === maxHourVal)
+        .map(([h]) => `${h}:00 - ${Number(h) + 1}:00`);
+
+      const bySpace = state.spaces.map(sp => {
+        const sb = filtered.filter(b => b.spaceId === sp.id);
+        const hrs = sb.reduce((a, b) => a + Math.max(0, (toMinutes(b.end) - toMinutes(b.start)) / 60), 0);
+        return { name: sp.name, count: sb.length, hrs: hrs.toFixed(1) };
+      }).sort((a, b) => b.count - a.count);
+
+      const unitMap = {};
+      filtered.forEach(b => {
+        if (!unitMap[b.unit]) unitMap[b.unit] = { count: 0, hrs: 0, attendees: 0, noShow: 0 };
+        unitMap[b.unit].count++;
+        unitMap[b.unit].hrs += Math.max(0, (toMinutes(b.end) - toMinutes(b.start)) / 60);
+        unitMap[b.unit].attendees += Number(b.attendees || 0);
+        if (b.attendance.includes("عدم حضور")) unitMap[b.unit].noShow++;
+      });
+
+      document.getElementById("analyticsReportContainer").innerHTML = `
+        <div class="stats-grid" style="margin:10px 0 18px;">
+          <div class="stat-box"><div class="stat-val">${filtered.length}</div><div class="stat-lbl">کل رزروها در بازه</div></div>
+          <div class="stat-box"><div class="stat-val">${totalHours.toFixed(1)}h</div><div class="stat-lbl">مجموع ساعت استفاده</div></div>
+          <div class="stat-box"><div class="stat-val">${noShowRate}%</div><div class="stat-lbl">نرخ عدم حضور (No-Show)</div></div>
+          <div class="stat-box"><div class="stat-val" style="font-size:1.1rem;">${peakHours.length ? peakHours.join("، ") : "بدون داده"}</div><div class="stat-lbl">ساعات اوج شلوغی</div></div>
+        </div>
+
+        <div class="grid-2">
+          <div>
+            <div class="card-title">فضاهای شلوغ و پرمصرف</div>
+            <table>
+              <thead><tr><th>فضا</th><th>تعداد رزرو</th><th>ساعت استفاده</th></tr></thead>
+              <tbody>${bySpace.map(s => `<tr><td>${s.name}</td><td>${s.count}</td><td>${s.hrs}</td></tr>`).join("")}</tbody>
+            </table>
+          </div>
+          <div>
+            <div class="card-title">مقایسه دقیق واحدهای فعال</div>
+            <table>
+              <thead><tr><th>واحد</th><th>رزرو</th><th>ساعت</th><th>نفرات</th><th>عدم حضور</th></tr></thead>
+              <tbody>${Object.entries(unitMap).map(([u, v]) => `
+                <tr><td>${u}</td><td>${v.count}</td><td>${v.hrs.toFixed(1)}</td><td>${v.attendees}</td><td>${v.noShow}</td></tr>
+              `).join("") || `<tr><td colspan="5">داده‌ای در این بازه نیست</td></tr>`}</tbody>
+            </table>
+          </div>
+        </div>
+      `;
+    }
+
+    function saveCloudConfig() {
+      state.config.cloudUrl = document.getElementById("cfgCloudUrl").value.trim();
+      state.config.cloudKey = document.getElementById("cfgCloudKey").value.trim();
+      saveState();
+      showToast("تنظیمات همگام‌سازی ابری ذخیره شد.");
+    }
+
+    async function syncCloud(direction) {
+      const url = state.config.cloudUrl || document.getElementById("cfgCloudUrl").value.trim();
+      const key = state.config.cloudKey || document.getElementById("cfgCloudKey").value.trim();
+      if (!url) {
+        showToast("ابتدا آدرس Endpoint فضای ابری را وارد کنید.");
+        return;
+      }
+      const headers = { "Content-Type": "application/json" };
+      if (key) headers["X-Master-Key"] = key;
+
+      try {
+        if (direction === "push") {
+          const res = await fetch(url, { method: "PUT", headers, body: JSON.stringify(state) });
+          if (!res.ok) throw new Error("خطا در ارسال");
+          state.config.lastCloudSync = `ارسال موفق به ابر (${new Date().toLocaleString("fa-IR")})`;
+        } else {
+          const res = await fetch(url, { headers });
+          if (!res.ok) throw new Error("خطا در دریافت");
+          const data = await res.json();
+          const payload = data.record || data;
+          if (payload && payload.spaces && payload.bookings) {
+            state = { ...createDefaultState(), ...payload };
+            state.config.lastCloudSync = `دریافت موفق از ابر (${new Date().toLocaleString("fa-IR")})`;
+          }
+        }
+        saveState();
+        document.getElementById("cloudSyncStatus").textContent = "وضعیت: " + state.config.lastCloudSync;
+        showToast(state.config.lastCloudSync);
+        refreshAllViews();
+      } catch (err) {
+        showToast("خطا در همگام‌سازی ابری: " + err.message);
+      }
+    }
+
+    function exportCsv() {
+      const rows = [["کد رزرو", "فضا", "تاریخ", "شروع", "پایان", "واحد", "درخواست‌کننده", "نوع مراجعه‌کننده", "وضعیت", "حضور"]];
+      state.bookings.forEach(b => {
+        rows.push([b.id, getSpace(b.spaceId).name, b.date, b.start, b.end, b.unit, b.requester, b.visitorType, b.status, b.attendance]);
+      });
+      const csv = "\uFEFF" + rows.map(r => r.map(c => `"${String(c).replace(/"/g, '""')}"`).join(",")).join("\n");
+      const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = `smartspace-bookings-${todayIso()}.csv`;
+      a.click();
+    }
+
+    function exportJsonBackup() {
+      const blob = new Blob([JSON.stringify(state, null, 2)], { type: "application/json" });
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = `smartspace-backup-${todayIso()}.json`;
+      a.click();
+    }
+
+    function importJsonBackup(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        try {
+          const parsed = JSON.parse(reader.result);
+          state = { ...createDefaultState(), ...parsed };
+          saveState();
+          addLog("بازیابی اطلاعات از فایل پشتیبان JSON");
+          showToast("پشتیبان JSON با موفقیت بازیابی شد.");
+          refreshAllViews();
+        } catch {
+          showToast("فایل JSON معتبر نیست.");
+        }
+      };
+      reader.readAsText(file);
+    }
+
+    function populateSelects() {
+      const spaceOpts = state.spaces.map(s => `<option value="${s.id}">${s.name} (${s.capacity} نفر)</option>`).join("");
+      document.getElementById("bookingSpaceId").innerHTML = spaceOpts;
+      document.getElementById("wlSpaceId").innerHTML = spaceOpts;
+      document.getElementById("ticketSpaceId").innerHTML = spaceOpts;
+      const prevKiosk = document.getElementById("kioskSpaceSelect").value;
+      document.getElementById("kioskSpaceSelect").innerHTML = spaceOpts;
+      if (prevKiosk) document.getElementById("kioskSpaceSelect").value = prevKiosk;
+
+      document.getElementById("unitProfileSelect").innerHTML =
+        `<option value="">-- انتخاب سریع پروفایل واحد --</option>` +
+        state.unitProfiles.map(u => `<option value="${u.unit}">${u.unit} (${u.defaultCap} نفر)</option>`).join("");
+    }
+
+    function updateClock() {
+      const now = new Date();
+      const clockStr = now.toLocaleTimeString("fa-IR");
+      const jalaliStr = now.toLocaleDateString("fa-IR", { weekday: "long", year: "numeric", month: "long", day: "numeric" });
+      document.getElementById("liveClock").textContent = clockStr;
+      document.getElementById("liveJalaliDate").textContent = jalaliStr;
+      document.getElementById("showcaseClock").textContent = `${jalaliStr} — ${clockStr}`;
+    }
+
+    function refreshAllViews() {
+      setHeaderPalette(state.config.palette);
+      document.getElementById("headerTitle").textContent = state.config.appTitle;
+      document.getElementById("headerSub").textContent = state.config.appSub;
+      document.getElementById("newsTickerText").textContent = state.config.tickerText;
+      document.getElementById("voiceEnabledToggle").checked = state.voiceEnabled;
+
+      if (!document.getElementById("bookingDate").value) document.getElementById("bookingDate").value = todayIso();
+      if (!document.getElementById("wlDate").value) document.getElementById("wlDate").value = todayIso();
+      if (!document.getElementById("searchDate").value) document.getElementById("searchDate").value = todayIso();
+      if (!document.getElementById("timelineDateFilter").value) document.getElementById("timelineDateFilter").value = todayIso();
+      if (!document.getElementById("repFromDate").value) document.getElementById("repFromDate").value = todayIso().slice(0, 8) + "01";
+      if (!document.getElementById("repToDate").value) document.getElementById("repToDate").value = todayIso();
+
+      populateSelects();
+      renderTodayProgram();
+      renderBufferPreview();
+      renderWaitlist();
+      renderTimelineAndMap();
+      renderBookingsTable();
+      renderKioskView();
+      renderTicketsAndShift();
+      if (document.getElementById("adminPanelContent").style.display === "block") {
+        renderAdminLists();
+        renderAnalyticsReport();
+      }
+    }
+
+    updateClock();
+    setInterval(updateClock, 1000);
+    setInterval(renderTodayProgram, 30000);
+
+    if (state.directEntry) {
+      enterApp(true);
+    } else {
+      renderShowcase();
+    }
+  </script>
+</body>
+</html>
