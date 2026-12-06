@@ -1870,7 +1870,7 @@
     function renderWaitlist() {
       document.getElementById("waitlistContainer").innerHTML = state.waitlist.length ? state.waitlist.map(w => `
         <div class="custom-item-row">
-          <span style="font-size:0.84rem;"><strong>${getSpace(w.spaceId).name}</strong> • ${w.date} (${w.start}-${w.end}) •${w.requester}</span>
+          <span style="font-size:0.84rem;"><strong>${getSpace(w.spaceId).name}</strong> • ${w.date} (${w.start}-${w.end}) • ${w.requester}</span>
           <button type="button" class="btn btn-sm btn-danger" onclick="state.waitlist=state.waitlist.filter(x=>x.id!=='${w.id}');saveState();renderWaitlist();">حذف</button>
         </div>
       `).join("") : `<p style="color:var(--text-muted); font-size:0.85rem;">موردی در فهرست انتظار نیست.</p>`;
@@ -1912,7 +1912,7 @@
       }).join("");
 
       document.getElementById("todayOngoingList").innerHTML = ongoing.length
-        ? ongoing.map(b => `<div style="padding:8px 0; border-bottom:1px solid var(--border-soft); font-size:0.85rem;"><strong>${getSpace(b.spaceId).name}</strong>:${b.topic} (${b.start}-${b.end})</div>`).join("")
+        ? ongoing.map(b => `<div style="padding:8px 0; border-bottom:1px solid var(--border-soft); font-size:0.85rem;"><strong>${getSpace(b.spaceId).name}</strong>: ${b.topic} (${b.start}-${b.end})</div>`).join("")
         : `<p style="color:var(--text-muted); font-size:0.85rem;">جلسه فعالی در حال برگزاری نیست.</p>`;
 
       document.getElementById("todayUpcomingList").innerHTML = upcoming.length
@@ -2012,7 +2012,7 @@
           <p style="font-size:0.84rem; color:var(--text-muted); margin-bottom:10px;">
             ${sp.physicalKey ? "حالت کلید فیزیکی برای این فضا فعال است." : "این فضا بر پایه کد ورود روزانه کار می‌کند و کلید فیزیکی ندارد."}
           </p>
-          <button type="button" class="btn btn-sm btn-secondary" onclick="showToast('کد ورود روزانه ${sp.name}:${dailyCode}')">نمایش کد روزانه</button>
+          <button type="button" class="btn btn-sm btn-secondary" onclick="showToast('کد ورود روزانه ${sp.name}: ${dailyCode}')">نمایش کد روزانه</button>
         </div>
       `;
     }
@@ -2100,7 +2100,7 @@
           <td><strong>${b.id}</strong><br/><span class="pill pill-info">ورود: ${b.accessCode}</span></td>
           <td><strong>${b.requester}</strong><br/>کد ملی: ${b.nationalId || "-"}<br/>تماس: ${b.phone || "-"}</td>
           <td>${b.unit}<br/>${getSpace(b.spaceId).name}</td>
-          <td>${toJalali(new Date(b.date + "T00:00:00")).formatted}<br/>${b.start} -${b.end}</td>
+          <td>${toJalali(new Date(b.date + "T00:00:00")).formatted}<br/>${b.start} - ${b.end}</td>
           <td><span class="pill ${b.priority === "emergency" ? "pill-danger" : "pill-ok"}">${b.priority === "emergency" ? "اضطراری" : b.status}</span></td>
           <td style="white-space:nowrap;">
             <button type="button" class="btn btn-sm btn-secondary" onclick="editBookingPrompt('${b.id}')">ویرایش</button>
@@ -2110,7 +2110,7 @@
       `).join("");
 
       document.getElementById("unitProfilesList").innerHTML = state.unitProfiles.map(u => `<span class="pill pill-info" style="margin:3px;">${u.unit} (${u.defaultCap})</span>`).join("");
-      document.getElementById("blackoutDatesList").innerHTML = state.blackoutDates.map(b => `<span class="pill pill-danger" style="margin:3px;">${b.date} —${b.reason || "مسدود"}</span>`).join("");
+      document.getElementById("blackoutDatesList").innerHTML = state.blackoutDates.map(b => `<span class="pill pill-danger" style="margin:3px;">${b.date} — ${b.reason || "مسدود"}</span>`).join("");
       document.getElementById("auditLogsContainer").innerHTML = state.logs.map(l => `<div style="padding:5px 0; border-bottom:1px solid var(--border-soft);"><span style="color:var(--text-muted);">${l.time}:</span> ${l.text}</div>`).join("");
 
       renderAdminCustomItems();
@@ -2289,4 +2289,151 @@
         <div class="stats-grid">
           <div class="stat-box"><div class="stat-val">${activeB.length}</div><div class="stat-lbl">تعداد رزروها</div></div>
           <div class="stat-box"><div class="stat-val">${utilPct}%</div><div class="stat-lbl">درصد بهره‌وری فضاها</div></div>
-          <div class
+          <div class="stat-box"><div class="stat-val">${noShowPct}%</div><div class="stat-lbl">نرخ عدم حضور</div></div>
+          <div class="stat-box"><div class="stat-val">${totalHrs.toFixed(1)}h</div><div class="stat-lbl">مجموع ساعات استفاده</div></div>
+        </div>
+      `;
+    }
+
+    function exportCsv() {
+      const rows = [["کد رهگیری", "کد ورود", "فضا", "تاریخ", "شروع", "پایان", "رزروکننده", "کد ملی", "تلفن", "واحد", "اولویت", "وضعیت"]];
+      state.bookings.forEach(b => rows.push([b.id, b.accessCode, getSpace(b.spaceId).name, b.date, b.start, b.end, b.requester, b.nationalId, b.phone, b.unit, b.priority, b.status]));
+      const csv = "\uFEFF" + rows.map(r => r.map(c => `"${String(c || "").replace(/"/g, '""')}"`).join(",")).join("\n");
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(new Blob([csv], { type: "text/csv;charset=utf-8;" }));
+      a.download = `mardani-smartspace-${todayIso()}.csv`;
+      a.click();
+    }
+
+    function exportJsonBackup() {
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(new Blob([JSON.stringify(state, null, 2)], { type: "application/json" }));
+      a.download = `mardani-smartspace-backup-${todayIso()}.json`;
+      a.click();
+    }
+
+    function importJsonBackup(ev) {
+      const file = ev.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        try {
+          state = { ...createDefaultState(), ...JSON.parse(reader.result) };
+          saveState();
+          refreshAllViews();
+          showToast("پشتیبان JSON بازیابی شد.");
+        } catch {
+          showToast("فایل JSON معتبر نیست.");
+        }
+      };
+      reader.readAsText(file);
+    }
+
+    function renderEntryLiveSpaces() {
+      const q = (document.getElementById("entryQuickSearch")?.value || "").trim().toLowerCase();
+      const list = state.spaces.filter(s => !q || `${s.name} ${s.equipment} ${s.rule}`.toLowerCase().includes(q));
+      document.getElementById("entryLiveSpaces").innerHTML = list.map(s => `
+        <div class="stat-box">
+          <div style="font-weight:800;">${s.name} <span class="pill ${s.active ? "pill-ok" : "pill-danger"}">${s.active ? "فعال" : "غیرفعال"}</span></div>
+          <div style="font-size:0.8rem; color:var(--text-muted); margin-top:4px;">ظرفیت ${s.capacity} • ${s.rule || s.equipment}</div>
+        </div>
+      `).join("");
+    }
+
+    function startVoiceSearch() {
+      const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+      if (!SR) { showToast("مرورگر شما از جستجوی صوتی پشتیبانی نمی‌کند."); return; }
+      const rec = new SR();
+      rec.lang = "fa-IR";
+      rec.onresult = (ev) => {
+        const txt = ev.results[0][0].transcript;
+        document.getElementById("entryQuickSearch").value = txt;
+        renderEntryLiveSpaces();
+      };
+      rec.start();
+    }
+
+    function renderShowcase() {
+      document.getElementById("showcaseTitle").textContent = state.config.appTitle;
+      document.getElementById("showcaseSub").textContent = state.config.appSub;
+      const t = todayIso();
+      const todayB = state.bookings.filter(b => b.date === t && b.status !== "لغوشده").length;
+      const activeSp = state.spaces.filter(s => s.active).length;
+      document.getElementById("showcaseStats").innerHTML = `
+        <div class="stat-box"><div class="stat-val">${state.spaces.length}</div><div class="stat-lbl">کل فضاها</div></div>
+        <div class="stat-box"><div class="stat-val">${activeSp}</div><div class="stat-lbl">فضای فعال</div></div>
+        <div class="stat-box"><div class="stat-val">${todayB}</div><div class="stat-lbl">رزرو امروز</div></div>
+        <div class="stat-box"><div class="stat-val">${state.config.bufferMinutes} دقیقه</div><div class="stat-lbl">بافر تاخیر</div></div>
+      `;
+      renderEntryLiveSpaces();
+      renderCustomItems();
+    }
+
+    function populateSelects() {
+      const activeSpaces = state.spaces.filter(s => s.active);
+      const opts = activeSpaces.map(s => `<option value="${s.id}">${s.name} (${s.capacity} نفر)</option>`).join("");
+      const allOpts = state.spaces.map(s => `<option value="${s.id}">${s.name}</option>`).join("");
+      const prevB = document.getElementById("bookingSpaceId").value;
+      document.getElementById("bookingSpaceId").innerHTML = opts || `<option value="">فضای فعالی موجود نیست</option>`;
+      if (prevB && activeSpaces.some(s => s.id === prevB)) document.getElementById("bookingSpaceId").value = prevB;
+
+      document.getElementById("wlSpaceId").innerHTML = opts;
+      document.getElementById("ticketSpaceId").innerHTML = allOpts;
+      const prevK = document.getElementById("kioskSpaceSelect").value;
+      document.getElementById("kioskSpaceSelect").innerHTML = allOpts;
+      if (prevK && state.spaces.some(s => s.id === prevK)) document.getElementById("kioskSpaceSelect").value = prevK;
+
+      document.getElementById("unitProfileSelect").innerHTML =
+        `<option value="">-- انتخاب سریع واحد --</option>` +
+        state.unitProfiles.map(u => `<option value="${u.unit}">${u.unit} (${u.defaultCap} نفر)</option>`).join("");
+    }
+
+    function updateClock() {
+      const now = new Date();
+      const j = toJalali(now).formatted;
+      const hm = `${String(now.getHours()).padStart(2, "0")}:${String(now.getMinutes()).padStart(2, "0")}`;
+      if (document.getElementById("liveClock")) document.getElementById("liveClock").textContent = hm;
+      if (document.getElementById("liveJalaliDate")) document.getElementById("liveJalaliDate").textContent = j;
+      if (document.getElementById("showcaseJalaliDate")) document.getElementById("showcaseJalaliDate").textContent = j;
+      if (document.getElementById("showcaseDigitalClock")) document.getElementById("showcaseDigitalClock").textContent = `ساعت: ${hm}`;
+    }
+
+    function refreshAllViews() {
+      applyAppTheme(state.config.theme);
+      document.getElementById("headerTitle").textContent = state.config.appTitle;
+      document.getElementById("headerSub").textContent = state.config.appSub;
+      document.getElementById("newsTickerText").textContent = state.config.tickerText;
+      document.getElementById("tickerBar").style.display = state.config.tickerVisible ? "block" : "none";
+
+      if (!document.getElementById("bookingDate").value) document.getElementById("bookingDate").value = todayIso();
+      if (!document.getElementById("wlDate").value) document.getElementById("wlDate").value = todayIso();
+      if (!document.getElementById("timelineDateFilter").value) document.getElementById("timelineDateFilter").value = todayIso();
+
+      updateTimeHints();
+      populateSelects();
+      renderSpaceRuleBox();
+      renderBufferPreview();
+      renderTodayAndOrBoard();
+      renderWaitlist();
+      renderTimelineAndMap();
+      renderMyBookings();
+      renderKioskView();
+      renderTicketsAndShift();
+      renderCustomItems();
+      if (document.getElementById("adminPanelContent").style.display === "block") {
+        populateAdminPanel();
+      }
+    }
+
+    updateClock();
+    setInterval(updateClock, 1000);
+    setInterval(renderTodayAndOrBoard, 20000);
+
+    if (state.directEntry) {
+      enterApp(true);
+    } else {
+      renderShowcase();
+    }
+  </script>
+</body>
+</html>
