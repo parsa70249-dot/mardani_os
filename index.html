@@ -767,6 +767,23 @@
               <span class="badge" style="background:#e2e8f0; color:#475569;">غیرفعال</span>
             </div>
           </div>
+          <div class="grid-2" style="margin-bottom:10px;">
+            <div>
+              <label>فیلتر نوع فضا</label>
+              <select id="timelineCategoryFilter" onchange="TimelineModule.renderTimeline()" style="margin-bottom:0;">
+                <option value="all">همه فضاها</option>
+                <option value="class">کلاس‌های آموزشی</option>
+                <option value="conference">سالن‌های کنفرانس و جلسات</option>
+                <option value="research">مرکز تحقیقات</option>
+              </select>
+            </div>
+            <div style="display:flex; align-items:flex-end;">
+              <label class="chk-row" style="width:100%; margin-bottom:0;">
+                <input type="checkbox" id="timelineFreeNowOnly" onchange="TimelineModule.renderTimeline()" />
+                <span>نمایش فقط فضاهای آزاد در همین ساعت</span>
+              </label>
+            </div>
+          </div>
           <p style="font-size:0.82rem; color:var(--ink-soft); margin-bottom:12px;">
             روی بازه‌های آزاد کلیک کنید تا مستقیم به فرم ثبت رزرو در همان ساعت بروید. رزروهای فعال با رنگ قرمز نمایش داده می‌شوند و پس از پایان ساعت رزرو، بازه دوباره آزاد و سبز می‌شود.
           </p>
@@ -1417,7 +1434,8 @@
         برای حفظ امنیت، رقم‌های میانی کد ورود در لیست عمومی سانسور شده است و فقط برای شما (با کد رهگیری یا شماره تماس) و ادمین قابل مشاهده است.
       </p>
 
-      <div style="display:flex; gap:8px; justify-content:flex-end;">
+      <div style="display:flex; gap:8px; justify-content:flex-end; flex-wrap:wrap;">
+        <button type="button" class="btn btn-xs btn-ok" id="modalShareSummaryBtn">کپی خلاصه کامل برای اشتراک‌گذاری</button>
         <button type="button" class="btn btn-xs" onclick="BookingModule.closeSuccessModal(); AppShell.openTab('mybookings');">مشاهده در رزروهای من</button>
         <button type="button" class="btn btn-xs btn-light" onclick="BookingModule.closeSuccessModal()">بستن</button>
       </div>
@@ -1437,7 +1455,7 @@
 
   <script>
     const CoreModule = (() => {
-      const STORAGE_KEY = "MARDANI_SMARTSPACE_MODULAR_V1";
+      const STORAGE_KEY = "MARDANI_SMARTSPACE_MODULAR_V2";
       const J_MONTHS = ["فروردین", "اردیبهشت", "خرداد", "تیر", "مرداد", "شهریور", "مهر", "آبان", "آذر", "دی", "بهمن", "اسفند"];
       const WEEKDAYS = ["یکشنبه", "دوشنبه", "سه‌شنبه", "چهارشنبه", "پنجشنبه", "جمعه", "شنبه"];
 
@@ -1516,7 +1534,7 @@
           soundReminder: true,
           endColorAuto: true,
           marqueeText: "پیام روز: فضاهای آموزشی، سالن‌های جلسات و مرکز تحقیقات بیمارستان کودکان مردانی آذری تبریز",
-          lastChangeNote: "سامانه ماژولار آماده به کار است.",
+          lastChangeNote: "سامانه مهندسی‌شده آماده به کار است.",
           staff: [
             { id: "st-1", role: "ادمین", name: "مسئول هماهنگی فضاها", phone: "داخلی ۲۱۰" },
             { id: "st-2", role: "نظافتچی", name: "مسئول خدمات و نظافت", phone: "داخلی ۲۲۰" },
@@ -1738,14 +1756,19 @@
         setTimeout(() => el.remove(), 3400);
       }
 
-      function copyEl(elId, successMsg) {
-        const txt = document.getElementById(elId)?.textContent || "";
-        if (!txt || txt === "---") return;
+      function copyText(txt, successMsg) {
+        if (!txt) return;
         if (navigator.clipboard && navigator.clipboard.writeText) {
           navigator.clipboard.writeText(txt).then(() => toast(successMsg)).catch(() => fallbackCopy(txt, successMsg));
         } else {
           fallbackCopy(txt, successMsg);
         }
+      }
+
+      function copyEl(elId, successMsg) {
+        const txt = document.getElementById(elId)?.textContent || "";
+        if (!txt || txt === "---") return;
+        copyText(txt, successMsg);
       }
 
       function fallbackCopy(txt, successMsg) {
@@ -1765,7 +1788,7 @@
         formatJalaliFull, formatJalaliSlash,
         populateJalaliSelects, readJalaliIso, populateTimeSelects, readTimeVal,
         toMins, minsToHhmm, generateRandomCode, maskMiddleCode,
-        save, applyTheme, toast, copyEl
+        save, applyTheme, toast, copyText, copyEl
       };
     })();
 
@@ -1936,6 +1959,15 @@
         });
       }
 
+      function matchSpaceCategory(spaceName, cat) {
+        if (!cat || cat === "all") return true;
+        const n = spaceName || "";
+        if (cat === "class") return n.includes("کلاس");
+        if (cat === "conference") return n.includes("کنفرانس") || n.includes("جلسات");
+        if (cat === "research") return n.includes("تحقیقات");
+        return true;
+      }
+
       function renderTimeline() {
         CoreModule.runSafe("TimelineModule.renderTimeline", () => {
           const tbody = document.getElementById("timelineTbody");
@@ -1944,45 +1976,61 @@
           const now = new Date();
           const today = CoreModule.todayIso();
           const curMins = now.getHours() * 60 + now.getMinutes();
+          const cat = document.getElementById("timelineCategoryFilter")?.value || "all";
+          const freeNowOnly = Boolean(document.getElementById("timelineFreeNowOnly")?.checked);
           const hours = Array.from({ length: 14 }, (_, i) => `${String(i + 7).padStart(2, "0")}:00`);
 
-          tbody.innerHTML = sState.spaces.map(s => {
-            const slotsHtml = hours.map(hh => {
-              if (!s.active) {
-                return `<span class="slot-chip slot-off">${hh} غیرفعال</span>`;
-              }
-              const hStart = CoreModule.toMins(hh);
-              const hEnd = hStart + 60;
-              const match = sState.bookings.find(b =>
-                b.spaceId === s.id &&
-                b.date === today &&
-                hStart < CoreModule.toMins(b.end) &&
-                hEnd > CoreModule.toMins(b.start) &&
-                CoreModule.toMins(b.end) > curMins
-              );
-              if (match) {
-                const cls = match.priority === "emergency" ? "slot-emerg" : (match.status?.includes("تاییدشده") ? "slot-booked" : "slot-pending");
-                return `<span class="slot-chip ${cls}">${hh} ${match.topic}</span>`;
-              }
-              return `<span class="slot-chip slot-free" onclick="BookingModule.quickBookFromTimeline('${s.id}', '${hh}')">${hh} + آزاد</span>`;
-            }).join("");
+          const filteredSpaces = sState.spaces.filter(s => {
+            if (!matchSpaceCategory(s.name, cat)) return false;
+            if (!freeNowOnly) return true;
+            if (!s.active) return false;
+            return !sState.bookings.some(b =>
+              b.spaceId === s.id &&
+              b.date === today &&
+              curMins < CoreModule.toMins(b.end) &&
+              curMins + 30 > CoreModule.toMins(b.start)
+            );
+          });
 
-            return `
-              <tr>
-                <td>
-                  <strong>${s.name}</strong>
-                  <div style="font-size:0.73rem; color:#0369a1;">📍 ${s.location || "-"}</div>
-                  <span style="font-size:0.75rem; color:var(--ink-soft);">ظرفیت ${s.capacity} نفر</span>
-                </td>
-                <td>
-                  <span class="badge ${s.active ? "b-ok" : "b-err"}">${s.active ? "فعال" : "غیرفعال"}</span>
-                  <span class="badge b-info">${s.accessType === "key" ? "کلیددار" : "کددار"}</span>
-                  <span class="badge b-warn">${s.approval === "approval" ? "تایید ادمین" : "مستقیم"}</span>
-                </td>
-                <td>${slotsHtml}</td>
-              </tr>
-            `;
-          }).join("");
+          tbody.innerHTML = filteredSpaces.length
+            ? filteredSpaces.map(s => {
+                const slotsHtml = hours.map(hh => {
+                  if (!s.active) {
+                    return `<span class="slot-chip slot-off">${hh} غیرفعال</span>`;
+                  }
+                  const hStart = CoreModule.toMins(hh);
+                  const hEnd = hStart + 60;
+                  const match = sState.bookings.find(b =>
+                    b.spaceId === s.id &&
+                    b.date === today &&
+                    hStart < CoreModule.toMins(b.end) &&
+                    hEnd > CoreModule.toMins(b.start) &&
+                    CoreModule.toMins(b.end) > curMins
+                  );
+                  if (match) {
+                    const cls = match.priority === "emergency" ? "slot-emerg" : (match.status?.includes("تاییدشده") ? "slot-booked" : "slot-pending");
+                    return `<span class="slot-chip ${cls}">${hh} ${match.topic}</span>`;
+                  }
+                  return `<span class="slot-chip slot-free" onclick="BookingModule.quickBookFromTimeline('${s.id}', '${hh}')">${hh} + آزاد</span>`;
+                }).join("");
+
+                return `
+                  <tr>
+                    <td>
+                      <strong>${s.name}</strong>
+                      <div style="font-size:0.73rem; color:#0369a1;">📍 ${s.location || "-"}</div>
+                      <span style="font-size:0.75rem; color:var(--ink-soft);">ظرفیت ${s.capacity} نفر</span>
+                    </td>
+                    <td>
+                      <span class="badge ${s.active ? "b-ok" : "b-err"}">${s.active ? "فعال" : "غیرفعال"}</span>
+                      <span class="badge b-info">${s.accessType === "key" ? "کلیددار" : "کددار"}</span>
+                      <span class="badge b-warn">${s.approval === "approval" ? "تایید ادمین" : "مستقیم"}</span>
+                    </td>
+                    <td>${slotsHtml}</td>
+                  </tr>
+                `;
+              }).join("")
+            : `<tr><td colspan="3">فضایی مطابق فیلتر انتخابی یافت نشد.</td></tr>`;
         });
       }
 
@@ -2025,6 +2073,7 @@
 
     const BookingModule = (() => {
       let pendingConflictDraft = null;
+      let lastCreatedBooking = null;
 
       function isDayBlocked(dateIso) {
         return CoreModule.getState().blockedDays.some(b => b.date === dateIso);
@@ -2112,10 +2161,36 @@
         createSingleAndOpenModal(draft);
       }
 
-      function openSuccessModal(trackingId, accessCode, accessType) {
-        document.getElementById("modalTrackingCode").textContent = trackingId;
-        document.getElementById("modalAccessLabel").textContent = accessType === "key" ? "شناسه کلید فضا" : "کد ورود فضا";
-        document.getElementById("modalAccessCode").textContent = accessCode;
+      function buildBookingShareText(bk) {
+        return [
+          `بیمارستان کودکان مردانی آذری تبریز - Mardani SmartSpace OS`,
+          `فضا: ${bk.spaceName} (${bk.spaceLocation || "-"})`,
+          `موضوع: ${bk.topic} | رزروکننده: ${bk.requester}`,
+          `تاریخ: ${CoreModule.formatJalaliSlash(bk.date)} | ساعت: ${bk.start} تا ${bk.end}`,
+          `کد رهگیری: ${bk.id}`,
+          `${bk.accessType === "key" ? "شناسه کلید" : "کد ورود"}: ${bk.code}`
+        ].join("\n");
+      }
+
+      function copyBookingSummaryById(id) {
+        const bk = CoreModule.getState().bookings.find(x => x.id === id);
+        if (!bk) return;
+        CoreModule.copyText(buildBookingShareText(bk), "خلاصه کامل رزرو و کد دسترسی کپی شد.");
+      }
+
+      function openSuccessModal(bk) {
+        lastCreatedBooking = bk;
+        document.getElementById("modalTrackingCode").textContent = bk.id;
+        document.getElementById("modalAccessLabel").textContent = bk.accessType === "key" ? "شناسه کلید فضا" : "کد ورود فضا";
+        document.getElementById("modalAccessCode").textContent = bk.code;
+        const shareBtn = document.getElementById("modalShareSummaryBtn");
+        if (shareBtn) {
+          shareBtn.onclick = () => {
+            if (lastCreatedBooking) {
+              CoreModule.copyText(buildBookingShareText(lastCreatedBooking), "خلاصه کامل رزرو برای اشتراک‌گذاری کپی شد.");
+            }
+          };
+        }
         document.getElementById("bookingSuccessModal").classList.add("open");
       }
 
@@ -2212,7 +2287,7 @@
 
         ServicesModule.playChime();
         CoreModule.save(`ثبت رزرو ${bk.id} در ${sp.name}`);
-        openSuccessModal(bk.id, bk.code, bk.accessType);
+        openSuccessModal(bk);
       }
 
       function handleSubmit(e) {
@@ -2316,7 +2391,7 @@
 
           ServicesModule.playChime();
           CoreModule.save(`ثبت ${added} رزرو دوره‌ای در ${sp.name}`);
-          if (firstBooking) openSuccessModal(firstBooking.id, firstBooking.code, firstBooking.accessType);
+          if (firstBooking) openSuccessModal(firstBooking);
         });
       }
 
@@ -2557,7 +2632,8 @@
 
           tbody.innerHTML = list.length
             ? list.map(b => {
-                const visibleCode = canSeeFullCode(b) ? b.code : CoreModule.maskMiddleCode(b.code);
+                const fullAccess = canSeeFullCode(b);
+                const visibleCode = fullAccess ? b.code : CoreModule.maskMiddleCode(b.code);
                 return `
                   <tr>
                     <td><strong>${b.id}</strong></td>
@@ -2567,6 +2643,7 @@
                     <td>${b.topic} — ${b.requester}</td>
                     <td><span class="badge ${b.status?.includes("تاییدشده") ? "b-ok" : "b-warn"}">${b.status || "تاییدشده"}</span></td>
                     <td style="white-space:nowrap;">
+                      ${fullAccess ? `<button type="button" class="btn btn-xs btn-ok" onclick="BookingModule.copyBookingSummaryById('${b.id}')">کپی جزئیات</button>` : ""}
                       <button type="button" class="btn btn-xs btn-light" onclick="BookingModule.editBooking('${b.id}', false)">ویرایش</button>
                       <button type="button" class="btn btn-xs btn-red" onclick="BookingModule.deleteBooking('${b.id}', false)">حذف</button>
                     </td>
@@ -2579,7 +2656,7 @@
 
       return {
         hasConflict, openConflictModal, closeConflictModal, applyConflictSuggestion,
-        openSuccessModal, closeSuccessModal, handleSubmit, startVoiceBooking,
+        copyBookingSummaryById, openSuccessModal, closeSuccessModal, handleSubmit, startVoiceBooking,
         editBooking, approveBooking, deleteBooking, toggleAllChecks, bulkApprove, bulkDelete,
         simulateLive, quickReserveSpace, quickBookFromTimeline, drawSpaceRule, applyUnitPreset,
         toggleRepeatPanel, renderList
@@ -3273,7 +3350,7 @@
       function clearLogs() {
         const sState = CoreModule.getState();
         sState.logs = [];
-        try { localStorage.setItem("MARDANI_SMARTSPACE_MODULAR_V1", JSON.stringify(sState)); } catch (_) {}
+        try { localStorage.setItem("MARDANI_SMARTSPACE_MODULAR_V2", JSON.stringify(sState)); } catch (_) {}
         syncInputs();
         CoreModule.toast("لاگ رویدادها پاک شد.");
       }
