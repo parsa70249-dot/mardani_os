@@ -680,7 +680,6 @@
       <div id="customButtonsArea" style="display:flex; gap:8px; flex-wrap:wrap; margin-bottom:12px;"></div>
       <div id="customSectionsArea"></div>
 
-      <!-- تب ۱: یک نگاه و جستجوگر هوشمند -->
       <section id="panel-overview" class="panel active">
         <div class="kpi-grid" id="overviewKpis"></div>
 
@@ -758,7 +757,6 @@
         </div>
       </section>
 
-      <!-- تب ۲: تایم‌لاین روزانه -->
       <section id="panel-timeline" class="panel">
         <div class="card">
           <div class="card-title">
@@ -787,7 +785,6 @@
         </div>
       </section>
 
-      <!-- تب ۳: ثبت رزرو جدید -->
       <section id="panel-reserve" class="panel">
         <div class="card">
           <div class="card-title">
@@ -926,7 +923,6 @@
         </div>
       </section>
 
-      <!-- تب ۴: رزروهای من -->
       <section id="panel-mybookings" class="panel">
         <div class="card">
           <div class="card-title">
@@ -955,7 +951,6 @@
         </div>
       </section>
 
-      <!-- تب ۵: کیوسک کنترل درب -->
       <section id="panel-kiosk" class="panel">
         <div class="card">
           <div class="card-title"><span>کیوسک کنترل درب (کددار یا کلیددار طبق تنظیمات فضا)</span></div>
@@ -975,7 +970,6 @@
         </div>
       </section>
 
-      <!-- تب ۶: کارتابل خدمات و نظافت -->
       <section id="panel-services" class="panel">
         <div class="card">
           <div class="card-title"><span>ثبت درخواست نظافت (قبل و بعد جلسه)، پذیرایی، خرابی تجهیزات، تاسیسات یا سمعی و بصری</span></div>
@@ -1012,7 +1006,6 @@
         </div>
       </section>
 
-      <!-- تب ۷: پنل مدیریت ادمین (آکاردئونی تکی) -->
       <section id="panel-admin" class="panel">
         <div id="adminLoginCard" class="card" style="max-width:420px; margin:16px auto;">
           <div class="card-title"><span>ورود به پنل مدیریت ادمین</span></div>
@@ -1381,7 +1374,6 @@
     </main>
   </div>
 
-  <!-- مودال هوشمند تداخل -->
   <div id="conflictModal" class="modal-bg" onclick="if(event.target.id==='conflictModal') BookingModule.closeConflictModal()">
     <div class="modal-box" onclick="event.stopPropagation()">
       <span class="badge b-err" style="margin-bottom:8px;">⚠ تداخل زمانی یا محدودیت تاریخ</span>
@@ -1400,7 +1392,6 @@
     </div>
   </div>
 
-  <!-- مودال ثبت موفق رزرو -->
   <div id="bookingSuccessModal" class="modal-bg" onclick="if(event.target.id==='bookingSuccessModal') BookingModule.closeSuccessModal()">
     <div class="modal-box" onclick="event.stopPropagation()">
       <span class="badge b-ok" style="margin-bottom:8px;">✓ با موفقیت ثبت شد</span>
@@ -1445,9 +1436,6 @@
   <div class="toast-wrap" id="toastWrap"></div>
 
   <script>
-    // =========================================================================
-    // 1. CORE MODULE: وضعیت مرکزی، تاریخ شمسی، تم‌ها، اتوبوس رویداد و خطایابی ایزوله
-    // =========================================================================
     const CoreModule = (() => {
       const STORAGE_KEY = "MARDANI_SMARTSPACE_MODULAR_V1";
       const J_MONTHS = ["فروردین", "اردیبهشت", "خرداد", "تیر", "مرداد", "شهریور", "مهر", "آبان", "آذر", "دی", "بهمن", "اسفند"];
@@ -1781,9 +1769,6 @@
       };
     })();
 
-    // =========================================================================
-    // 2. SPACES MODULE: فضاها، آدرس‌ها، جستجوگر هوشمند و نقشه موقعیت
-    // =========================================================================
     const SpacesModule = (() => {
       let highlightedSpaceId = "";
 
@@ -1907,9 +1892,6 @@
       return { getHighlightedId, setHighlightedId, renderOverview, suggestBest, renderSatelliteMap, selectOnMap, highlightFromQuery, voiceFind };
     })();
 
-    // =========================================================================
-    // 3. TIMELINE MODULE: تایم‌لاین روزانه (قرمز برای فعال، سبز برای آزاد یا تمام‌شده) و مانیتورینگ زنده
-    // =========================================================================
     const TimelineModule = (() => {
       let manualEndAlert = false;
       let lastSpokenEndKey = "";
@@ -2041,9 +2023,6 @@
       return { setManualAlert, evaluateEndVisuals, renderTimeline, renderLiveTv };
     })();
 
-    // =========================================================================
-    // 4. BOOKING MODULE: رزرو تکی/دوره‌ای، تشخیص تداخل، رزرو صوتی و رزروهای من
-    // =========================================================================
     const BookingModule = (() => {
       let pendingConflictDraft = null;
 
@@ -2494,7 +2473,7 @@
         const ids = Array.from(document.querySelectorAll(".bk-chk:checked")).map(c => c.value);
         if (!ids.length) { CoreModule.toast("رزروی انتخاب نشده است."); return; }
         const sState = CoreModule.getState();
-        sState.bookings = sState.bookings.filter(x => !ids.includes(b.id));
+        sState.bookings = sState.bookings.filter(x => !ids.includes(x.id));
         CoreModule.save(`حذف گروهی ${ids.length} رزرو`);
         CoreModule.toast(`${ids.length} رزرو حذف شد.`);
       }
@@ -2607,9 +2586,6 @@
       };
     })();
 
-    // =========================================================================
-    // 5. KIOSK MODULE: کنترل دسترسی درب (کددار یا کلیددار)
-    // =========================================================================
     const KioskModule = (() => {
       function renderMode() {
         CoreModule.runSafe("KioskModule.renderMode", () => {
@@ -2644,9 +2620,6 @@
       return { renderMode, verify };
     })();
 
-    // =========================================================================
-    // 6. SERVICES MODULE: کارتابل خدمات، نظافت، صدا و یادآوری‌ها
-    // =========================================================================
     const ServicesModule = (() => {
       function playChime() {
         const sState = CoreModule.getState();
@@ -2814,9 +2787,6 @@
       return { playChime, speakEnd, triggerTopBlink, sendRoleReminder, renderReminders, syncAssignee, addTicket, toggleAccordion, updateStatus, renderTickets };
     })();
 
-    // =========================================================================
-    // 7. ADMIN MODULE: مدیریت فضاها، آدرس‌ها، نفرات، تنظیمات، گزارش‌ها و نمودارها
-    // =========================================================================
     const AdminModule = (() => {
       const ACCORDION_IDS = ["adm-acc-spaces", "adm-acc-staff", "adm-acc-units", "adm-acc-bookings", "adm-acc-settings", "adm-acc-analytics", "adm-acc-logs"];
       let lastAnalyticsSnapshot = null;
@@ -3285,4 +3255,312 @@
       function exportCsv() {
         const sState = CoreModule.getState();
         const rows = [["کد رهگیری", "دسترسی", "کد/کلید", "فضا", "آدرس", "تاریخ شمسی", "شروع", "پایان", "رزروکننده", "تلفن", "موضوع", "وضعیت"]];
-        sState.bookings.forEach(b => rows.push([b.id, b.accessType === "key" ? "کلیددار" : "ک
+        sState.bookings.forEach(b => rows.push([b.id, b.accessType === "key" ? "کلیددار" : "کددار", b.code, b.spaceName, b.spaceLocation || "", CoreModule.formatJalaliSlash(b.date), b.start, b.end, b.requester, b.phone, b.topic, b.status || "تاییدشده"]));
+        const csv = "\uFEFF" + rows.map(r => r.map(c => `"${String(c || "").replace(/"/g, '""')}"`).join(",")).join("\n");
+        const a = document.createElement("a");
+        a.href = URL.createObjectURL(new Blob([csv], { type: "text/csv;charset=utf-8;" }));
+        a.download = `mardani-report-${CoreModule.todayIso()}.csv`;
+        a.click();
+      }
+
+      function exportJson() {
+        const a = document.createElement("a");
+        a.href = URL.createObjectURL(new Blob([JSON.stringify(CoreModule.getState(), null, 2)], { type: "application/json" }));
+        a.download = `mardani-backup-${CoreModule.todayIso()}.json`;
+        a.click();
+      }
+
+      function clearLogs() {
+        const sState = CoreModule.getState();
+        sState.logs = [];
+        try { localStorage.setItem("MARDANI_SMARTSPACE_MODULAR_V1", JSON.stringify(sState)); } catch (_) {}
+        syncInputs();
+        CoreModule.toast("لاگ رویدادها پاک شد.");
+      }
+
+      function renderThemeSwatches() {
+        const sState = CoreModule.getState();
+        const sel = document.getElementById("themeSelect");
+        const grid = document.getElementById("themeSwatches");
+        if (!sel || !grid) return;
+        sel.innerHTML = Object.entries(CoreModule.THEMES).map(([k, v]) => `<option value="${k}">${v.label}</option>`).join("");
+        sel.value = sState.theme;
+        grid.innerHTML = Object.entries(CoreModule.THEMES).map(([k, v]) => `
+          <button type="button" class="theme-chip ${sState.theme === k ? "selected" : ""}" data-theme="${k}" style="background:${v.header};" onclick="CoreModule.applyTheme('${k}'); AdminModule.syncInputs(); CoreModule.toast('رنگ «${v.label}» فعال شد.');">
+            ${v.label}
+          </button>
+        `).join("");
+      }
+
+      function syncInputs() {
+        CoreModule.runSafe("AdminModule.syncInputs", () => {
+          if (!isUnlocked()) return;
+          const sState = CoreModule.getState();
+          renderThemeSwatches();
+
+          const rotSel = document.getElementById("cfgCodeRotateEvery");
+          if (rotSel) rotSel.value = String(sState.codeRotateEvery ?? 3);
+          const codeInp = document.getElementById("cfgCurrentAccessCode");
+          if (codeInp) codeInp.value = sState.accessCode || "9500";
+          const every = Number(sState.codeRotateEvery || 0);
+          const rotSt = document.getElementById("codeRotationStatus");
+          if (rotSt) {
+            rotSt.textContent = every > 0
+              ? `کد ورود فعال: ${sState.accessCode} • تغییر خودکار هر ${every} بار (مصرف‌شده در چرخه فعلی: ${sState.codeUsageCount || 0} از ${every})`
+              : `کد ورود فعال: ${sState.accessCode} • تغییر خودکار غیرفعال (ثابت)`;
+          }
+
+          if (document.getElementById("cfgBuffer")) document.getElementById("cfgBuffer").value = sState.bufferMin;
+          if (document.getElementById("cfgVoiceEnd")) document.getElementById("cfgVoiceEnd").value = String(sState.voiceEnd);
+          if (document.getElementById("cfgSoundReminder")) document.getElementById("cfgSoundReminder").value = String(sState.soundReminder);
+          if (document.getElementById("cfgEndColorAuto")) document.getElementById("cfgEndColorAuto").value = String(sState.endColorAuto);
+          if (document.getElementById("cfgMarqueeText")) document.getElementById("cfgMarqueeText").value = sState.marqueeText;
+          CoreModule.populateJalaliSelects("blkJDay", "blkJMonth", "blkJYear", CoreModule.todayIso());
+
+          const liveBox = document.getElementById("adminLiveChangesBox");
+          if (liveBox) {
+            liveBox.innerHTML = `آخرین تغییر: <strong>${sState.lastChangeNote}</strong> • کد ورود: <strong>${sState.accessCode}</strong> • رنگ: <strong>${CoreModule.THEMES[sState.theme]?.label}</strong> • صوت پایان: <strong>${sState.voiceEnd ? "فعال" : "غیرفعال"}</strong>`;
+          }
+
+          document.getElementById("staffListBox").innerHTML = sState.staff.length
+            ? sState.staff.map(s => `<div class="list-item"><span><span class="badge b-info">${s.role}</span> <strong>${s.name}</strong> — ${s.phone || "-"}</span><button type="button" class="btn btn-xs btn-red" onclick="AdminModule.deleteStaff('${s.id}')">حذف</button></div>`).join("")
+            : `<p style="font-size:0.82rem; color:var(--ink-soft);">فردی ثبت نشده است.</p>`;
+
+          document.getElementById("adminSpacesBox").innerHTML = sState.spaces.map(s => `
+            <div class="list-item">
+              <div>
+                <strong>${s.name}</strong>
+                <span class="badge ${s.active ? "b-ok" : "b-err"}">${s.active ? "فعال" : "غیرفعال"}</span>
+                <span class="badge b-warn">${s.accessType === "key" ? "کلیددار" : "کددار"}</span>
+                <span class="badge b-info">${s.approval === "approval" ? "تایید ادمین" : "رزرو مستقیم"}</span>
+                <div style="font-size:0.76rem; color:#0369a1; font-weight:800; margin-top:2px;">📍 آدرس: ${s.location || "-"}</div>
+                <div style="font-size:0.78rem; color:var(--ink-soft); margin-top:2px;">ظرفیت: ${s.capacity} نفر | کد/کلید: ${s.pin || "-"} | تجهیزات: ${s.eq || "-"}</div>
+              </div>
+              <div style="display:flex; gap:6px; flex-wrap:wrap;">
+                <button type="button" class="btn btn-xs btn-light" onclick="AdminModule.toggleSpaceActive('${s.id}')">${s.active ? "غیرفعال" : "فعال"}</button>
+                <button type="button" class="btn btn-xs" onclick="AdminModule.editSpace('${s.id}')">ویرایش</button>
+                <button type="button" class="btn btn-xs btn-red" onclick="AdminModule.deleteSpace('${s.id}')">حذف</button>
+              </div>
+            </div>
+          `).join("");
+
+          document.getElementById("adminBookingsTbody").innerHTML = sState.bookings.length
+            ? sState.bookings.map(b => `
+                <tr>
+                  <td><input type="checkbox" class="bk-chk" value="${b.id}" /></td>
+                  <td><strong>${b.id}</strong><br/><span class="badge b-info">${b.accessType === "key" ? "کلید" : "کد"}: ${b.code}</span></td>
+                  <td>${b.spaceName}</td>
+                  <td>${CoreModule.formatJalaliSlash(b.date)} (${b.start} - ${b.end})</td>
+                  <td>${b.topic} — ${b.requester}</td>
+                  <td><span class="badge ${b.status?.includes("تاییدشده") ? "b-ok" : "b-warn"}">${b.status || "تاییدشده"}</span></td>
+                  <td style="white-space:nowrap;">
+                    ${!b.status?.includes("تاییدشده") ? `<button type="button" class="btn btn-xs btn-ok" onclick="BookingModule.approveBooking('${b.id}')">تایید</button>` : ""}
+                    <button type="button" class="btn btn-xs btn-light" onclick="BookingModule.editBooking('${b.id}', true)">ویرایش</button>
+                    <button type="button" class="btn btn-xs btn-red" onclick="BookingModule.deleteBooking('${b.id}', true)">حذف</button>
+                  </td>
+                </tr>
+              `).join("")
+            : `<tr><td colspan="7">رزروی ثبت نشده است.</td></tr>`;
+
+          document.getElementById("unitsListBox").innerHTML = sState.units.length
+            ? sState.units.map(u => `<div class="list-item"><span><strong>${u.name}</strong> (${u.cap} نفر)</span><button type="button" class="btn btn-xs btn-red" onclick="AdminModule.deleteUnit('${u.id}')">حذف</button></div>`).join("")
+            : `<p style="font-size:0.82rem; color:var(--ink-soft);">واحدی ثبت نشده است.</p>`;
+
+          document.getElementById("blockedDaysBox").innerHTML = sState.blockedDays.length
+            ? sState.blockedDays.map(b => `<div class="list-item"><span><strong>${CoreModule.formatJalaliSlash(b.date)}</strong> — ${b.reason}</span><button type="button" class="btn btn-xs btn-red" onclick="AdminModule.removeBlockedDay('${b.id}')">برداشتن</button></div>`).join("")
+            : `<p style="font-size:0.82rem; color:var(--ink-soft);">روزی مسدود نشده است.</p>`;
+
+          const activeCount = sState.spaces.filter(s => s.active).length;
+          const totalHours = sState.bookings.reduce((acc, b) => acc + Math.max(0, (CoreModule.toMins(b.end) - CoreModule.toMins(b.start)) / 60), 0);
+          const utilPct = activeCount ? Math.min(100, Math.round((totalHours / (activeCount * 13)) * 100)) : 0;
+          const noShowRate = sState.bookings.length ? Math.max(0, 100 - Math.round((sState.bookings.filter(b => b.status?.includes("تاییدشده")).length / sState.bookings.length) * 100)) : 0;
+
+          document.getElementById("groupReportsBox").innerHTML = `
+            <div class="kpi-grid">
+              <div class="kpi-box"><div class="kpi-num">${activeCount} / ${sState.spaces.length}</div><div class="kpi-lbl">فضاهای فعال پردیس</div></div>
+              <div class="kpi-box"><div class="kpi-num">${sState.bookings.length}</div><div class="kpi-lbl">کل رزروها</div></div>
+              <div class="kpi-box"><div class="kpi-num">${utilPct}%</div><div class="kpi-lbl">بهره‌وری فضاها</div></div>
+              <div class="kpi-box"><div class="kpi-num">${noShowRate}%</div><div class="kpi-lbl">نرخ عدم حضور / تاییدنشده</div></div>
+            </div>
+          `;
+
+          const selRep = document.getElementById("singleReportSelect");
+          if (selRep) {
+            const prevRep = selRep.value;
+            selRep.innerHTML = sState.bookings.map(b => `<option value="${b.id}">${b.id} — ${b.spaceName} (${CoreModule.formatJalaliSlash(b.date)} ${b.start})</option>`).join("");
+            if (prevRep && sState.bookings.some(b => b.id === prevRep)) selRep.value = prevRep;
+            renderSingleReport();
+          }
+
+          document.getElementById("logsBox").innerHTML = sState.logs.length
+            ? sState.logs.slice(0, 8).map(l => `<div class="list-item"><span>${l.msg}</span><span class="badge b-info">${l.stamp}</span></div>`).join("")
+            : `<p style="font-size:0.82rem; color:var(--ink-soft);">رویدادی ثبت نشده است.</p>`;
+
+          renderCustoms();
+          renderAnalytics();
+        });
+      }
+
+      return {
+        isUnlocked, togglePass, toggleAccordion, unlock, lock, toggleSpacePin,
+        restoreDefaultSpaces, saveSpace, editSpace, toggleSpaceActive, deleteSpace, resetSpaceForm,
+        addStaff, deleteStaff, addUnit, deleteUnit, addBlockedDay, removeBlockedDay,
+        rotateCodeNow, saveSettings, addCustom, removeCustom, renderCustoms,
+        renderSingleReport, renderAnalytics, exportAnalyticsCsv, exportCsv, exportJson, clearLogs, syncInputs
+      };
+    })();
+
+    const AppShell = (() => {
+      let deferredInstall = null;
+
+      function initPwa() {
+        CoreModule.runSafe("AppShell.initPwa", () => {
+          const manifest = {
+            name: "Mardani SmartSpace OS",
+            short_name: "Mardani Reserve",
+            start_url: "./",
+            display: "standalone",
+            background_color: "#0f766e",
+            theme_color: "#0f766e"
+          };
+          const link = document.getElementById("pwaManifestLink");
+          if (link) link.href = URL.createObjectURL(new Blob([JSON.stringify(manifest)], { type: "application/manifest+json" }));
+          window.addEventListener("beforeinstallprompt", (e) => {
+            e.preventDefault();
+            deferredInstall = e;
+          });
+        });
+      }
+
+      function openInstall() {
+        if (deferredInstall) {
+          deferredInstall.prompt();
+          deferredInstall.userChoice.finally(() => { deferredInstall = null; });
+          return;
+        }
+        document.getElementById("installModal")?.classList.add("open");
+      }
+
+      function closeInstall() {
+        document.getElementById("installModal")?.classList.remove("open");
+      }
+
+      function enter(tab) {
+        document.getElementById("entryScreen").style.display = "none";
+        document.getElementById("appShell").classList.add("active");
+        openTab(tab || "overview");
+      }
+
+      function exit() {
+        document.getElementById("appShell").classList.remove("active");
+        document.getElementById("entryScreen").style.display = "flex";
+        CoreModule.toast("از محیط سامانه خارج شدید.");
+      }
+
+      function openTab(tab) {
+        document.getElementById("entryScreen").style.display = "none";
+        document.getElementById("appShell").classList.add("active");
+        document.querySelectorAll(".tab-btn").forEach(b => b.classList.toggle("active", b.dataset.tab === tab));
+        document.querySelectorAll(".panel").forEach(p => p.classList.toggle("active", p.id === "panel-" + tab));
+        renderAll();
+      }
+
+      function renderKpis() {
+        CoreModule.runSafe("AppShell.renderKpis", () => {
+          const box = document.getElementById("overviewKpis");
+          if (!box) return;
+          const sState = CoreModule.getState();
+          const activeCount = sState.spaces.filter(s => s.active).length;
+          const runningCount = sState.bookings.filter(b => b.date === CoreModule.todayIso()).length;
+          box.innerHTML = `
+            <div class="kpi-box"><div class="kpi-num">${activeCount} / ${sState.spaces.length} فضا</div><div class="kpi-lbl">فضاهای فعال پردیس</div></div>
+            <div class="kpi-box"><div class="kpi-num">${runningCount} جلسه</div><div class="kpi-lbl">برنامه‌های امروز</div></div>
+            <div class="kpi-box"><div class="kpi-num">${sState.tickets.filter(t => t.status !== "انجام‌شده").length}</div><div class="kpi-lbl">درخواست‌های باز خدمات</div></div>
+            <div class="kpi-box"><div class="kpi-num">${sState.staff.length} نفر</div><div class="kpi-lbl">اعضای فعال تیم</div></div>
+          `;
+        });
+      }
+
+      function renderAll() {
+        CoreModule.runSafe("AppShell.renderAll", () => {
+          const sState = CoreModule.getState();
+          CoreModule.applyTheme(sState.theme);
+          const mq = document.getElementById("marqueeTrack");
+          if (mq) mq.textContent = sState.marqueeText;
+
+          const activeSpaces = sState.spaces.filter(s => s.active);
+          const resSel = document.getElementById("resSpace");
+          if (resSel) {
+            const prevRes = resSel.value;
+            resSel.innerHTML = activeSpaces.map(s => `<option value="${s.id}">${s.name} (${s.location || ""} - ${s.capacity} نفر)</option>`).join("");
+            if (prevRes && activeSpaces.some(s => s.id === prevRes)) resSel.value = prevRes;
+            BookingModule.drawSpaceRule();
+          }
+
+          const allOpts = sState.spaces.map(s => `<option value="${s.id}">${s.name}</option>`).join("");
+          const kioskSel = document.getElementById("kioskSpace");
+          if (kioskSel) {
+            const prevKiosk = kioskSel.value;
+            kioskSel.innerHTML = allOpts;
+            if (prevKiosk && sState.spaces.some(s => s.id === prevKiosk)) kioskSel.value = prevKiosk;
+            KioskModule.renderMode();
+          }
+
+          const tkSpace = document.getElementById("ticketSpace");
+          if (tkSpace) tkSpace.innerHTML = allOpts;
+          ServicesModule.syncAssignee();
+
+          const unitSel = document.getElementById("unitPreset");
+          if (unitSel) {
+            unitSel.innerHTML = `<option value="">-- انتخاب سریع واحد --</option>` + sState.units.map(u => `<option value="${u.id}">${u.name} (${u.cap} نفر)</option>`).join("");
+          }
+
+          renderKpis();
+          SpacesModule.renderOverview();
+          SpacesModule.renderSatelliteMap();
+          TimelineModule.renderTimeline();
+          TimelineModule.renderLiveTv();
+          BookingModule.renderList();
+          ServicesModule.renderReminders();
+          ServicesModule.renderTickets();
+          AdminModule.renderCustoms();
+          AdminModule.syncInputs();
+        });
+      }
+
+      function tickClock() {
+        CoreModule.runSafe("AppShell.tickClock", () => {
+          const now = new Date();
+          const label = `${CoreModule.formatJalaliFull(now)} | ${now.toTimeString().slice(0, 5)}`;
+          const eClk = document.getElementById("entryClock");
+          const tClk = document.getElementById("topClock");
+          if (eClk) eClk.textContent = label;
+          if (tClk) tClk.textContent = label;
+          TimelineModule.evaluateEndVisuals();
+          TimelineModule.renderLiveTv();
+          TimelineModule.renderTimeline();
+        });
+      }
+
+      function boot() {
+        CoreModule.load();
+        initPwa();
+        CoreModule.on("state:changed", () => renderAll());
+        const today = CoreModule.todayIso();
+        CoreModule.populateJalaliSelects("resJDay", "resJMonth", "resJYear", today);
+        CoreModule.populateJalaliSelects("repEndJDay", "repEndJMonth", "repEndJYear", today);
+        CoreModule.populateTimeSelects("resStartH", "resStartM", "09:00");
+        CoreModule.populateTimeSelects("resEndH", "resEndM", "10:30");
+        AdminModule.initAnalyticsFilters();
+        tickClock();
+        renderAll();
+        setInterval(tickClock, 1000);
+      }
+
+      return { boot, openInstall, closeInstall, enter, exit, openTab, renderAll };
+    })();
+
+    AppShell.boot();
+  </script>
+</body>
+</html>
