@@ -315,9 +315,9 @@
       border: 1px solid transparent;
     }
     .slot-free { background: #d1fae5; color: #065f46; border-color: #6ee7b7; }
-    .slot-booked { background: #ccfbf1; color: #115e59; border-color: #5eead4; }
-    .slot-emerg { background: #ffe4e6; color: #9f1239; border-color: #fda4af; }
-    .slot-pending { background: #fef3c7; color: #92400e; border-color: #fcd34d; }
+    .slot-booked { background: #fee2e2; color: #991b1b; border-color: #f87171; }
+    .slot-emerg { background: #dc2626; color: #ffffff; border-color: #991b1b; }
+    .slot-pending { background: #fecaca; color: #7f1d1d; border-color: #ef4444; }
     .slot-off { background: #e2e8f0; color: #475569; cursor: not-allowed; }
 
     .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 14px; }
@@ -765,14 +765,13 @@
             <span>تایم‌لاین روزانه فضاها (۰۷:۰۰ تا ۲۰:۰۰)</span>
             <div style="display:flex; gap:6px; flex-wrap:wrap;">
               <span class="badge b-ok">آزاد و آماده</span>
-              <span class="badge b-info">رزرو تاییدشده</span>
-              <span class="badge b-err">اورژانس / کمیته بحران</span>
+              <span class="badge b-err">رزرو فعال (قرمز)</span>
               <span class="badge b-warn">در انتظار تایید</span>
               <span class="badge" style="background:#e2e8f0; color:#475569;">غیرفعال</span>
             </div>
           </div>
           <p style="font-size:0.82rem; color:var(--ink-soft); margin-bottom:12px;">
-            روی بازه‌های آزاد کلیک کنید تا مستقیم به فرم ثبت رزرو در همان ساعت بروید.
+            روی بازه‌های آزاد کلیک کنید تا مستقیم به فرم ثبت رزرو در همان ساعت بروید. بازه‌های دارای رزرو فعال به رنگ قرمز نمایش داده می‌شوند و پس از پایان ساعت رزرو دوباره آزاد و سبز می‌شوند.
           </p>
           <div class="tbl-wrap">
             <table>
@@ -2013,7 +2012,7 @@
       const curMins = now.getHours() * 60 + now.getMinutes();
 
       if (tv) {
-        const activeSessions = db.bookings.filter(b => b.date === todayIso);
+        const activeSessions = db.bookings.filter(b => b.date === todayIso && toMins(b.end) > curMins);
         tv.innerHTML = `
           <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:10px;">
             <strong>📺 نمایشگر پایش زنده تمام فضاها (${db.spaces.length} فضا)</strong>
@@ -2644,6 +2643,7 @@
       if (!tbody) return;
       const now = new Date();
       const todayIso = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}-${String(now.getDate()).padStart(2, "0")}`;
+      const curMins = now.getHours() * 60 + now.getMinutes();
       const hours = Array.from({ length: 14 }, (_, i) => `${String(i + 7).padStart(2, "0")}:00`);
 
       tbody.innerHTML = db.spaces.map(s => {
@@ -2653,7 +2653,13 @@
           }
           const hStart = toMins(hh);
           const hEnd = hStart + 60;
-          const match = db.bookings.find(b => b.spaceId === s.id && b.date === todayIso && hStart < toMins(b.end) && hEnd > toMins(b.start));
+          const match = db.bookings.find(b =>
+            b.spaceId === s.id &&
+            b.date === todayIso &&
+            hStart < toMins(b.end) &&
+            hEnd > toMins(b.start) &&
+            toMins(b.end) > curMins
+          );
           if (match) {
             const cls = match.priority === "emergency" ? "slot-emerg" : (match.status?.includes("تاییدشده") ? "slot-booked" : "slot-pending");
             return `<span class="slot-chip ${cls}">${hh} ${match.topic}</span>`;
@@ -3649,6 +3655,7 @@
         if (tClk) tClk.textContent = `${jFull} | ${hhmm}`;
         evaluateEndTimeVisuals();
         renderOrTvAndSatelliteMap();
+        renderTimeline();
       } catch (err) {
         console.error("Clock tick error:", err);
       }
