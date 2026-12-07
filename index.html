@@ -2407,8 +2407,7 @@
           `تاریخ: ${CoreModule.formatJalaliSlash(bk.date)} | ساعت: ${bk.start} تا ${bk.end}`,
           `کد رهگیری: ${bk.id}`,
           `${bk.accessType === "key" ? "شناسه کلید فیزیکی" : "کد روزانه ورود"}: ${bk.code}`
-        ].join("
-");
+        ].join("\n");
       }
 
       function copyBookingSummaryById(id) {
@@ -2633,7 +2632,7 @@
       }
 
       function parseVoiceHours(text) {
-        const matches = text.match(/ ([01]?\d|2[0-3])(?::([0-5]\d))? /g) || [];
+        const matches = text.match(/\b([01]?\d|2[0-3])(?::([0-5]\d))?\b/g) || [];
         const hours = matches.map(m => {
           const [hh, mm] = m.split(":");
           return `${String(Number(hh)).padStart(2, "0")}:${mm || "00"}`;
@@ -2663,7 +2662,7 @@
         let topic = cleanText
           .replace(matchedSpace.name, "")
           .replace(/ساعت|تا|از|رزرو|کن|بگیر/g, " ")
-          .replace(/ ([01]?\d|2[0-3])(?::([0-5]\d))? /g, " ")
+          .replace(/\b([01]?\d|2[0-3])(?::([0-5]\d))?\b/g, " ")
           .replace(/\s+/g, " ")
           .trim();
         if (!topic) topic = "رزرو صوتی جلسه";
@@ -2735,7 +2734,6 @@
         const verify = (document.getElementById("myOwnerVerify")?.value || "").trim();
         const ownerVerified = Boolean(verify && (verify === b.id || (b.phone && verify === b.phone)));
         if (!ownerVerified) return false;
-        // اگر رزرو لغو شده باشد کد نشان داده نشود
         if ((b.status || "").includes("لغو")) return false;
         return true;
       }
@@ -3635,8 +3633,7 @@
         if (!lastAnalyticsSnapshot) renderAnalytics();
         const s = lastAnalyticsSnapshot;
         const rows = [["بازه", "فعال‌ترین فضا", "شلوغ‌ترین ساعت", "شلوغ‌ترین روز", "تعداد جلسات", "مجموع ساعت"], [s.scope, s.topSpace, s.peakHourLabel, s.busiestDay, s.totalSessions, s.totalHrs.toFixed(1)]];
-        const csv = "﻿" + rows.map(r => r.map(c => `"${String(c || "").replace(/"/g, '""')}"`).join(",")).join("
-");
+        const csv = "\uFEFF" + rows.map(r => r.map(c => `"${String(c || "").replace(/"/g, '""')}"`).join(",")).join("\n");
         const a = document.createElement("a");
         a.href = URL.createObjectURL(new Blob([csv], { type: "text/csv;charset=utf-8;" }));
         a.download = `manager-analytics-${CoreModule.todayIso()}.csv`;
@@ -3647,8 +3644,7 @@
         const sState = CoreModule.getState();
         const rows = [["کد رهگیری", "دسترسی", "کد روزانه/کلید", "فضا", "آدرس", "تاریخ شمسی", "شروع", "پایان", "رزروکننده", "تلفن", "موضوع", "وضعیت"]];
         sState.bookings.forEach(b => rows.push([b.id, b.accessType === "key" ? "کلیددار" : "کد روزانه", b.code, b.spaceName, b.spaceLocation || "", CoreModule.formatJalaliSlash(b.date), b.start, b.end, b.requester, b.phone, b.topic, b.status || "تاییدشده"]));
-        const csv = "﻿" + rows.map(r => r.map(c => `"${String(c || "").replace(/"/g, '""')}"`).join(",")).join("
-");
+        const csv = "\uFEFF" + rows.map(r => r.map(c => `"${String(c || "").replace(/"/g, '""')}"`).join(",")).join("\n");
         const a = document.createElement("a");
         a.href = URL.createObjectURL(new Blob([csv], { type: "text/csv;charset=utf-8;" }));
         a.download = `mardani-report-${CoreModule.todayIso()}.csv`;
@@ -3978,4 +3974,4 @@
     AppShell.boot();
   </script>
 </body>
-                  </html>
+</html>
