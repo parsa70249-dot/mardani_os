@@ -906,8 +906,8 @@
 
       <!-- TAB 5: MY BOOKINGS -->
       <section id="tab-my-bookings" class="section glass">
-        <h2 style="font-size:1.08rem;">🔐 رزروهای من (ورود کد رهگیری و شماره تلفن الزامی است)</h2>
-        <p style="font-size:0.8rem; color:var(--muted);">تا زمانی که کد رهگیری و شماره تلفن درست وارد نشود، هیچ رزروی نمایش داده نمی‌شود (مگر در حالت ادمین).</p>
+        <h2 style="font-size:1.08rem;">🔐 رزروهای من (ورود با کد رهگیری + تلفن، یا بازیابی کد رهگیری)</h2>
+        <p style="font-size:0.8rem; color:var(--muted);">کد رهگیری و شماره تلفن را وارد کنید؛ اگر کد رهگیری را فراموش کرده‌اید، از بخش بازیابی با شماره تلفن استفاده کنید.</p>
 
         <div class="form-grid">
           <div>
@@ -918,11 +918,17 @@
             <label>شماره تلفن ثبت‌شده</label>
             <input type="tel" id="auth-phone-input" placeholder="شماره تلفن را وارد کنید..." oninput="BookingModule.renderMyBookings()" />
           </div>
-          <div style="display:flex; align-items:flex-end;">
-            <button type="button" class="btn btn-danger btn-sm" onclick="BookingModule.bulkDelete()">🗑️ حذف گروهی انتخاب‌شده‌ها</button>
+          <div>
+            <label>نام رزروکننده یا تاریخ (برای حالت فراموشی کد)</label>
+            <input type="text" id="auth-extra-input" placeholder="نام یا تاریخ (مثلاً: 1405/09/18)" oninput="BookingModule.renderMyBookings()" />
+          </div>
+          <div style="display:flex; align-items:flex-end; gap:6px; flex-wrap:wrap;">
+            <button type="button" class="btn btn-warn btn-sm" onclick="BookingModule.recoverTrackingCode()">🔎 بازیابی کد رهگیری</button>
+            <button type="button" class="btn btn-danger btn-sm" onclick="BookingModule.bulkDelete()">🗑️ حذف گروهی</button>
           </div>
         </div>
 
+        <div id="recovery-result-box" style="margin-top:10px;"></div>
         <div id="black-notices-box" style="margin-top:12px; display:grid; gap:7px;"></div>
         <div id="my-bookings-gated-list" style="margin-top:12px; display:grid; gap:10px;"></div>
       </section>
@@ -1261,7 +1267,7 @@
     };
 
     const Store = {
-      state: JSON.parse(localStorage.getItem('mardani_modular_v12')) || {
+      state: JSON.parse(localStorage.getItem('mardani_modular_v13')) || {
         spaces: DEFAULT_SPACES,
         bookings: [],
         requests: [],
@@ -1290,7 +1296,7 @@
       },
       isAdmin: false,
       save() {
-        localStorage.setItem('mardani_modular_v12', JSON.stringify(this.state));
+        localStorage.setItem('mardani_modular_v13', JSON.stringify(this.state));
         this.updateStats();
       },
       log(msg) {
@@ -1834,12 +1840,43 @@
         if (Store.isAdmin) return true;
         const trk = (document.getElementById('auth-trk-input')?.value || '').trim().toLowerCase();
         const phone = (document.getElementById('auth-phone-input')?.value || '').trim();
-        return Boolean(trk && phone && bk.trackingCode.toLowerCase() === trk && bk.phone === phone);
+        const extra = (document.getElementById('auth-extra-input')?.value || '').trim().toLowerCase();
+        const byCodeAndPhone = Boolean(trk && phone && bk.trackingCode.toLowerCase() === trk && bk.phone === phone);
+        const byPhoneAndExtra = Boolean(phone && extra && bk.phone === phone && (
+          bk.user.toLowerCase().includes(extra) || bk.date.toLowerCase().includes(extra)
+        ));
+        return byCodeAndPhone || byPhoneAndExtra;
+      },
+      recoverTrackingCode() {
+        const phone = (document.getElementById('auth-phone-input')?.value || '').trim();
+        const extra = (document.getElementById('auth-extra-input')?.value || '').trim().toLowerCase();
+        const resBox = document.getElementById('recovery-result-box');
+        if (!phone) {
+          resBox.innerHTML = '<div class="black-msg-card">⚠️ ابتدا شماره تلفن ثبت‌شده را وارد کنید.</div>';
+          return;
+        }
+        const found = Store.state.bookings.filter(b =>
+          b.phone === phone && (!extra || b.user.toLowerCase().includes(extra) || b.date.toLowerCase().includes(extra))
+        );
+        if (!found.length) {
+          resBox.innerHTML = '<div class="black-msg-card">رزروی با این شماره تلفن (و مشخصات واردشده) پیدا نشد.</div>';
+          return;
+        }
+        resBox.innerHTML = found.map(b => `
+          <div class="black-msg-card" style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap;">
+            <span>کد رهگیری برای «${b.title}» (${b.date}): <strong style="color:#6ee7b7;">${b.trackingCode}</strong></span>
+            <button type="button" class="btn btn-primary btn-sm" onclick="BookingModule.useRecoveredCode('${b.trackingCode}')">استفاده از این کد</button>
+          </div>
+        `).join('');
+      },
+      useRecoveredCode(code) {
+        document.getElementById('auth-trk-input').value = code;
+        this.renderMyBookings();
       },
       edit(id) {
         const bk = Store.state.bookings.find(b => b.id === id);
         if (!bk || !this.canModify(bk)) {
-          alert('فقط مالک رزرو (با کد رهگیری و شماره تلفن) یا ادمین مجاز است.');
+          alert('فقط مالک رزرو (با کد رهگیری و شماره تلفن، یا تلفن و نام/تاریخ) یا ادمین مجاز است.');
           return;
         }
         const t = prompt('عنوان جدید:', bk.title);
@@ -1904,16 +1941,23 @@
 
         const trk = (document.getElementById('auth-trk-input')?.value || '').trim().toLowerCase();
         const phone = (document.getElementById('auth-phone-input')?.value || '').trim();
+        const extra = (document.getElementById('auth-extra-input')?.value || '').trim().toLowerCase();
         const box = document.getElementById('my-bookings-gated-list');
 
-        if (!Store.isAdmin && (!trk || !phone)) {
-          box.innerHTML = '<div class="black-msg-card">🔒 برای مشاهده رزرو، کد رهگیری و شماره تلفن را وارد کنید.</div>';
+        if (!Store.isAdmin && !phone) {
+          box.innerHTML = '<div class="black-msg-card">🔒 برای مشاهده رزرو، شماره تلفن و کد رهگیری (یا نام/تاریخ در صورت فراموشی کد) را وارد کنید.</div>';
           return;
         }
 
         const matched = Store.state.bookings.filter(b => {
-          if (Store.isAdmin && !trk && !phone) return true;
-          return b.trackingCode.toLowerCase() === trk && b.phone === phone;
+          if (Store.isAdmin && !trk && !phone && !extra) return true;
+          if (trk && phone) {
+            return b.trackingCode.toLowerCase() === trk && b.phone === phone;
+          }
+          if (phone && extra) {
+            return b.phone === phone && (b.user.toLowerCase().includes(extra) || b.date.toLowerCase().includes(extra));
+          }
+          return false;
         });
 
         box.innerHTML = matched.length
@@ -1931,7 +1975,7 @@
               </div>
             </div>
           `).join('')
-          : '<div class="black-msg-card">رزروی با این کد رهگیری و شماره تلفن یافت نشد.</div>';
+          : '<div class="black-msg-card">رزروی با این مشخصات یافت نشد. اگر کد رهگیری را فراموش کرده‌اید، شماره تلفن را بزنید و «بازیابی کد رهگیری» یا نام/تاریخ را وارد کنید.</div>';
       },
       startVoice() {
         const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
