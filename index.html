@@ -152,7 +152,6 @@
       white-space: nowrap;
     }
 
-    /* Modern Ring Clock */
     .ring-clock-widget {
       display: inline-flex;
       flex-wrap: wrap;
@@ -207,7 +206,6 @@
       letter-spacing: 0.5px;
     }
 
-    /* Modern Booking Time Picker */
     .modern-time-box {
       display: flex;
       align-items: center;
@@ -224,6 +222,26 @@
       border-radius: 8px;
       font-weight: 700;
       text-align: center;
+    }
+
+    .service-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 6px;
+    }
+
+    .service-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: rgba(15, 23, 42, 0.75);
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      padding: 7px 12px;
+      border-radius: 12px;
+      font-size: 0.82rem;
+      cursor: pointer;
+      margin-bottom: 0;
     }
 
     #welcome-screen {
@@ -610,7 +628,7 @@
     }
 
     .modal-box {
-      max-width: 440px;
+      max-width: 460px;
       width: 100%;
       padding: 22px;
       text-align: center;
@@ -618,6 +636,8 @@
       border: 1px solid rgba(56, 189, 248, 0.35);
       border-radius: 22px;
       box-shadow: 0 20px 50px rgba(0, 0, 0, 0.65);
+      max-height: 88vh;
+      overflow-y: auto;
     }
 
     .code-highlight {
@@ -627,7 +647,7 @@
       padding: 12px;
       margin: 12px 0;
       text-align: right;
-      font-size: 0.86rem;
+      font-size: 0.85rem;
     }
 
     @media print {
@@ -777,7 +797,7 @@
         <div id="timeline-list" style="display:grid; gap:10px; margin-top:12px;"></div>
       </section>
 
-      <!-- TAB 4: BOOKING WITH MODERN CLOCK PICKER -->
+      <!-- TAB 4: BOOKING -->
       <section id="tab-booking" class="section glass">
         <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:8px;">
           <h2 style="font-size:1.08rem;">ثبت رزرو جدید (عادی، دوره‌ای، گروهی و صوتی)</h2>
@@ -791,7 +811,7 @@
             <div><label>نام رزروکننده (مالک رزرو)</label><input type="text" id="b-user" placeholder="نام و نام خانوادگی" required /></div>
             <div><label>شماره تلفن همراه</label><input type="tel" id="b-phone" placeholder="0914..." required /></div>
             <div>
-              <label>واحد / همکار هماهنگ‌کننده</label>
+              <label>همکار / واحد هماهنگ‌کننده (نام و عنوان شغلی)</label>
               <select id="b-dept"></select>
             </div>
             <div><label>عنوان جلسه / کلاس</label><input type="text" id="b-title" placeholder="عنوان برنامه" required /></div>
@@ -837,6 +857,21 @@
             </div>
           </div>
 
+          <!-- Services & Requests Section -->
+          <div class="glass-card" style="margin-top:12px;">
+            <label style="color:#6ee7b7; font-weight:700;">درخواست خدمات جلسه (نظافت، پذیرایی و تجهیزات)</label>
+            <div class="service-chips">
+              <label class="service-chip"><input type="checkbox" class="srv-chk" value="نظافت قبل و بعد جلسه" style="width:auto;" /> 🧹 نظافت</label>
+              <label class="service-chip"><input type="checkbox" class="srv-chk" value="پذیرایی (چای / نسکافه / آب)" style="width:auto;" /> ☕ پذیرایی</label>
+              <label class="service-chip"><input type="checkbox" class="srv-chk" value="تنظیم سیستم صوتی و پروژکتور" style="width:auto;" /> 🎙️ تجهیزات سمعی و بصری</label>
+              <label class="service-chip"><input type="checkbox" class="srv-chk" value="چیدمان صندلی / میز" style="width:auto;" /> 🪑 چیدمان فضا</label>
+            </div>
+            <div style="margin-top:8px;">
+              <label>توضیحات تکمیلی درخواست (مثلاً نوع پذیرایی یا زمان دقیق نظافت)</label>
+              <input type="text" id="b-service-note" placeholder="مثلاً: پذیرایی برای ۱۵ نفر ساعت ۱۰ صبح، نظافت فوری..." />
+            </div>
+          </div>
+
           <div id="kind-periodic-box" class="hidden" style="margin-top:10px;">
             <label>روزهای هفته پیاپی یا دلخواه:</label>
             <div style="display:flex; flex-wrap:wrap; gap:10px; font-size:0.83rem;">
@@ -849,13 +884,20 @@
             </div>
             <div class="form-grid">
               <div><label>از تاریخ شمسی</label><input type="text" id="b-from-date" placeholder="1405/09/18" /></div>
-              <div><label>تا تاریخ شمسی</label><input type="text" id="b-to-date" placeholder="1405/09/25" /></div>
+              <div><label>تا تاریخ شمسی</label><input type="text" id="b-to-date" placeholder="1405/09/20" /></div>
             </div>
           </div>
 
-          <div id="kind-group-box" class="hidden form-grid" style="margin-top:10px;">
-            <div><label>نام گروه / تیم</label><input type="text" id="b-group-name" placeholder="مثلاً: گروه اینترن‌های اطفال" /></div>
-            <div><label>تعداد نفرات گروه</label><input type="number" id="b-group-count" value="15" /></div>
+          <div id="kind-group-box" class="hidden" style="margin-top:10px;">
+            <div class="form-grid">
+              <div><label>نام گروه / تیم</label><input type="text" id="b-group-name" placeholder="مثلاً: گروه اینترن‌های اطفال" /></div>
+              <div><label>تعداد نفرات گروه</label><input type="number" id="b-group-count" value="15" /></div>
+              <div><label>از تاریخ بازه گروهی (شمسی)</label><input type="text" id="b-grp-from" placeholder="1405/09/18" /></div>
+              <div><label>تا تاریخ بازه گروهی (شمسی)</label><input type="text" id="b-grp-to" placeholder="1405/09/19" /></div>
+            </div>
+            <p style="font-size:0.76rem; color:#93c5fd; margin-top:6px;">
+              قانون کد ورود گروهی: برای هر روزِ انتخاب‌شده در بازه گروهی، یک رزرو و یک کد ورود مستقل ایجاد می‌شود.
+            </p>
           </div>
 
           <button type="submit" class="btn btn-primary" style="margin-top:14px;">ثبت نهایی و دریافت کد رهگیری و کد ورود</button>
@@ -885,7 +927,7 @@
         <div id="my-bookings-gated-list" style="margin-top:12px; display:grid; gap:10px;"></div>
       </section>
 
-      <!-- TAB 6: REMINDERS & AUTOMATIC END-OF-SESSION ALERT -->
+      <!-- TAB 6: REMINDERS -->
       <section id="tab-reminders" class="section glass">
         <h2 style="font-size:1.08rem;">⏰ یادآور جلسه و اخطار خودکار پایان جلسه</h2>
         <p style="font-size:0.8rem; color:var(--muted);">شامل یادآور رزرو جدید برای ادمین، یادآور ۳۰ دقیقه قبل برای رزروکننده، و اخطار پایان جلسه که فقط با زدن دکمه توقف قطع می‌شود.</p>
@@ -947,6 +989,16 @@
             </div>
           </div>
 
+          <!-- Acc 1.5: Requests Tracking for Admin -->
+          <div class="acc-item open">
+            <button type="button" class="acc-btn" onclick="this.parentElement.classList.toggle('open')">
+              <span>پیگیری و دیدن درخواست‌ها (نظافت، پذیرایی، تجهیزات و تایید رزرو)</span><span>▼</span>
+            </button>
+            <div class="acc-body">
+              <div id="admin-requests-list" style="display:grid; gap:8px;"></div>
+            </div>
+          </div>
+
           <!-- Acc 2: Calendar Management -->
           <div class="acc-item open">
             <button type="button" class="acc-btn" onclick="this.parentElement.classList.toggle('open')">
@@ -982,14 +1034,15 @@
             </div>
           </div>
 
-          <!-- Acc 4: Colleagues Management -->
+          <!-- Acc 4: Colleagues Management with Job Title -->
           <div class="acc-item open">
             <button type="button" class="acc-btn" onclick="this.parentElement.classList.toggle('open')">
-              <span>۴. مدیریت همکاران (افزودن و حذف همکاران برای فرم رزرو)</span><span>▼</span>
+              <span>۴. مدیریت همکاران و عنوان شغلی (افزودن و حذف برای فرم رزرو)</span><span>▼</span>
             </button>
             <div class="acc-body">
               <div class="form-grid">
-                <div><label>نام همکار یا واحد</label><input type="text" id="colleague-name-input" placeholder="مثلاً: خانم دکتر رضایی - آموزش" /></div>
+                <div><label>نام و نام خانوادگی همکار</label><input type="text" id="colleague-name-input" placeholder="مثلاً: سارا رضایی" /></div>
+                <div><label>عنوان شغلی / سمت</label><input type="text" id="colleague-role-input" placeholder="مثلاً: کارشناس آموزش" /></div>
                 <div style="display:flex; align-items:flex-end;">
                   <button type="button" class="btn btn-primary btn-sm" onclick="ColleaguesModule.add()">➕ افزودن همکار</button>
                 </div>
@@ -1013,7 +1066,7 @@
             </div>
           </div>
 
-          <!-- Acc 6: Spaces & 4 Glossy Switches -->
+          <!-- Acc 6: Spaces -->
           <div class="acc-item">
             <button type="button" class="acc-btn" onclick="this.parentElement.classList.toggle('open')">
               <span>۶. مدیریت فضاها + افزودن فضای جدید با ۴ کلید وضعیت</span><span>▼</span>
@@ -1208,20 +1261,26 @@
     };
 
     const Store = {
-      state: JSON.parse(localStorage.getItem('mardani_modular_v11')) || {
+      state: JSON.parse(localStorage.getItem('mardani_modular_v12')) || {
         spaces: DEFAULT_SPACES,
         bookings: [],
+        requests: [],
         logs: [],
         blackNotices: [],
         reminders: [],
         closedDates: [],
-        colleagues: ['معاونت آموزشی بیمارستان', 'مرکز تحقیقات', 'رادیولوژی', 'مهارت‌های بالینی', 'ریاست و هماهنگی'],
+        colleagues: [
+          { name: 'دکتر محمدی', role: 'معاون آموزشی بیمارستان' },
+          { name: 'مهندس کریمی', role: 'مسئول مرکز تحقیقات' },
+          { name: 'خانم اکبری', role: 'کارشناس رادیولوژی و هماهنگی' },
+          { name: 'آقای حسینی', role: 'مسئول خدمات، نظافت و پذیرایی' }
+        ],
         settings: {
           themeIndex: 0,
           pass: '1234',
           adminEntryCode: 'ADM-1010',
           title: 'بیمارستان کودکان مردانی آذری تبریز — سامانه هوشمند فضاها',
-          ticker: 'خوش آمدید • یادآور رزرو جدید برای ادمین و یادآور ۳۰ دقیقه قبل برای رزروکننده فعال است • اخطار پایان جلسه فقط با زدن دکمه توقف قطع می‌شود.',
+          ticker: 'خوش آمدید • یادآور رزرو جدید برای ادمین و یادآور نیم ساعت قبل برای رزروکننده فعال است • اخطار پایان جلسه فقط با زدن دکمه توقف قطع می‌شود.',
           occasion: '',
           tempText: '🌡️ تبریز: 3°C',
           bgUrl: '',
@@ -1231,7 +1290,7 @@
       },
       isAdmin: false,
       save() {
-        localStorage.setItem('mardani_modular_v11', JSON.stringify(this.state));
+        localStorage.setItem('mardani_modular_v12', JSON.stringify(this.state));
         this.updateStats();
       },
       log(msg) {
@@ -1307,6 +1366,7 @@
         SpacesModule.renderCards();
         BookingModule.renderMyBookings();
         ReminderModule.render();
+        RequestsModule.render();
       }
     };
 
@@ -1538,6 +1598,53 @@
       }
     };
 
+    const RequestsModule = {
+      addFromBooking(trackingCode, user, phone, spaceName, date, services, note, approvalMode) {
+        const items = [...services];
+        if (approvalMode === 'تایید مدیر') items.unshift('درخواست تایید رزرو توسط مدیر');
+        if (note) items.push(`توضیحات: ${note}`);
+        if (!items.length) return;
+
+        Store.state.requests.unshift({
+          id: 'req-' + Date.now() + '-' + Math.floor(Math.random() * 100),
+          trackingCode,
+          user,
+          phone,
+          spaceName,
+          date,
+          summary: items.join(' • '),
+          status: 'در انتظار بررسی'
+        });
+      },
+      setStatus(id, status) {
+        const r = Store.state.requests.find(x => x.id === id);
+        if (!r) return;
+        r.status = status;
+        Store.log(`وضعیت درخواست ${r.trackingCode} به «${status}» تغییر یافت`);
+        Store.save();
+        this.render();
+      },
+      render() {
+        const box = document.getElementById('admin-requests-list');
+        if (!box) return;
+        box.innerHTML = Store.state.requests.length
+          ? Store.state.requests.map(r => `
+            <div class="glass-card" style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:8px;">
+              <div>
+                <strong>${r.spaceName}</strong> — <span class="pill">${r.trackingCode}</span> <span class="pill">${r.status}</span>
+                <div style="font-size:0.79rem; color:#e2e8f0; margin-top:4px;">${r.summary}</div>
+                <div style="font-size:0.74rem; color:var(--muted);">درخواست‌دهنده: ${r.user} (${r.phone}) • تاریخ: ${r.date}</div>
+              </div>
+              <div style="display:flex; gap:5px; flex-wrap:wrap;">
+                <button type="button" class="btn btn-sm btn-warn" onclick="RequestsModule.setStatus('${r.id}', 'در حال انجام')">در حال انجام</button>
+                <button type="button" class="btn btn-sm btn-primary" onclick="RequestsModule.setStatus('${r.id}', 'انجام‌شده')">انجام‌شده</button>
+              </div>
+            </div>
+          `).join('')
+          : '<div class="black-msg-card">هیچ درخواست خدماتی یا تاییدی ثبت نشده است.</div>';
+      }
+    };
+
     const BookingModule = {
       lastCreatedSummary: '',
       initModernClockPicker() {
@@ -1564,6 +1671,23 @@
       toMin(hhmm) {
         const [h, m] = hhmm.split(':').map(Number);
         return h * 60 + m;
+      },
+      expandShamsiRange(fromStr, toStr, fallbackDate) {
+        const norm = s => (s || '').trim().replace(/[۰-۹]/g, d => '۰۱۲۳۴۵۶۷۸۹'.indexOf(d));
+        const f = norm(fromStr) || norm(fallbackDate);
+        const t = norm(toStr);
+        if (!t || f === t) return [f];
+
+        const p1 = f.split('/').map(Number);
+        const p2 = t.split('/').map(Number);
+        if (p1.length === 3 && p2.length === 3 && p1[0] === p2[0] && p1[1] === p2[1] && p2[2] >= p1[2] && (p2[2] - p1[2]) <= 31) {
+          const out = [];
+          for (let d = p1[2]; d <= p2[2]; d++) {
+            out.push(`${p1[0]}/${String(p1[1]).padStart(2, '0')}/${String(d).padStart(2, '0')}`);
+          }
+          return out;
+        }
+        return [f, t];
       },
       showConflictModal(sp, dateVal, start, end) {
         const sMin = this.toMin(start), eMin = this.toMin(end);
@@ -1598,29 +1722,45 @@
           return;
         }
 
-        const dateVal = document.getElementById('b-date').value.trim();
-        if (Store.state.closedDates.some(d => d.date === dateVal)) {
-          alert(`تاریخ ${dateVal} در تقویم بسته شده است.`);
-          return;
+        const kind = document.getElementById('b-kind').value;
+        const baseDate = document.getElementById('b-date').value.trim();
+        const grpFrom = document.getElementById('b-grp-from').value.trim();
+        const grpTo = document.getElementById('b-grp-to').value.trim();
+        const perFrom = document.getElementById('b-from-date').value.trim();
+        const perTo = document.getElementById('b-to-date').value.trim();
+
+        const targetDates = kind === 'گروهی'
+          ? this.expandShamsiRange(grpFrom, grpTo, baseDate)
+          : kind === 'دوره‌ای'
+            ? this.expandShamsiRange(perFrom, perTo, baseDate)
+            : [baseDate];
+
+        for (const dVal of targetDates) {
+          if (Store.state.closedDates.some(d => d.date === dVal)) {
+            alert(`تاریخ ${dVal} در تقویم بسته شده است.`);
+            return;
+          }
         }
 
         const start = this.getStartTime();
         const end = this.getEndTime();
         const sMin = this.toMin(start), eMin = this.toMin(end);
 
-        const hasConflict = Store.state.bookings.some(b => {
-          if (b.spaceId !== spId || b.date !== dateVal || b.status === 'کنسل‌شده') return false;
-          return !(eMin <= this.toMin(b.start) || sMin >= this.toMin(b.end));
-        });
-        if (hasConflict) {
-          this.showConflictModal(sp, dateVal, start, end);
-          return;
+        for (const dVal of targetDates) {
+          const hasConflict = Store.state.bookings.some(b => {
+            if (b.spaceId !== spId || b.date !== dVal || b.status === 'کنسل‌شده') return false;
+            return !(eMin <= this.toMin(b.start) || sMin >= this.toMin(b.end));
+          });
+          if (hasConflict) {
+            this.showConflictModal(sp, dVal, start, end);
+            return;
+          }
         }
 
-        const kind = document.getElementById('b-kind').value;
         const days = Array.from(document.querySelectorAll('.wk-chk:checked')).map(c => c.value);
+        const services = Array.from(document.querySelectorAll('.srv-chk:checked')).map(c => c.value);
+        const serviceNote = document.getElementById('b-service-note').value.trim();
         const trackingCode = 'TRK-' + Math.floor(1000 + Math.random() * 9000);
-        const doorCode = 'DOOR-' + Math.floor(1000 + Math.random() * 9000);
         const user = document.getElementById('b-user').value.trim();
         const phone = document.getElementById('b-phone').value.trim();
         const title = document.getElementById('b-title').value.trim();
@@ -1628,36 +1768,62 @@
         const secret = document.getElementById('b-secret').value;
 
         let extraDesc = 'رزرو عادی';
-        if (kind === 'دوره‌ای') extraDesc = `دوره‌ای (${days.join('، ') || 'هفتگی'})`;
+        if (kind === 'دوره‌ای') extraDesc = `دوره‌ای (${days.join('، ') || 'بازه زمانی'})`;
         if (kind === 'گروهی') extraDesc = `گروهی: ${document.getElementById('b-group-name').value || 'گروه'} (${document.getElementById('b-group-count').value || 10} نفر)`;
 
-        const bk = {
-          id: 'bk-' + Date.now(),
-          trackingCode, doorCode, phone, kind, extraDesc, secret,
-          spaceId: spId, spaceName: sp.name, user, dept, title,
-          date: dateVal, start, end,
-          status: sp.approval === 'تایید مدیر' ? 'در انتظار تایید مدیر' : 'تاییدشده و فعال',
-          selected: false,
-          endAlertFired: false
-        };
+        const createdEntries = [];
+        targetDates.forEach((dVal, idx) => {
+          const doorCode = 'DOOR-' + Math.floor(1000 + Math.random() * 9000) + (targetDates.length > 1 ? `-${idx + 1}` : '');
+          const bk = {
+            id: 'bk-' + Date.now() + '-' + idx,
+            trackingCode,
+            doorCode,
+            phone,
+            kind,
+            extraDesc,
+            services,
+            serviceNote,
+            secret,
+            spaceId: spId,
+            spaceName: sp.name,
+            user,
+            dept,
+            title,
+            date: dVal,
+            start,
+            end,
+            status: sp.approval === 'تایید مدیر' ? 'در انتظار تایید مدیر' : 'تاییدشده و فعال',
+            selected: false,
+            endAlertFired: false
+          };
+          Store.state.bookings.unshift(bk);
+          createdEntries.push({ date: dVal, doorCode });
+          RequestsModule.addFromBooking(trackingCode, user, phone, sp.name, dVal, services, serviceNote, sp.approval);
+        });
 
-        Store.state.bookings.unshift(bk);
-        Store.state.blackNotices.unshift(`پیام برای ادمین: رزرو جدید (${trackingCode}) برای «${title}» در ${sp.name} توسط ${user} ثبت شد.`);
+        Store.state.blackNotices.unshift(`پیام برای ادمین: رزرو جدید (${trackingCode}) برای «${title}» در ${sp.name} توسط ${user} (${dept}) ثبت شد.`);
         Store.state.blackNotices.unshift(`یادآور رزروکننده (${user}): جلسه «${title}» در ساعت ${start} شروع می‌شود (نیم ساعت قبل از شروع یادآوری می‌شود).`);
-        Store.log(`ثبت رزرو ${kind} (${trackingCode}) در ${sp.name} توسط ${user}`);
+        Store.log(`ثبت رزرو ${kind} (${trackingCode}) شامل ${createdEntries.length} جلسه در ${sp.name} توسط ${user}`);
         Store.save();
         MonitoringModule.render();
         AdminModule.renderFullTable();
+        RequestsModule.render();
         ReportModule.render();
         ReminderModule.render();
 
-        this.lastCreatedSummary = `معاونت آموزشی بیمارستان\nفضا: ${sp.name}\nکد رهگیری: ${trackingCode}\nکد ورود: ${doorCode}\nتلفن: ${phone}\nتاریخ و ساعت: ${dateVal} (${start}-${end})`;
+        const codesHtml = createdEntries.map(item =>
+          `<div>• تاریخ <strong>${item.date}</strong> ← کد ورود: <span style="color:#38bdf8; font-weight:800;">${item.doorCode}</span></div>`
+        ).join('');
+
+        this.lastCreatedSummary = `معاونت آموزشی بیمارستان\nفضا: ${sp.name}\nکد رهگیری: ${trackingCode}\n` +
+          createdEntries.map(x => `${x.date}: ${x.doorCode}`).join('\n');
+
         document.getElementById('success-modal-details').innerHTML = `
           <div><strong>فضا:</strong> ${sp.name}</div>
           <div><strong>کد رهگیری:</strong> <span style="color:#6ee7b7; font-weight:800;">${trackingCode}</span></div>
-          <div><strong>کد ورود:</strong> <span style="color:#38bdf8; font-weight:800;">${doorCode}</span></div>
-          <div><strong>شماره تلفن:</strong> ${phone}</div>
-          <div><strong>وضعیت:</strong> ${bk.status}</div>
+          <div style="margin-top:6px;"><strong>کد(های) ورود صادرشده:</strong>${codesHtml}</div>
+          <div style="margin-top:6px;"><strong>شماره تلفن:</strong> ${phone}</div>
+          <div><strong>خدمات درخواستی:</strong> ${[...services, serviceNote].filter(Boolean).join('، ') || 'ندارد'}</div>
         `;
         document.getElementById('success-modal').classList.remove('hidden');
         e.target.reset();
@@ -1932,10 +2098,12 @@
     const ColleaguesModule = {
       add() {
         const name = document.getElementById('colleague-name-input').value.trim();
+        const role = document.getElementById('colleague-role-input').value.trim() || 'همکار هماهنگ‌کننده';
         if (!name) return;
-        Store.state.colleagues.push(name);
+        Store.state.colleagues.push({ name, role });
         document.getElementById('colleague-name-input').value = '';
-        Store.log(`افزودن همکار «${name}»`);
+        document.getElementById('colleague-role-input').value = '';
+        Store.log(`افزودن همکار «${name} — ${role}»`);
         Store.save();
         this.render();
         this.renderSelect();
@@ -1946,12 +2114,16 @@
         this.render();
         this.renderSelect();
       },
+      formatLabel(c) {
+        if (typeof c === 'string') return c;
+        return `${c.name} — ${c.role}`;
+      },
       render() {
         const box = document.getElementById('colleagues-list');
         if (!box) return;
         box.innerHTML = Store.state.colleagues.map((c, idx) => `
           <div class="glass-card" style="display:flex; justify-content:space-between; align-items:center;">
-            <span>${c}</span>
+            <span><strong>${c.name || c}</strong> ${c.role ? `<span class="pill" style="color:#6ee7b7;">${c.role}</span>` : ''}</span>
             <button type="button" class="btn btn-danger btn-sm" onclick="ColleaguesModule.remove(${idx})">حذف</button>
           </div>
         `).join('');
@@ -1959,7 +2131,7 @@
       renderSelect() {
         const sel = document.getElementById('b-dept');
         if (!sel) return;
-        sel.innerHTML = Store.state.colleagues.map(c => `<option>${c}</option>`).join('');
+        sel.innerHTML = Store.state.colleagues.map(c => `<option>${this.formatLabel(c)}</option>`).join('');
       }
     };
 
@@ -1968,6 +2140,7 @@
         Store.save();
         MonitoringModule.render();
         SpacesModule.renderCards();
+        RequestsModule.render();
         ReportModule.render();
         const st = document.getElementById('sync-status-msg');
         if (st) st.textContent = `آخرین همگام‌سازی موفق: ${new Date().toLocaleTimeString('fa-IR')}`;
@@ -2083,6 +2256,7 @@
           document.getElementById('admin-lock').classList.add('hidden');
           document.getElementById('admin-body').classList.remove('hidden');
           this.renderFullTable();
+          RequestsModule.render();
           this.renderLogs();
           this.renderSpaces();
           this.renderThemes();
@@ -2112,7 +2286,7 @@
               <td><strong style="color:#38bdf8;">${b.doorCode}</strong></td>
               <td>${b.phone || '—'}</td>
               <td>${b.kind}</td>
-              <td>${b.spaceName} — ${b.title}</td>
+              <td>${b.spaceName} — ${b.title} (${b.date})</td>
               <td>${b.user}</td>
               <td>${b.status}</td>
               <td style="display:flex; gap:4px; flex-wrap:wrap;">
