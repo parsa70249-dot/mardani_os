@@ -3,18 +3,21 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0" />
-<meta name="theme-color" content="#065f46" />
-<title>Mardani SmartSpace OS v5.3 — Final Modular Architecture</title>
+<meta name="theme-color" content="#064e3b" />
+<title>Mardani SmartSpace OS v6.0 — Enterprise Hospital Space & OR-Style Live Monitor</title>
 <style>
   :root {
-    --primary: #065f46;
+    --primary: #059669;
     --primary-dark: #022c22;
-    --primary-light: #d1fae5;
-    --accent: #0ea5e9;
-    --card: #ffffff;
+    --primary-mid: #064e3b;
+    --accent: #0284c7;
+    --bg-grad-1: #041f1a;
+    --bg-grad-2: #0b2e27;
+    --surface: #f1f5f9;
+    --surface-alt: #e2e8f0;
     --text: #0f172a;
-    --muted: #64748b;
-    --border: #e2e8f0;
+    --muted: #475569;
+    --border: #cbd5e1;
     --danger: #dc2626;
     --warn: #d97706;
     --success: #059669;
@@ -22,46 +25,96 @@
   * { box-sizing: border-box; font-family: Tahoma, Vazirmatn, system-ui, -apple-system, sans-serif; }
   body {
     margin: 0;
-    background: linear-gradient(180deg, var(--primary-dark) 0%, #0b2922 100%);
+    background: linear-gradient(160deg, var(--bg-grad-1) 0%, var(--bg-grad-2) 55%, #06211c 100%);
     color: var(--text);
     min-height: 100vh;
-    padding-bottom: 52px;
+    padding-bottom: 60px;
   }
-  .container { max-width: 980px; margin: 0 auto; padding: 12px; }
+  body.screen-flashing {
+    animation: screenFlash 0.65s infinite alternate;
+  }
+  @keyframes screenFlash {
+    0% { box-shadow: inset 0 0 0 0 rgba(239, 68, 68, 0); filter: brightness(1); }
+    100% { box-shadow: inset 0 0 60px 18px rgba(239, 68, 68, 0.85); filter: brightness(1.15); }
+  }
 
-  /* Header & Occasion/Theme Banner */
+  /* WELCOME / SPLASH SCREEN (صفحه ورودی شکیل) */
+  #welcomeOverlay {
+    position: fixed; inset: 0; z-index: 2000;
+    background: radial-gradient(circle at top right, #065f46 0%, #022c22 55%, #011812 100%);
+    color: #f8fafc;
+    display: flex; align-items: center; justify-content: center; padding: 18px;
+    transition: opacity 0.4s ease, visibility 0.4s ease;
+  }
+  #welcomeOverlay.hidden { opacity: 0; visibility: hidden; pointer-events: none; }
+  .welcome-card {
+    max-width: 720px; width: 100%;
+    background: rgba(15, 23, 42, 0.72);
+    backdrop-filter: blur(14px);
+    border: 1px solid rgba(52, 211, 153, 0.35);
+    border-radius: 26px;
+    padding: 26px 22px;
+    box-shadow: 0 25px 60px rgba(0,0,0,0.65);
+    text-align: center;
+  }
+  .welcome-logo {
+    width: 74px; height: 74px; margin: 0 auto 12px;
+    border-radius: 22px;
+    background: linear-gradient(135deg, #10b981, #0284c7);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 36px; box-shadow: 0 10px 25px rgba(16,185,129,0.4);
+  }
+  .welcome-title { font-size: 22px; font-weight: 900; color: #ecfdf5; margin-bottom: 6px; }
+  .welcome-sub { font-size: 13px; color: #a7f3d0; margin-bottom: 18px; line-height: 1.7; }
+  .welcome-stats {
+    display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
+    gap: 10px; margin-bottom: 20px;
+  }
+  .w-stat {
+    background: rgba(255,255,255,0.08);
+    border: 1px solid rgba(255,255,255,0.14);
+    border-radius: 16px; padding: 12px;
+  }
+  .w-stat strong { display: block; font-size: 20px; color: #34d399; }
+  .w-stat span { font-size: 11.5px; color: #cbd5e1; }
+  .welcome-actions { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; }
+
+  .container { max-width: 1120px; margin: 0 auto; padding: 12px; }
+
+  /* HEADER */
   .top-header {
-    background: linear-gradient(135deg, var(--primary) 0%, var(--primary-dark) 100%);
-    color: #fff;
-    border-radius: 20px;
+    background: linear-gradient(135deg, var(--primary-mid) 0%, var(--primary-dark) 100%);
+    color: #f8fafc;
+    border-radius: 22px;
     padding: 16px;
-    box-shadow: 0 12px 30px rgba(0,0,0,0.35);
-    border: 1px solid rgba(255,255,255,0.16);
+    box-shadow: 0 14px 34px rgba(0,0,0,0.42);
+    border: 1px solid rgba(52, 211, 153, 0.28);
     margin-bottom: 12px;
   }
   .header-row { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px; }
-  .brand-title { font-size: 18px; font-weight: 800; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
-  .brand-sub { font-size: 12px; opacity: 0.92; margin-top: 4px; }
+  .brand-title { font-size: 18px; font-weight: 900; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .brand-sub { font-size: 12px; color: #d1fae5; margin-top: 4px; }
   .live-badges { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
   .pill {
-    background: rgba(255,255,255,0.14);
-    color: #fff;
+    background: rgba(15, 23, 42, 0.45);
+    color: #f8fafc;
     padding: 6px 12px;
     border-radius: 999px;
     font-size: 12px;
     display: inline-flex;
     align-items: center;
     gap: 6px;
-    border: 1px solid rgba(255,255,255,0.18);
+    border: 1px solid rgba(255,255,255,0.2);
   }
-  .pill.sync-ok { background: rgba(16, 185, 129, 0.25); border-color: #34d399; }
-  .pill.blink { animation: pulse 1.6s infinite; background: #f59e0b; color: #111827; font-weight: bold; }
+  .pill.sync-ok { background: rgba(5, 150, 105, 0.35); border-color: #34d399; }
+  .pill.blink { animation: pulse 1.5s infinite; background: #f59e0b; color: #0f172a; font-weight: 800; }
   @keyframes pulse { 0%,100% { opacity: 1; } 50% { opacity: 0.65; } }
 
   .ticker-bar {
     margin-top: 12px;
-    background: rgba(0,0,0,0.3);
-    border-radius: 12px;
+    background: rgba(2, 6, 23, 0.45);
+    border: 1px solid rgba(253, 230, 138, 0.25);
+    border-radius: 14px;
     padding: 8px 12px;
     font-size: 12px;
     color: #fde68a;
@@ -77,8 +130,8 @@
     border: none;
     border-radius: 12px;
     padding: 9px 14px;
-    font-size: 13px;
-    font-weight: 700;
+    font-size: 12.5px;
+    font-weight: 800;
     cursor: pointer;
     transition: all 0.16s ease;
     display: inline-flex;
@@ -86,218 +139,280 @@
     justify-content: center;
     gap: 6px;
   }
-  .btn:active { transform: scale(0.98); }
-  .btn-primary { background: var(--primary); color: #fff; }
+  .btn:active { transform: scale(0.97); }
+  .btn-primary { background: linear-gradient(135deg, var(--primary), #047857); color: #fff; box-shadow: 0 4px 12px rgba(5,150,105,0.3); }
   .btn-primary:hover { filter: brightness(1.08); }
-  .btn-light { background: #fff; color: var(--text); }
-  .btn-soft { background: #f1f5f9; color: var(--text); border: 1px solid var(--border); }
+  .btn-accent { background: linear-gradient(135deg, #0284c7, #0369a1); color: #fff; }
+  .btn-soft { background: #e2e8f0; color: #0f172a; border: 1px solid #cbd5e1; }
+  .btn-dark { background: #1e293b; color: #f8fafc; border: 1px solid #334155; }
   .btn-danger { background: var(--danger); color: #fff; }
-  .btn-warn { background: #fef3c7; color: #92400e; border: 1px solid #fcd34d; }
-  .btn-sm { padding: 6px 10px; font-size: 12px; border-radius: 9px; }
+  .btn-warn { background: #fef3c7; color: #92400e; border: 1px solid #f59e0b; }
+  .btn-sm { padding: 6px 10px; font-size: 11.5px; border-radius: 9px; }
 
-  /* Navigation */
+  /* NAVIGATION */
   .nav-grid {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(145px, 1fr));
-    gap: 8px;
+    grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
+    gap: 7px;
     margin-bottom: 14px;
   }
   .nav-btn {
-    background: rgba(255,255,255,0.95);
-    color: var(--text);
-    border: 2px solid transparent;
+    background: linear-gradient(180deg, #e2e8f0 0%, #cbd5e1 100%);
+    color: #0f172a;
+    border: 2px solid #94a3b8;
     border-radius: 14px;
-    padding: 11px 10px;
-    font-size: 13px;
-    font-weight: 700;
+    padding: 10px 8px;
+    font-size: 12px;
+    font-weight: 800;
     cursor: pointer;
     text-align: center;
-    box-shadow: 0 4px 12px rgba(0,0,0,0.16);
+    box-shadow: 0 4px 12px rgba(0,0,0,0.22);
   }
   .nav-btn.active {
-    background: var(--primary);
+    background: linear-gradient(135deg, var(--primary) 0%, #065f46 100%);
     color: #fff;
-    border-color: #a7f3d0;
+    border-color: #6ee7b7;
   }
 
-  /* Cards & Sections */
+  /* CARDS (Non-stark rich slate-tinted surfaces) */
   .view-section { display: none; }
   .view-section.active { display: block; }
   .card {
-    background: var(--card);
+    background: linear-gradient(180deg, #f8fafc 0%, #eef2f6 100%);
+    border: 1px solid #cbd5e1;
     border-radius: 20px;
     padding: 16px;
     margin-bottom: 14px;
-    box-shadow: 0 10px 25px rgba(0,0,0,0.22);
+    box-shadow: 0 12px 28px rgba(0,0,0,0.28);
   }
-  .card-title { font-size: 16px; font-weight: 800; margin: 0 0 12px 0; color: var(--text); display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 8px; }
+  .card-dark {
+    background: linear-gradient(145deg, #0f172a 0%, #1e293b 100%);
+    color: #f8fafc;
+    border: 1px solid #334155;
+    border-radius: 20px;
+    padding: 16px;
+    margin-bottom: 14px;
+    box-shadow: 0 14px 32px rgba(0,0,0,0.45);
+  }
+  .card-title { font-size: 16px; font-weight: 900; margin: 0 0 12px 0; display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 8px; }
   .sub-note { font-size: 12px; color: var(--muted); margin-bottom: 12px; line-height: 1.7; }
 
-  /* Forms */
-  .form-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 12px; }
+  /* FORMS */
+  .form-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px; }
   .field { display: flex; flex-direction: column; gap: 5px; margin-bottom: 10px; }
-  .field label { font-size: 12px; font-weight: 700; color: #334155; }
+  .field label { font-size: 12px; font-weight: 800; color: #1e293b; }
   input, select, textarea {
     width: 100%;
     padding: 10px 12px;
-    border: 1.5px solid #cbd5e1;
+    border: 1.5px solid #94a3b8;
     border-radius: 12px;
     font-size: 13px;
-    background: #fff;
-    color: var(--text);
+    background: #f1f5f9;
+    color: #0f172a;
     outline: none;
   }
-  input:focus, select:focus, textarea:focus { border-color: var(--primary); box-shadow: 0 0 0 3px rgba(6,95,70,0.12); }
+  input:focus, select:focus, textarea:focus { border-color: var(--primary); background: #fff; box-shadow: 0 0 0 3px rgba(5,150,105,0.16); }
   .check-row {
     display: flex; align-items: center; justify-content: space-between;
-    background: #f8fafc; border: 1px solid var(--border);
-    padding: 10px 12px; border-radius: 12px; margin-bottom: 8px; font-size: 13px; font-weight: 600;
+    background: #e2e8f0; border: 1px solid #cbd5e1;
+    padding: 10px 12px; border-radius: 12px; margin-bottom: 8px; font-size: 12.5px; font-weight: 700;
   }
   .check-row input[type="checkbox"] { width: 18px; height: 18px; accent-color: var(--primary); }
 
-  /* Stats & Badges */
-  .kpi-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 10px; margin-bottom: 14px; }
-  .kpi-box { background: #f8fafc; border: 1px solid var(--border); border-radius: 14px; padding: 12px; text-align: center; }
-  .kpi-num { font-size: 22px; font-weight: 800; color: var(--primary); }
-  .kpi-lbl { font-size: 12px; color: var(--muted); margin-top: 4px; }
-  .badge {
-    display: inline-block; padding: 4px 9px; border-radius: 999px; font-size: 11px; font-weight: 700;
+  .weekday-pills { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 4px; }
+  .wday-label {
+    display: inline-flex; align-items: center; gap: 5px;
+    background: #e2e8f0; border: 1.5px solid #94a3b8;
+    padding: 6px 10px; border-radius: 10px; font-size: 12px; font-weight: 800; cursor: pointer;
   }
-  .b-green { background: #dcfce7; color: #166534; }
-  .b-red { background: #fee2e2; color: #991b1b; }
-  .b-amber { background: #fef3c7; color: #92400e; }
-  .b-blue { background: #e0f2fe; color: #075985; }
-  .b-gray { background: #f1f5f9; color: #475569; }
+  .wday-label input { width: 15px; height: 15px; margin: 0; accent-color: var(--primary); }
 
-  /* Timeline Slots */
-  .space-tl-card { border: 1px solid var(--border); border-radius: 16px; padding: 12px; margin-bottom: 12px; background: #fcfdfd; }
-  .slots-wrap { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
-  .slot-chip {
-    padding: 6px 10px; border-radius: 10px; font-size: 12px; font-weight: 700; cursor: pointer; border: 1px solid transparent;
-  }
-  .slot-free { background: #dcfce7; color: #166534; border-color: #86efac; }
-  .slot-buffer { background: #fef3c7; color: #92400e; border-color: #fcd34d; }
-  .slot-busy { background: #fee2e2; color: #991b1b; border-color: #fca5a5; cursor: not-allowed; }
-  .slot-closed { background: #e2e8f0; color: #475569; cursor: not-allowed; }
+  /* KPI & BADGES */
+  .kpi-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(145px, 1fr)); gap: 10px; margin-bottom: 14px; }
+  .kpi-box { background: linear-gradient(135deg, #e2e8f0, #f1f5f9); border: 1px solid #cbd5e1; border-radius: 14px; padding: 12px; text-align: center; }
+  .kpi-num { font-size: 22px; font-weight: 900; color: var(--primary-mid); }
+  .kpi-lbl { font-size: 11.5px; color: var(--muted); margin-top: 4px; font-weight: 700; }
+  .badge { display: inline-block; padding: 4px 9px; border-radius: 999px; font-size: 11px; font-weight: 800; }
+  .b-green { background: #bbf7d0; color: #14532d; border: 1px solid #4ade80; }
+  .b-red { background: #fecaca; color: #7f1d1d; border: 1px solid #f87171; }
+  .b-amber { background: #fde68a; color: #78350f; border: 1px solid #fbbf24; }
+  .b-blue { background: #bae6fd; color: #0c4a6e; border: 1px solid #38bdf8; }
+  .b-purple { background: #e9d5ff; color: #581c87; border: 1px solid #c084fc; }
+  .b-gray { background: #cbd5e1; color: #1e293b; }
 
-  /* Item Cards */
-  .item-card {
-    border: 1.5px solid var(--border);
-    border-radius: 16px;
+  /* OR-STYLE LIVE STATUS BOARD (تابلوی وضعیت زنده اتاق عمل‌گونه فضاها) */
+  .or-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 12px; }
+  .or-tile {
+    background: #1e293b;
+    border: 2px solid #334155;
+    border-radius: 18px;
     padding: 14px;
-    margin-bottom: 12px;
-    background: #fff;
+    color: #f8fafc;
+    position: relative;
+    overflow: hidden;
   }
+  .or-tile.st-free { border-color: #10b981; }
+  .or-tile.st-busy { border-color: #ef4444; }
+  .or-tile.st-clean { border-color: #f59e0b; }
+  .or-tile.st-ending { border-color: #f97316; animation: pulse 1.2s infinite; }
+  .or-steps { display: flex; gap: 4px; margin: 10px 0; }
+  .or-step {
+    flex: 1; text-align: center; font-size: 10px; font-weight: 800;
+    padding: 5px 3px; border-radius: 8px; background: #0f172a; color: #64748b; border: 1px solid #334155;
+  }
+  .or-step.active-step { background: #059669; color: #fff; border-color: #34d399; }
+  .or-step.active-busy { background: #dc2626; color: #fff; border-color: #f87171; }
+  .or-step.active-clean { background: #d97706; color: #fff; border-color: #fbbf24; }
+  .or-progress { height: 7px; background: #0f172a; border-radius: 999px; overflow: hidden; margin-top: 8px; }
+  .or-progress-bar { height: 100%; background: linear-gradient(90deg, #10b981, #38bdf8); transition: width 0.4s ease; }
+
+  /* LIVE SATELLITE & INTERACTIVE FACILITY MAP */
+  .map-wrap {
+    position: relative;
+    border-radius: 18px;
+    overflow: hidden;
+    border: 2px solid #334155;
+    background: #0b192c;
+  }
+  .map-toolbar {
+    display: flex; flex-wrap: wrap; gap: 8px; justify-content: space-between; align-items: center;
+    padding: 10px 12px; background: #0f172a; color: #f8fafc; border-bottom: 1px solid #334155;
+  }
+  .map-stage { position: relative; width: 100%; min-height: 360px; }
+  .map-pin {
+    position: absolute;
+    transform: translate(-50%, -50%);
+    background: rgba(15, 23, 42, 0.92);
+    color: #fff;
+    border: 2px solid #10b981;
+    border-radius: 14px;
+    padding: 6px 10px;
+    font-size: 11px;
+    font-weight: 800;
+    cursor: pointer;
+    box-shadow: 0 8px 20px rgba(0,0,0,0.5);
+    text-align: center;
+    min-width: 118px;
+    transition: transform 0.15s ease;
+  }
+  .map-pin:hover { transform: translate(-50%, -50%) scale(1.06); z-index: 10; }
+  .map-pin.busy { border-color: #ef4444; background: rgba(127, 29, 29, 0.92); }
+  .map-pin.clean { border-color: #f59e0b; background: rgba(120, 53, 15, 0.92); }
+
+  /* CHARTS (BAR, PIE/DONUT, SCATTER/DOT, HEATMAP) */
+  .charts-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(290px, 1fr)); gap: 12px; }
+  .chart-box {
+    background: #f1f5f9; border: 1px solid #cbd5e1; border-radius: 16px; padding: 12px;
+  }
+  .chart-title { font-size: 13px; font-weight: 900; margin-bottom: 10px; color: #0f172a; display: flex; justify-content: space-between; }
+  .bar-row { display: flex; align-items: center; gap: 8px; margin-bottom: 7px; font-size: 11.5px; }
+  .bar-label { width: 105px; font-weight: 700; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .bar-track { flex: 1; height: 14px; background: #cbd5e1; border-radius: 999px; overflow: hidden; }
+  .bar-fill { height: 100%; background: linear-gradient(90deg, #059669, #0284c7); border-radius: 999px; }
+  .heatmap-grid { display: grid; grid-template-columns: 75px repeat(7, 1fr); gap: 3px; font-size: 10px; text-align: center; }
+  .hm-cell { padding: 6px 2px; border-radius: 6px; font-weight: 800; }
+
+  /* TIMELINE & ITEM CARDS */
+  .space-tl-card { border: 1.5px solid #cbd5e1; border-radius: 16px; padding: 12px; margin-bottom: 12px; background: #f1f5f9; }
+  .slots-wrap { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
+  .slot-chip { padding: 6px 10px; border-radius: 10px; font-size: 11.5px; font-weight: 800; cursor: pointer; border: 1px solid transparent; }
+  .slot-free { background: #bbf7d0; color: #14532d; border-color: #4ade80; }
+  .slot-buffer { background: #fde68a; color: #78350f; border-color: #fbbf24; }
+  .slot-busy { background: #fecaca; color: #7f1d1d; border-color: #f87171; cursor: not-allowed; }
+  .slot-closed { background: #cbd5e1; color: #334155; cursor: not-allowed; }
+
+  .item-card { border: 1.5px solid #cbd5e1; border-radius: 16px; padding: 14px; margin-bottom: 12px; background: #f1f5f9; }
   .item-head { display: flex; justify-content: space-between; align-items: flex-start; flex-wrap: wrap; gap: 8px; margin-bottom: 8px; }
   .code-box {
-    background: #ecfdf5; border: 1.5px dashed #059669; color: #065f46;
-    padding: 6px 12px; border-radius: 10px; font-weight: 800; font-size: 14px; letter-spacing: 1px;
+    background: #d1fae5; border: 1.5px dashed #059669; color: #064e3b;
+    padding: 6px 12px; border-radius: 10px; font-weight: 900; font-size: 14px; letter-spacing: 1px;
     display: inline-flex; align-items: center; gap: 8px;
   }
   .info-banner {
-    background: #eff6ff; border: 1px solid #bfdbfe; color: #1e40af;
+    background: #dbeafe; border: 1px solid #93c5fd; color: #1e3a8a;
     padding: 10px 12px; border-radius: 12px; font-size: 12px; line-height: 1.75; margin-bottom: 10px;
   }
-  .defense-box {
-    background: #f0fdf4; border: 1px solid #bbf7d0; color: #14532d;
-    padding: 12px 14px; border-radius: 14px; font-size: 12.5px; line-height: 1.8; margin-bottom: 12px;
-  }
 
-  /* Admin Accordions */
-  details.acc {
-    background: #fff;
-    border-radius: 16px;
-    margin-bottom: 10px;
-    box-shadow: 0 6px 16px rgba(0,0,0,0.16);
-    overflow: hidden;
-  }
-  details.acc summary {
-    padding: 14px 16px;
-    font-weight: 800;
-    font-size: 14px;
-    cursor: pointer;
-    list-style: none;
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    background: #f8fafc;
-    border-bottom: 1px solid var(--border);
-  }
+  /* ACCORDIONS & TABLES */
+  details.acc { background: #e2e8f0; border: 1px solid #cbd5e1; border-radius: 16px; margin-bottom: 10px; box-shadow: 0 6px 16px rgba(0,0,0,0.18); overflow: hidden; }
+  details.acc summary { padding: 14px 16px; font-weight: 900; font-size: 13.5px; cursor: pointer; list-style: none; display: flex; align-items: center; justify-content: space-between; background: #cbd5e1; border-bottom: 1px solid #94a3b8; }
   details.acc summary::-webkit-details-marker { display: none; }
-  details.acc .acc-body { padding: 14px 16px; }
-
-  /* Tables */
+  details.acc .acc-body { padding: 14px 16px; background: #f1f5f9; }
   .table-wrap { overflow-x: auto; }
   table { width: 100%; border-collapse: collapse; font-size: 12px; }
-  th, td { padding: 9px 10px; border-bottom: 1px solid var(--border); text-align: right; white-space: nowrap; }
-  th { background: #f1f5f9; font-weight: 800; color: #334155; }
+  th, td { padding: 9px 10px; border-bottom: 1px solid #cbd5e1; text-align: right; white-space: nowrap; }
+  th { background: #cbd5e1; font-weight: 900; color: #0f172a; }
 
-  /* Modal */
-  .modal-backdrop {
-    position: fixed; inset: 0; background: rgba(0,0,0,0.65);
-    display: none; align-items: center; justify-content: center; padding: 14px; z-index: 999;
-  }
+  /* MODALS & TOAST */
+  .modal-backdrop { position: fixed; inset: 0; background: rgba(2,6,23,0.75); display: none; align-items: center; justify-content: center; padding: 14px; z-index: 1500; }
   .modal-backdrop.open { display: flex; }
-  .modal-card {
-    background: #fff; border-radius: 20px; max-width: 560px; width: 100%;
-    padding: 18px; max-height: 90vh; overflow-y: auto; box-shadow: 0 20px 40px rgba(0,0,0,0.4);
-  }
-  .toast {
-    position: fixed; bottom: 18px; left: 50%; transform: translateX(-50%);
-    background: #0f172a; color: #fff; padding: 10px 18px; border-radius: 999px;
-    font-size: 13px; font-weight: 700; z-index: 1200; display: none; box-shadow: 0 10px 25px rgba(0,0,0,0.35);
-    max-width: 92vw; text-align: center;
-  }
+  .modal-card { background: #f1f5f9; border: 1.5px solid #94a3b8; border-radius: 20px; max-width: 600px; width: 100%; padding: 18px; max-height: 90vh; overflow-y: auto; box-shadow: 0 24px 48px rgba(0,0,0,0.55); }
+  .toast { position: fixed; bottom: 18px; left: 50%; transform: translateX(-50%); background: #0f172a; color: #f8fafc; border: 1px solid #34d399; padding: 10px 18px; border-radius: 999px; font-size: 13px; font-weight: 800; z-index: 2500; display: none; box-shadow: 0 10px 25px rgba(0,0,0,0.45); max-width: 92vw; text-align: center; }
 </style>
 </head>
 <body>
 
+<!-- WELCOME / SPLASH SCREEN (صفحه ورودی شکیل قابل تنظیم) -->
+<div id="welcomeOverlay">
+  <div class="welcome-card">
+    <div class="welcome-logo">🏥</div>
+    <div class="welcome-title" id="welTitle">بیمارستان کودکان مردانی آذری تبریز — سامانه هوشمند فضاها</div>
+    <div class="welcome-sub" id="welSub">پلتفرم جامع مدیریت هوشمند کلاس‌ها، سالن‌ها، رصد زنده وضعیت فضاها (تابلوی وضعیت شبیه اتاق عمل)، نقشه ماهواره‌ای و کدهای روزانه اختصاصی</div>
+    <div class="welcome-stats" id="welcomeStats"></div>
+    <div class="welcome-actions">
+      <button class="btn btn-primary" style="padding:12px 22px; font-size:14px;" onclick="enterPortal('overview')">🚀 ورود به سامانه و مشاهده وضعیت زنده</button>
+      <button class="btn btn-accent" style="padding:12px 18px; font-size:14px;" onclick="enterPortal('livemonitor')">📺 تابلوی رصد زنده فضاها و نقشه</button>
+      <button class="btn btn-dark" style="padding:12px 18px; font-size:14px;" onclick="enterPortal('book')">➕ ثبت رزرو فوری</button>
+    </div>
+  </div>
+</div>
+
 <div class="container">
-  <!-- LIVE HEADER -->
+  <!-- HEADER -->
   <header class="top-header" id="mainHeader">
     <div class="header-row">
       <div>
         <div class="brand-title">
           🏥 <span id="hdrOrgName">بیمارستان کودکان مردانی آذری تبریز — سامانه هوشمند فضاها</span>
-          <span class="badge b-amber">v5.3 Final Production</span>
-          <span class="badge b-green" id="occasionBadge">تم فعال: عادی</span>
+          <span class="badge b-amber">v6.0 Enterprise</span>
+          <span class="badge b-green" id="occasionBadge">مناسبت: عادی</span>
         </div>
-        <div class="brand-sub" id="hdrSubTitle">معماری دیتابیس رابطه‌ای • کد روزانه قطعی • کنترل دوگانه تکی و گروهی • همگام‌سازی ابری و بک‌آپ مستقل</div>
+        <div class="brand-sub">رصد زنده وضعیت فضاها • نقشه ماهواره‌ای/شماتیک • گزارش‌های ساعتی تا سالانه با ۴ نوع نمودار • رزرو دوره‌ای پیشرفته و کنترل کامل فضاها</div>
       </div>
       <div class="live-badges">
         <span class="pill" id="liveClock">🕒 در حال بارگذاری...</span>
         <span class="pill sync-ok" id="cloudSyncBadge">☁️ سینک ابری: آماده</span>
-        <span class="pill blink" id="reminderPill">🔔 یادآوری و هشدار پایان فعال</span>
+        <span class="pill blink" id="reminderPill" onclick="triggerEndOfSessionAlert(true)" style="cursor:pointer;" title="کلیک برای تست هشدار پایان">🔔 هشدار پایان جلسه فعال</span>
       </div>
     </div>
 
     <div class="ticker-bar">
-      <div id="tickerText">📢 پیام روز: کدهای ورود هر فضا روزانه و اختصاصی هستند؛ رزروکننده از لحظه ثبت رزرو کد خود را در بخش «رزروهای من» مشاهده می‌کند.</div>
+      <div id="tickerText">📢 پیام روز: کدهای ورود هر فضا روزانه و اختصاصی هستند؛ رزروکننده از لحظه ثبت رزرو کد خود را مشاهده می‌کند.</div>
       <div style="display:flex; gap:6px; flex-shrink:0; flex-wrap:wrap;">
-        <button class="btn btn-sm btn-light" onclick="toggleAmbientAudio()" id="audioBtn">🎵 صدای محیط: خاموش</button>
-        <button class="btn btn-sm btn-light" onclick="playSessionEndAlert(true)">🔔 تست هشدار پایان</button>
-        <button class="btn btn-sm btn-light" onclick="window.print()">🖨️ چاپ</button>
+        <button class="btn btn-sm btn-dark" onclick="reopenWelcomeScreen()">🏠 صفحه خوش‌آمد</button>
+        <button class="btn btn-sm btn-dark" onclick="toggleAmbientAudio()" id="audioBtn">🎵 صدای محیط: خاموش</button>
+        <button class="btn btn-sm btn-warn" onclick="triggerEndOfSessionAlert(true)">🚨 تست آلارم و چشمک پایان</button>
       </div>
     </div>
 
     <div class="header-actions">
-      <button class="btn btn-sm btn-light" onclick="openAdminGate()" id="adminGateBtn">🔐 ورود / پنل ادمین</button>
-      <button class="btn btn-sm btn-warn" onclick="runAutoBackup(true)">💾 بک‌آپ فوری JSON</button>
-      <button class="btn btn-sm btn-light" onclick="syncCloudNow()">🔄 همگام‌سازی ابری</button>
+      <button class="btn btn-sm btn-soft" onclick="openAdminGate()" id="adminGateBtn">🔐 ورود / پنل ادمین</button>
+      <button class="btn btn-sm btn-warn" onclick="runAutoBackup(true)">💾 بک‌آپ JSON</button>
+      <button class="btn btn-sm btn-soft" onclick="syncCloudNow()">🔄 همگام‌سازی ابری</button>
       <button class="btn btn-sm btn-danger" id="adminLogoutBtn" style="display:none;" onclick="logoutAdmin()">🚪 خروج ادمین</button>
     </div>
   </header>
 
-  <!-- MAIN NAVIGATION -->
+  <!-- NAVIGATION -->
   <nav class="nav-grid">
     <button class="nav-btn active" data-tab="overview" onclick="switchTab('overview')">🔍 یک نگاه و جستجوگر</button>
+    <button class="nav-btn" data-tab="livemonitor" onclick="switchTab('livemonitor')">📺 رصد زنده و نقشه</button>
     <button class="nav-btn" data-tab="timeline" onclick="switchTab('timeline')">📅 تایم‌لاین روزانه</button>
     <button class="nav-btn" data-tab="book" onclick="switchTab('book')">➕ ثبت رزرو جدید</button>
     <button class="nav-btn" data-tab="mybookings" onclick="switchTab('mybookings')">🔑 رزروهای من و کدها</button>
-    <button class="nav-btn" data-tab="kiosk" onclick="switchTab('kiosk')">🚪 کیوسک کنترل درب</button>
-    <button class="nav-btn" data-tab="tickets" onclick="switchTab('tickets')">🛠️ کارتابل خدمات و نظافت</button>
+    <button class="nav-btn" data-tab="reports" onclick="switchTab('reports')">📊 گزارش‌ها و نمودارها</button>
+    <button class="nav-btn" data-tab="tickets" onclick="switchTab('tickets')">🛠️ خدمات و نظافت</button>
     <button class="nav-btn" data-tab="admin" onclick="switchTab('admin')">⚙️ پنل مدیریت ادمین</button>
-    <button class="nav-btn" data-tab="commission" onclick="switchTab('commission')">🏛️ دفاعیه و دیتابیس کمیسیون</button>
   </nav>
 
   <!-- TAB 1: OVERVIEW & SMART FINDER -->
@@ -310,14 +425,8 @@
     <div class="card">
       <div class="card-title">🧠 جستجوگر هوشمند فضا و امتیاز تطابق ظرفیت و تجهیزات</div>
       <div class="form-grid">
-        <div class="field">
-          <label>تاریخ مورد نظر (شمسی)</label>
-          <input type="text" id="findDate" placeholder="مثلاً 1405/09/17" />
-        </div>
-        <div class="field">
-          <label>ظرفیت مورد نیاز (نفر)</label>
-          <input type="number" id="findCap" value="20" min="1" />
-        </div>
+        <div class="field"><label>تاریخ مورد نظر (شمسی)</label><input type="text" id="findDate" /></div>
+        <div class="field"><label>ظرفیت مورد نیاز (نفر)</label><input type="number" id="findCap" value="20" min="1" /></div>
         <div class="field">
           <label>تجهیز کلیدی مورد نیاز</label>
           <select id="findEquip">
@@ -329,37 +438,62 @@
             <option value="سیستم صوتی">سیستم صوتی</option>
           </select>
         </div>
-        <div class="field">
-          <label>ساعت شروع پیشنهادی</label>
-          <select id="findHour"></select>
-        </div>
+        <div class="field"><label>ساعت شروع پیشنهادی</label><select id="findHour"></select></div>
       </div>
       <button class="btn btn-primary" onclick="renderSmartFinder()">✨ محاسبه امتیاز تطابق و پیشنهاد بهترین فضا</button>
       <div id="smartFinderResults" style="margin-top:14px;"></div>
     </div>
   </section>
 
-  <!-- TAB 2: DAILY TIMELINE -->
+  <!-- TAB 2: OR-STYLE LIVE STATUS MONITOR & SATELLITE MAP -->
+  <section id="tab-livemonitor" class="view-section">
+    <div class="card-dark">
+      <div class="card-title">
+        <span>📺 تابلوی رصد زنده وضعیت فضاها (الگوبرداری از مانیتورینگ وضعیت اتاق عمل)</span>
+        <div style="display:flex; gap:6px; flex-wrap:wrap;">
+          <span class="badge b-green">آماده / آزاد</span>
+          <span class="badge b-amber">در حال آماده‌سازی / نظافت</span>
+          <span class="badge b-red">در حال برگزاری جلسه/کلاس</span>
+          <span class="badge b-purple">نزدیک به اتمام (۱۵ دقیقه پایانی)</span>
+        </div>
+      </div>
+      <div class="sub-note" style="color:#cbd5e1;">نمایش لحظه‌ای مرحله به مرحله وضعیت هر فضا: <b>۱. آماده و ضدعفونی‌شده ← ۲. تحویل و ورود با کد/کلید ← ۳. در حال برگزاری ← ۴. رو به اتمام ← ۵. نظافت و تحویل مجدد</b></div>
+      <div class="or-grid" id="orLiveBoardGrid"></div>
+    </div>
+
+    <div class="card-dark">
+      <div class="card-title">
+        <span>🛰️ نقشه زنده و ماهواره‌ای فضاهای بیمارستان کودکان مردانی آذری تبریز</span>
+        <div style="display:flex; gap:6px; flex-wrap:wrap;">
+          <button class="btn btn-sm btn-primary" onclick="setMapMode('satellite')" id="btnMapSat">🛰️ نمای ماهواره‌ای + پین زنده</button>
+          <button class="btn btn-sm btn-dark" onclick="setMapMode('blueprint')" id="btnMapBlue">🗺️ نقشه معماری و بلوک‌ها</button>
+        </div>
+      </div>
+      <div class="map-wrap">
+        <div class="map-toolbar">
+          <span style="font-size:12px;">📍 موقعیت: تبریز، خیابان دانشگاه / مجموعه بیمارستان کودکان مردانی آذری (کلیک روی هر فضا برای جزئیات و رزرو مستقیم)</span>
+          <span class="badge b-green" id="mapLiveSummary">به‌روزرسانی زنده</span>
+        </div>
+        <div class="map-stage" id="mapStage"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- TAB 3: DAILY TIMELINE -->
   <section id="tab-timeline" class="view-section">
     <div class="card">
       <div class="card-title">
         <span>📅 تایم‌لاین روزانه فضاها (۰۷:۰۰ تا ۲۰:۰۰)</span>
         <div style="display:flex; gap:6px; flex-wrap:wrap;">
-          <span class="badge b-green">آزاد (سبز)</span>
-          <span class="badge b-amber">بافر نظافت/آماده‌سازی (زرد)</span>
-          <span class="badge b-red">رزرو فعال (قرمز)</span>
-          <span class="badge b-gray">غیرفعال / مسدود</span>
+          <span class="badge b-green">آزاد</span>
+          <span class="badge b-amber">بافر نظافت</span>
+          <span class="badge b-red">رزرو فعال</span>
+          <span class="badge b-purple">در انتظار تایید ادمین</span>
         </div>
       </div>
       <div class="form-grid">
-        <div class="field">
-          <label>تاریخ نمایش تایم‌لاین (شمسی)</label>
-          <input type="text" id="tlDate" onchange="renderTimeline()" />
-        </div>
-        <div class="field">
-          <label>فیلتر فضا</label>
-          <select id="tlSpaceFilter" onchange="renderTimeline()"></select>
-        </div>
+        <div class="field"><label>تاریخ نمایش تایم‌لاین (شمسی)</label><input type="text" id="tlDate" onchange="renderTimeline()" /></div>
+        <div class="field"><label>فیلتر فضا</label><select id="tlSpaceFilter" onchange="renderTimeline()"></select></div>
         <div class="field">
           <label>فیلتر گروه مراجعه‌کننده</label>
           <select id="tlGroupFilter" onchange="renderTimeline()">
@@ -371,40 +505,27 @@
           </select>
         </div>
       </div>
-      <div class="info-banner">🔒 <b>سیاست محرمانگی:</b> کدهای ورود در تایم‌لاین عمومی به صورت <code>****</code> مخفی هستند و تنها برای رزروکننده مجاز و ادمین نمایش داده می‌شوند. روی هر بازه <b>+ آزاد</b> کلیک کنید تا مستقیم به فرم رزرو بروید.</div>
       <div id="timelineContainer"></div>
     </div>
   </section>
 
-  <!-- TAB 3: NEW RESERVATION -->
+  <!-- TAB 4: NEW RESERVATION (ADVANCED RECURRING ENGINE) -->
   <section id="tab-book" class="view-section">
     <div class="card">
       <div class="card-title">
-        <span>➕ ثبت رزرو جدید (تکی یا دوره‌ای/گروهی) و صدور آنی کد روزانه</span>
-        <button class="btn btn-sm btn-soft" onclick="startVoiceBooking()">🎙️ رزرو با صدا (بدون تایپ)</button>
+        <span>➕ ثبت رزرو جدید (تکی و دوره‌ای پیشرفته با روز هفته، بازه روز ماه و بازه تاریخی)</span>
+        <button class="btn btn-sm btn-dark" onclick="startVoiceBooking()">🎙️ رزرو با صدا</button>
       </div>
       <form id="bookingForm" onsubmit="submitBooking(event)">
         <div class="form-grid">
-          <div class="field">
-            <label>انتخاب فضا *</label>
-            <select id="bkSpace" required onchange="updateBookingSpaceInfo()"></select>
-          </div>
-          <div class="field">
-            <label>واحد / بخش بیمارستان *</label>
-            <select id="bkUnit" required></select>
-          </div>
+          <div class="field"><label>انتخاب فضا *</label><select id="bkSpace" required onchange="updateBookingSpaceInfo()"></select></div>
+          <div class="field"><label>واحد / بخش بیمارستان *</label><select id="bkUnit" required></select></div>
         </div>
         <div class="info-banner" id="bkSpaceBanner">لطفاً فضا را انتخاب کنید.</div>
 
         <div class="form-grid">
-          <div class="field">
-            <label>نام رزروکننده و سمت *</label>
-            <input type="text" id="bkUser" required placeholder="مثلاً: دکتر کاظمی - آموزش پزشکی" />
-          </div>
-          <div class="field">
-            <label>شماره تماس (برای مشاهده فوری کد و مدیریت رزرو) *</label>
-            <input type="tel" id="bkPhone" required placeholder="0914xxxxxxx" />
-          </div>
+          <div class="field"><label>نام رزروکننده و سمت *</label><input type="text" id="bkUser" required placeholder="مثلاً: دکتر کاظمی - آموزش پزشکی" /></div>
+          <div class="field"><label>شماره تماس *</label><input type="tel" id="bkPhone" required placeholder="0914xxxxxxx" /></div>
           <div class="field">
             <label>گروه مراجعه‌کننده</label>
             <select id="bkGroup">
@@ -414,83 +535,80 @@
               <option value="جلسه مدیریتی / کمیسیون">جلسه مدیریتی / کمیسیون</option>
             </select>
           </div>
-          <div class="field">
-            <label>موضوع جلسه / کلاس *</label>
-            <input type="text" id="bkTitle" required placeholder="مثلاً: کارگاه آموزشی کنترل عفونت" />
-          </div>
+          <div class="field"><label>موضوع جلسه / کلاس *</label><input type="text" id="bkTitle" required placeholder="مثلاً: کارگاه آموزشی کنترل عفونت" /></div>
         </div>
 
         <div class="form-grid">
+          <div class="field"><label>تاریخ شروع (شمسی: YYYY/MM/DD) *</label><input type="text" id="bkDate" required placeholder="1405/09/17" /></div>
+          <div class="field"><label>ساعت شروع *</label><select id="bkStart" required></select></div>
+          <div class="field"><label>ساعت پایان *</label><select id="bkEnd" required></select></div>
           <div class="field">
-            <label>تاریخ شروع (شمسی: YYYY/MM/DD) *</label>
-            <input type="text" id="bkDate" required placeholder="1405/09/17" />
-          </div>
-          <div class="field">
-            <label>ساعت شروع *</label>
-            <select id="bkStart" required></select>
-          </div>
-          <div class="field">
-            <label>ساعت پایان *</label>
-            <select id="bkEnd" required></select>
-          </div>
-          <div class="field">
-            <label>نوع تکرار / رزرو دوره‌ای</label>
+            <label>الگوی رزرو (تکی یا دوره‌ای پیشرفته)</label>
             <select id="bkRepeat" onchange="toggleRepeatOptions()">
-              <option value="single">تک‌جلسه‌ای (عادی)</option>
-              <option value="weekly">هفتگی (رزرو دوره‌ای)</option>
-              <option value="daily">روزانه (چند روز متوالی)</option>
+              <option value="single">۱. تک‌جلسه‌ای (فقط تاریخ شروع)</option>
+              <option value="weekdays_range">۲. انتخاب روزهای هفته در بازه «از تاریخ تا تاریخ»</option>
+              <option value="month_days_range">۳. روزهای مشخص هر ماه (مثلاً ۷ تا ۱۰ هر ماه) در بازه تاریخی</option>
+              <option value="daily_range">۴. هر روز متوالی در بازه «از تاریخ تا تاریخ»</option>
             </select>
           </div>
         </div>
 
-        <div id="repeatExtraBox" style="display:none;" class="form-grid">
-          <div class="field">
-            <label>تعداد جلسات دوره‌ای (حداکثر ۲۴ جلسه)</label>
-            <input type="number" id="bkRepeatCount" value="4" min="2" max="24" />
+        <!-- ADVANCED RECURRING OPTIONS -->
+        <div id="repeatExtraBox" style="display:none; background:#e2e8f0; border:1.5px solid #94a3b8; border-radius:16px; padding:12px; margin-bottom:12px;">
+          <div class="form-grid">
+            <div class="field">
+              <label>تا تاریخ (پایان بازه رزرو دوره‌ای - شمسی) *</label>
+              <input type="text" id="bkEndDate" placeholder="مثلاً 1405/12/25" />
+            </div>
+            <div class="field" id="monthDaysBox" style="display:none;">
+              <label>بازه روزهای هر ماه (مثلاً از روز ۷ تا ۱۰ هر ماه)</label>
+              <div style="display:flex; gap:8px; align-items:center;">
+                <input type="number" id="bkMonthDayFrom" value="7" min="1" max="31" placeholder="از روز" />
+                <span>تا</span>
+                <input type="number" id="bkMonthDayTo" value="10" min="1" max="31" placeholder="تا روز" />
+              </div>
+            </div>
           </div>
-          <div class="info-banner" style="margin:0;">📅 در رزرو دوره‌ای، برای هر تاریخ کد روزانه مستقلِ همان تاریخ و همان فضا از ابتدا محاسبه و در اختیار شما قرار می‌گیرد؛ همچنین می‌توانید بعداً کل گروه یا تک‌تک جلسات را ویرایش/کنسل/حذف کنید.</div>
+
+          <div id="weekdaysBox" style="display:none; margin-top:6px;">
+            <label style="font-size:12px; font-weight:800; display:block; margin-bottom:6px;">روزهای هفته مورد نظر را تیک بزنید:</label>
+            <div class="weekday-pills">
+              <label class="wday-label"><input type="checkbox" value="6" class="wd-chk" checked /> شنبه</label>
+              <label class="wday-label"><input type="checkbox" value="0" class="wd-chk" /> یکشنبه</label>
+              <label class="wday-label"><input type="checkbox" value="1" class="wd-chk" checked /> دوشنبه</label>
+              <label class="wday-label"><input type="checkbox" value="2" class="wd-chk" /> سه‌شنبه</label>
+              <label class="wday-label"><input type="checkbox" value="3" class="wd-chk" checked /> چهارشنبه</label>
+              <label class="wday-label"><input type="checkbox" value="4" class="wd-chk" /> پنج‌شنبه</label>
+              <label class="wday-label"><input type="checkbox" value="5" class="wd-chk" /> جمعه</label>
+            </div>
+          </div>
+          <div class="sub-note" style="margin-top:8px; margin-bottom:0;">📅 سیستم تمام تاریخ‌های منطبق با الگوی بالا را از «تاریخ شروع» تا «تاریخ پایان» استخراج کرده، تداخل تک‌تک آن‌ها را بررسی می‌کند و برای هر روز کد ورود مستقل صادر می‌نماید.</div>
         </div>
 
         <div style="margin-top:10px;">
-          <label class="check-row">
-            <span>🧹 درخواست نظافت و ضدعفونی قبل از جلسه (ثبت خودکار در کارتابل خدمات)</span>
-            <input type="checkbox" id="bkCleanBefore" checked />
-          </label>
-          <label class="check-row">
-            <span>✨ درخواست نظافت و تحویل بعد از جلسه</span>
-            <input type="checkbox" id="bkCleanAfter" checked />
-          </label>
-          <label class="check-row">
-            <span>☕ درخواست پذیرایی و آبدارخانه</span>
-            <input type="checkbox" id="bkCatering" />
-          </label>
+          <label class="check-row"><span>🧹 درخواست نظافت و ضدعفونی قبل از جلسه</span><input type="checkbox" id="bkCleanBefore" checked /></label>
+          <label class="check-row"><span>✨ درخواست نظافت و تحویل بعد از جلسه</span><input type="checkbox" id="bkCleanAfter" checked /></label>
+          <label class="check-row"><span>☕ درخواست پذیرایی و آبدارخانه</span><input type="checkbox" id="bkCatering" /></label>
         </div>
 
-        <div class="field">
-          <label>توضیحات یا تجهیزات خاص (سمعی و بصری / تاسیسات)</label>
-          <textarea id="bkNotes" rows="2" placeholder="مثلاً: نیاز به میکروفون بی‌سیم و اتصال لپ‌تاپ به نمایشگر"></textarea>
-        </div>
-
-        <button type="submit" class="btn btn-primary" style="width:100%; padding:13px; font-size:15px;">✅ ثبت نهایی رزرو و دریافت فوری کد روزانه</button>
+        <div class="field"><label>توضیحات یا تجهیزات خاص</label><textarea id="bkNotes" rows="2" placeholder="توضیحات تکمیلی..."></textarea></div>
+        <button type="submit" class="btn btn-primary" style="width:100%; padding:13px; font-size:15px;">✅ ثبت نهایی رزرو و دریافت کد ورود / وضعیت کلید</button>
       </form>
     </div>
   </section>
 
-  <!-- TAB 4: MY BOOKINGS -->
+  <!-- TAB 5: MY BOOKINGS -->
   <section id="tab-mybookings" class="view-section">
     <div class="card">
-      <div class="card-title">🔑 رزروهای من، مشاهده فوری کد ورود، ویرایش، کنسل و حذف</div>
-      <div class="info-banner">✨ <b>دسترسی بی‌دغدغه:</b> کد روزانه هر فضا از همان لحظه ثبت رزرو برای خودِ رزروکننده در دسترس است (حتی اگر رزرو برای ماه‌ها یا یک سال آینده باشد) و برای عموم مخفی می‌ماند.</div>
+      <div class="card-title">🔑 رزروهای من، مشاهده فوری کد ورود / تحویل کلید، ویرایش، کنسل و حذف</div>
       <div class="form-grid">
-        <div class="field">
-          <label>شماره تماس یا کد رهگیری (برای نمایش رزروهای شما)</label>
-          <input type="text" id="mySearchQuery" oninput="renderMyBookings()" placeholder="مثلاً 0914 یا TRK-..." />
-        </div>
+        <div class="field"><label>شماره تماس یا کد رهگیری</label><input type="text" id="mySearchQuery" oninput="renderMyBookings()" placeholder="مثلاً 0914 یا TRK-..." /></div>
         <div class="field">
           <label>فیلتر وضعیت</label>
           <select id="myStatusFilter" onchange="renderMyBookings()">
             <option value="all">همه رزروها</option>
-            <option value="confirmed">فعال / تایید شده</option>
+            <option value="confirmed">تایید و فعال</option>
+            <option value="pending">در انتظار تایید ادمین</option>
             <option value="cancelled">کنسل شده</option>
           </select>
         </div>
@@ -499,282 +617,273 @@
     </div>
   </section>
 
-  <!-- TAB 5: DOOR KIOSK -->
-  <section id="tab-kiosk" class="view-section">
+  <!-- TAB 6: COMPREHENSIVE REPORTS & 4 CHART TYPES -->
+  <section id="tab-reports" class="view-section">
     <div class="card">
-      <div class="card-title">🚪 کیوسک کنترل درب و احراز دسترسی فضا</div>
-      <div class="sub-note">بررسی اعتبار کد روزانه فضا، کد رهگیری رزرو یا کد اضطراری ادمین همراه با ثبت خودکار در لاگ امنیتی.</div>
+      <div class="card-title">
+        <span>📊 گزارش‌های جامع مدیریتی (ساعتی، روزانه، هفتگی، ماهانه و سالانه) با ۴ نوع نمودار تحلیلی</span>
+        <button class="btn btn-sm btn-primary" onclick="exportReservationsCSV()">📥 خروجی CSV اکسل</button>
+      </div>
       <div class="form-grid">
         <div class="field">
-          <label>انتخاب فضا</label>
-          <select id="kioskSpace"></select>
+          <label>بازه زمانی گزارش</label>
+          <select id="repPeriod" onchange="renderReportsDashboard()">
+            <option value="hourly">ساعتی (ساعات شلوغی ۰۷:۰۰ تا ۲۰:۰۰)</option>
+            <option value="daily">روزانه (مقایسه روزهای هفته)</option>
+            <option value="weekly">هفتگی (روند هفته‌های ماه)</option>
+            <option value="monthly" selected>ماهانه (۱۲ ماه سال شمسی)</option>
+            <option value="yearly">سالانه (مقایسه سال‌های عملکردی)</option>
+          </select>
         </div>
         <div class="field">
-          <label>تاریخ (شمسی)</label>
-          <input type="text" id="kioskDate" />
+          <label>فیلتر فضا</label>
+          <select id="repSpaceFilter" onchange="renderReportsDashboard()"></select>
         </div>
         <div class="field">
-          <label>کد روزانه فضا، کد رهگیری یا کد اضطراری</label>
-          <input type="password" id="kioskCodeInput" placeholder="کد ۴ رقمی یا TRK-..." />
+          <label>فیلتر واحد بیمارستان</label>
+          <select id="repUnitFilter" onchange="renderReportsDashboard()"></select>
         </div>
       </div>
-      <button class="btn btn-primary" onclick="verifyDoorKiosk()">🔓 بررسی دسترسی درب</button>
-      <div id="kioskResult" style="margin-top:12px;"></div>
+
+      <div class="kpi-grid" id="repKpis"></div>
+
+      <!-- 4 CHART TYPES: BAR, PIE/DONUT, SCATTER/DOT, HEATMAP -->
+      <div class="charts-grid">
+        <div class="chart-box">
+          <div class="chart-title"><span>📊 ۱. نمودار میله‌ای (ساعات شلوغی و واحدهای فعال)</span><span class="badge b-blue">Bar Chart</span></div>
+          <div id="chartBarArea"></div>
+        </div>
+
+        <div class="chart-box">
+          <div class="chart-title"><span>🥧 ۲. نمودار دایره‌ای سهم فضاهای فعال</span><span class="badge b-green">Pie / Donut</span></div>
+          <div id="chartPieArea" style="display:flex; align-items:center; gap:14px; flex-wrap:wrap;"></div>
+        </div>
+
+        <div class="chart-box">
+          <div class="chart-title"><span>🔵 ۳. نمودار نقطه‌ای (پراکندگی رزروها بر حسب ساعت و ظرفیت)</span><span class="badge b-purple">Scatter / Dot</span></div>
+          <div id="chartScatterArea"></div>
+        </div>
+
+        <div class="chart-box">
+          <div class="chart-title"><span>🔥 ۴. نمودار حرارتی (تراکم رزرو روزهای هفته × ساعات)</span><span class="badge b-amber">Heatmap</span></div>
+          <div id="chartHeatmapArea"></div>
+        </div>
+      </div>
     </div>
   </section>
 
-  <!-- TAB 6: SERVICE & CLEANING TICKETS -->
+  <!-- TAB 7: SERVICE TICKETS -->
   <section id="tab-tickets" class="view-section">
     <div class="card">
-      <div class="card-title">🛠️ ثبت درخواست نظافت، پذیرایی، تجهیزات سمعی و بصری یا تاسیسات</div>
+      <div class="card-title">🛠️ کارتابل خدمات، نظافت، پذیرایی، سمعی و بصری و تاسیسات</div>
       <form onsubmit="createManualTicket(event)">
         <div class="form-grid">
+          <div class="field"><label>فضا</label><select id="tkSpace"></select></div>
           <div class="field">
-            <label>فضا</label>
-            <select id="tkSpace"></select>
-          </div>
-          <div class="field">
-            <label>نوع درخواست و نقش مسئول</label>
+            <label>نوع درخواست</label>
             <select id="tkType">
-              <option value="نظافت و ضدعفونی قبل/بعد از جلسه">نظافت و ضدعفونی قبل/بعد از جلسه (خدمات)</option>
+              <option value="نظافت و ضدعفونی">نظافت و ضدعفونی (خدمات)</option>
               <option value="پذیرایی و آبدارخانه">پذیرایی و آبدارخانه (خدمات)</option>
-              <option value="آماده‌سازی سمعی و بصری / کامپیوتر">آماده‌سازی سمعی و بصری / کامپیوتر</option>
-              <option value="خرابی تجهیزات یا تاسیسات / تهویه">خرابی تجهیزات یا تاسیسات / تهویه</option>
+              <option value="سمعی و بصری / کامپیوتر">سمعی و بصری / کامپیوتر</option>
+              <option value="تاسیسات / تهویه">تاسیسات / تهویه</option>
             </select>
           </div>
-          <div class="field">
-            <label>انتخاب فرد مسئول (قابل مدیریت از تنظیمات ادمین)</label>
-            <select id="tkAssignee"></select>
-          </div>
-          <div class="field">
-            <label>تاریخ و ساعت اجرا</label>
-            <input type="text" id="tkWhen" placeholder="مثلاً 1405/09/17 ساعت 09:00" />
-          </div>
+          <div class="field"><label>فرد مسئول</label><select id="tkAssignee"></select></div>
+          <div class="field"><label>تاریخ و ساعت</label><input type="text" id="tkWhen" /></div>
         </div>
-        <div class="field">
-          <label>شرح درخواست</label>
-          <input type="text" id="tkDesc" required placeholder="توضیحات دقیق برای مسئول مربوطه..." />
-        </div>
-        <button type="submit" class="btn btn-primary">📨 ثبت در کارتابل و ارسال یادآوری</button>
+        <div class="field"><label>شرح درخواست</label><input type="text" id="tkDesc" required placeholder="توضیحات..." /></div>
+        <button type="submit" class="btn btn-primary">📨 ثبت در کارتابل</button>
       </form>
     </div>
-
     <div class="card">
-      <div class="card-title">📋 آکاردئون پیگیری درخواست‌ها (پاسخ مسئول، یادآوری توسط ادمین و رزروکننده)</div>
+      <div class="card-title">📋 لیست پیگیری درخواست‌ها</div>
       <div id="ticketsList"></div>
     </div>
   </section>
 
-  <!-- TAB 7: ADMIN PANEL (ACCORDION SUITE) -->
+  <!-- TAB 8: ADMIN PANEL -->
   <section id="tab-admin" class="view-section">
     <div id="adminLockedNotice" class="card">
       <div class="card-title">🔒 پنل مدیریت ادمین قفل است</div>
-      <p class="sub-note">برای دسترسی به جدول محرمانه کدهای روزانه، مدیریت فضاها، نفرات، کنسلی/ویرایش گروهی و تکی رزروها، کد اضطراری، همگام‌سازی ابری و تنظیمات زنده وارد شوید.</p>
-      <button class="btn btn-primary" onclick="openAdminGate()">🔐 ورود به پنل ادمین</button>
+      <p class="sub-note">برای مدیریت فضاها (ویرایش، حذف، کلیددار یا کد دار کردن، رزرو مستقیم یا تایید ادمین، عمومی یا خصوصی کردن، فعال/غیرفعال‌سازی)، تایید رزروهای در انتظار، تنظیمات هشدار صوتی و چشمک پایان جلسه وارد شوید.</p>
+      <button class="btn btn-primary" onclick="openAdminGate()">🔐 ورود به پنل ادمین (رمز پیش‌فرض: 1234)</button>
     </div>
 
     <div id="adminUnlockedArea" style="display:none;">
       <div class="info-banner" id="adminStatusBanner"></div>
 
-      <!-- Accordion 0: Secret Daily Codes -->
+      <!-- ACC 1: FULL SPACE MANAGEMENT (EDIT, DELETE, KEY vs CODE, DIRECT vs ADMIN APPROVAL, PUBLIC vs PRIVATE, ACTIVE/INACTIVE) -->
       <details class="acc" open>
-        <summary>🔐 جدول محرمانه کدهای روزانه فعال فضاها و کد اضطراری (مخصوص ادمین) <span>▼</span></summary>
-        <div class="acc-body">
-          <div class="form-grid">
-            <div class="field">
-              <label>تاریخ مشاهده کدها (شمسی)</label>
-              <input type="text" id="adminCodeDate" onchange="renderAdminSecretCodes()" />
-            </div>
-            <div class="field">
-              <label>تست استعلام کد تاریخ آینده (مثلاً 1405/12/19)</label>
-              <input type="text" id="adminFutureTestDate" value="1405/12/19" onchange="renderAdminSecretCodes()" />
-            </div>
-          </div>
-          <div class="table-wrap" id="adminSecretCodesTable"></div>
-        </div>
-      </details>
-
-      <!-- Accordion 1: Spaces -->
-      <details class="acc">
-        <summary>۱. مدیریت فضاها، ظرفیت، تجهیزات و نحوه رزرو <span>▼</span></summary>
+        <summary>۱. مدیریت کامل فضاها (ویرایش، حذف، کلیددار / کد دار، رزرو مستقیم / تایید ادمین، عمومی / خصوصی، فعال / غیرفعال) <span>▼</span></summary>
         <div class="acc-body">
           <div class="form-grid">
             <div class="field"><label>نام فضای جدید</label><input type="text" id="newSpaceName" placeholder="مثلاً: سالن کنفرانس ۲" /></div>
-            <div class="field"><label>آدرس / موقعیت</label><input type="text" id="newSpaceLoc" placeholder="ساختمان اداری، طبقه دوم" /></div>
+            <div class="field"><label>آدرس / بلوک</label><input type="text" id="newSpaceLoc" placeholder="ساختمان اداری، طبقه دوم" /></div>
             <div class="field"><label>ظرفیت (نفر)</label><input type="number" id="newSpaceCap" value="30" /></div>
-            <div class="field"><label>تجهیزات (با ویرگول جدا کنید)</label><input type="text" id="newSpaceEquip" value="تلویزیون, وایت‌برد, اینترنت" /></div>
+            <div class="field"><label>تجهیزات (با ویرگول)</label><input type="text" id="newSpaceEquip" value="تلویزیون, وایت‌برد, اینترنت" /></div>
+            <div class="field">
+              <label>نحوه دسترسی درب</label>
+              <select id="newSpaceAccessType">
+                <option value="code">کد ورود روزانه هوشمند (Code)</option>
+                <option value="key">کلیددار فیزیکی (تحویل از نگهبانی/اداری)</option>
+              </select>
+            </div>
+            <div class="field">
+              <label>نحوه تایید رزرو</label>
+              <select id="newSpaceBookingMode">
+                <option value="direct">رزرو مستقیم و آنی (Direct)</option>
+                <option value="approval">نیازمند تایید ادمین (Admin Approval)</option>
+              </select>
+            </div>
+            <div class="field">
+              <label>سطح دسترسی فضا</label>
+              <select id="newSpaceVisibility">
+                <option value="public">عمومی (قابل مشاهده و رزرو همه)</option>
+                <option value="private">خصوصی / VIP (مخصوص واحدها و ادمین)</option>
+              </select>
+            </div>
           </div>
           <button class="btn btn-primary btn-sm" onclick="addNewSpace()">➕ افزودن فضای جدید</button>
           <div class="table-wrap" style="margin-top:12px;" id="adminSpacesTable"></div>
         </div>
       </details>
 
-      <!-- Accordion 2: Staff & Roles -->
+      <!-- ACC 2: SECRET DAILY CODES -->
       <details class="acc">
-        <summary>۲. مدیریت نفرات و نقش‌ها (ادمین، خدمات و نظافت، سمعی و بصری، تاسیساتی) <span>▼</span></summary>
+        <summary>۲. جدول محرمانه کدهای روزانه فضاها و وضعیت کلیدها <span>▼</span></summary>
         <div class="acc-body">
           <div class="form-grid">
-            <div class="field"><label>نام و نام خانوادگی / عنوان</label><input type="text" id="newStaffName" placeholder="مثلاً: آقای رضایی" /></div>
-            <div class="field">
-              <label>نقش عملیاتی</label>
-              <select id="newStaffRole">
-                <option value="مسئول خدمات و نظافت">مسئول خدمات و نظافت</option>
-                <option value="مسئول سمعی و بصری">مسئول سمعی و بصری</option>
-                <option value="مسئول تاسیسات">مسئول تاسیسات</option>
-                <option value="ادمین هماهنگی">ادمین هماهنگی</option>
-              </select>
-            </div>
-            <div class="field"><label>داخلی / شماره تماس</label><input type="text" id="newStaffExt" placeholder="داخلی ۲۲۰" /></div>
+            <div class="field"><label>تاریخ مشاهده کدها (شمسی)</label><input type="text" id="adminCodeDate" onchange="renderAdminSecretCodes()" /></div>
+            <div class="field"><label>تاریخ آینده جهت تست</label><input type="text" id="adminFutureTestDate" value="1405/12/19" onchange="renderAdminSecretCodes()" /></div>
           </div>
-          <button class="btn btn-primary btn-sm" onclick="addStaffMember()">➕ افزودن نفر به لیست مسئولین</button>
-          <div class="table-wrap" style="margin-top:12px;" id="adminStaffTable"></div>
+          <div class="table-wrap" id="adminSecretCodesTable"></div>
         </div>
       </details>
 
-      <!-- Accordion 3: Units & Blackouts -->
+      <!-- ACC 3: ALL RESERVATIONS + PENDING APPROVALS -->
       <details class="acc">
-        <summary>۳. مدیریت واحدها و بخش‌های بیمارستان + تقویم روزهای تعطیل / مسدود <span>▼</span></summary>
+        <summary>۳. مدیریت رزروها و تایید درخواست‌های در انتظار ادمین (ویرایش، تایید، کنسلی، حذف) <span>▼</span></summary>
+        <div class="acc-body">
+          <div id="adminAllReservationsList"></div>
+        </div>
+      </details>
+
+      <!-- ACC 4: END-OF-SESSION AUDIO, FLASHING, WELCOME SCREEN & LIVE BRANDING SETTINGS -->
+      <details class="acc" open>
+        <summary>۴. تنظیمات هشدار پایان جلسه (انتخاب آهنگ/صوت، روشن/خاموش، چشمک صفحه گوشی/کامپیوتر)، صفحه ورودی و برندینگ <span>▼</span></summary>
         <div class="acc-body">
           <div class="form-grid">
-            <div class="field"><label>افزودن واحد / بخش جدید</label><input type="text" id="newUnitName" placeholder="مثلاً: بخش رادیولوژی" /></div>
-            <div class="field" style="justify-content:flex-end;"><button class="btn btn-primary btn-sm" onclick="addUnit()">➕ ثبت واحد</button></div>
+            <div class="field">
+              <label>آهنگ / صدای هشدار پایان جلسه یا کلاس</label>
+              <select id="setAlertTone">
+                <option value="hospital_chime">۱. زنگ ملایم بیمارستانی (Hospital Soft Chime)</option>
+                <option value="bell_triple">۲. زنگ کلاس سه‌مرحله‌ای (Triple Class Bell)</option>
+                <option value="urgent_beep">۳. بوق هشدار فوری اتمام زمان (Urgent Beep)</option>
+                <option value="melody_calm">۴. ملودی آرام پایان جلسه (Calm Outro Melody)</option>
+              </select>
+            </div>
+            <div class="field">
+              <label>وضعیت پخش صوت هشدار پایان زمان</label>
+              <select id="setAlertSoundEnabled">
+                <option value="on">روشن (پخش خودکار در پایان جلسه)</option>
+                <option value="off">خاموش (بی‌صدا)</option>
+              </select>
+            </div>
+            <div class="field">
+              <label>چشمک زدن صفحه گوشی و کامپیوتر در اتمام زمان</label>
+              <select id="setAlertFlashEnabled">
+                <option value="on">روشن (چشمک هشدار بصری صفحه)</option>
+                <option value="off">خاموش</option>
+              </select>
+            </div>
+            <div class="field">
+              <label>لرزش گوشی (Vibration) در اتمام زمان</label>
+              <select id="setAlertVibrateEnabled">
+                <option value="on">روشن</option>
+                <option value="off">خاموش</option>
+              </select>
+            </div>
+            <div class="field">
+              <label>نمایش صفحه خوش‌آمدگویی (Splash Screen) هنگام باز کردن سایت</label>
+              <select id="setShowWelcome">
+                <option value="on">روشن (نمایش صفحه ورودی شکیل)</option>
+                <option value="off">خاموش (ورود مستقیم به داشبورد)</option>
+              </select>
+            </div>
+            <div class="field"><label>نام سازمان / عنوان هدر</label><input type="text" id="setOrgName" /></div>
+            <div class="field"><label>پیام روز / نوار اعلانات</label><input type="text" id="setTicker" /></div>
+            <div class="field">
+              <label>تم رنگی هدر</label>
+              <select id="setTheme">
+                <option value="emerald">زمردی بیمارستان مردانی</option>
+                <option value="ocean">آبی اقیانوسی</option>
+                <option value="royal">سرمه‌ای مدیریتی</option>
+                <option value="crimson">زرشکی مناسبتی</option>
+                <option value="gold">طلایی-سبز اعیاد</option>
+              </select>
+            </div>
+            <div class="field"><label>بافر نظافت بین جلسات (دقیقه)</label><input type="number" id="setBufferMin" min="0" max="120" /></div>
+            <div class="field"><label>کد اضطراری فضاها</label><input type="text" id="setEmergencyCode" /></div>
+            <div class="field"><label>رمز ورود پنل ادمین</label><input type="text" id="setAdminPass" /></div>
+            <div class="field"><label>آدرس Endpoint ابری (اختیاری)</label><input type="text" id="setCloudUrl" placeholder="https://api.jsonbin.io/v3/b/..." /></div>
+            <div class="field"><label>کلید API ابری</label><input type="password" id="setCloudKey" /></div>
           </div>
-          <div id="adminUnitsList" style="margin-bottom:14px;"></div>
-          <hr style="border:none; border-top:1px solid var(--border); margin:12px 0;" />
+          <div style="display:flex; gap:8px; flex-wrap:wrap; margin-top:8px;">
+            <button class="btn btn-primary" onclick="saveAdminSettings()">💾 ذخیره و اعمال فوری تنظیمات</button>
+            <button class="btn btn-warn" onclick="triggerEndOfSessionAlert(true)">🚨 تست زنده آهنگ + چشمک صفحه اکنون</button>
+          </div>
+        </div>
+      </details>
+
+      <!-- ACC 5: STAFF, UNITS & BLACKOUTS -->
+      <details class="acc">
+        <summary>۵. مدیریت نفرات، نقش‌ها، واحدها و روزهای مسدود <span>▼</span></summary>
+        <div class="acc-body">
           <div class="form-grid">
-            <div class="field"><label>تاریخ مسدود / تعطیل (شمسی)</label><input type="text" id="newBlackoutDate" placeholder="1405/09/25" /></div>
-            <div class="field"><label>علت مسدودسازی</label><input type="text" id="newBlackoutReason" placeholder="تعطیل رسمی / ضدعفونی عمومی" /></div>
+            <div class="field"><label>نام فرد مسئول</label><input type="text" id="newStaffName" /></div>
+            <div class="field"><label>نقش</label><select id="newStaffRole"><option value="مسئول خدمات و نظافت">مسئول خدمات و نظافت</option><option value="مسئول سمعی و بصری">مسئول سمعی و بصری</option><option value="مسئول تاسیسات">مسئول تاسیسات</option><option value="ادمین هماهنگی">ادمین هماهنگی</option></select></div>
+            <div class="field"><label>داخلی</label><input type="text" id="newStaffExt" /></div>
+          </div>
+          <button class="btn btn-primary btn-sm" onclick="addStaffMember()">➕ افزودن نفر</button>
+          <div class="table-wrap" style="margin-top:10px;" id="adminStaffTable"></div>
+          <hr style="margin:12px 0;" />
+          <div class="form-grid">
+            <div class="field"><label>تاریخ مسدود (شمسی)</label><input type="text" id="newBlackoutDate" placeholder="1405/09/25" /></div>
+            <div class="field"><label>علت</label><input type="text" id="newBlackoutReason" /></div>
             <div class="field" style="justify-content:flex-end;"><button class="btn btn-danger btn-sm" onclick="addBlackoutDate()">⛔ مسدود کردن تاریخ</button></div>
           </div>
           <div id="adminBlackoutList"></div>
         </div>
       </details>
 
-      <!-- Accordion 4: All Reservations -->
+      <!-- ACC 6: BACKUP & AUDIT LOGS -->
       <details class="acc">
-        <summary>۴. مدیریت جامع رزروهای تکی و گروهی (ویرایش، کنسل کردن، حذف و خروجی CSV) <span>▼</span></summary>
+        <summary>۶. پشتیبان‌گیری مستقل JSON و لاگ امنیتی <span>▼</span></summary>
         <div class="acc-body">
-          <div style="display:flex; gap:8px; flex-wrap:wrap; margin-bottom:12px;">
-            <button class="btn btn-sm btn-soft" onclick="exportReservationsCSV()">📥 دانلود خروجی CSV اکسل</button>
-            <button class="btn btn-sm btn-warn" onclick="runLiveSimulator()">🧪 اجرای شبیه‌ساز زنده رزرو</button>
-          </div>
-          <div id="adminAllReservationsList"></div>
-        </div>
-      </details>
-
-      <!-- Accordion 5: Live Settings, Theme, Occasion, Sound, Security & Cloud -->
-      <details class="acc">
-        <summary>۵. رمز ادمین، کد اضطراری، همگام‌سازی ابری، رنگ هدر، مناسبت، صوت و بافر <span>▼</span></summary>
-        <div class="acc-body">
-          <div class="form-grid">
-            <div class="field"><label>نام سازمان / عنوان هدر زنده</label><input type="text" id="setOrgName" /></div>
-            <div class="field"><label>پیام روز / نوار اعلانات زنده</label><input type="text" id="setTicker" /></div>
-            <div class="field">
-              <label>تم و رنگ هدر زنده</label>
-              <select id="setTheme">
-                <option value="emerald">زمردی بیمارستان مردانی (پیش‌فرض)</option>
-                <option value="ocean">آبی اقیانوسی مدرن</option>
-                <option value="royal">سرمه‌ای مدیریتی</option>
-                <option value="crimson">زرشکی مناسبتی</option>
-                <option value="gold">طلایی-سبز ویژه اعیاد</option>
-              </select>
-            </div>
-            <div class="field">
-              <label>برچسب مناسبت / فصل زنده</label>
-              <select id="setOccasion">
-                <option value="عادی">حالت عادی سازمانی</option>
-                <option value="آذر و زمستان">فصل آذر و زمستان</option>
-                <option value="اعیاد و مناسبت‌های ویژه">اعیاد و مناسبت‌های ویژه</option>
-                <option value="آماده‌سازی کمیسیون و ارزیابی">آماده‌سازی کمیسیون و ارزیابی</option>
-              </select>
-            </div>
-            <div class="field"><label>بافر نظافت بین جلسات (دقیقه)</label><input type="number" id="setBufferMin" min="0" max="120" /></div>
-            <div class="field"><label>کد اضطراری ثابت فضاها (قابل تغییر توسط ادمین)</label><input type="text" id="setEmergencyCode" /></div>
-            <div class="field"><label>رمز ورود پنل ادمین (تغییر دوره‌ای)</label><input type="text" id="setAdminPass" /></div>
-            <div class="field"><label>بذر امنیتی کدهای روزانه (Secret Salt)</label><input type="text" id="setCodeSalt" /></div>
-            <div class="field">
-              <label>آهنگ / صدای محیط و هشدار پایان جلسه</label>
-              <select id="setSoundProfile">
-                <option value="calm">آرامش‌بخش بیمارستانی + زنگ پایان ملایم</option>
-                <option value="chime">فقط زنگ هشدار پایان جلسه</option>
-                <option value="silent">بی‌صدا</option>
-              </select>
-            </div>
-          </div>
-
-          <hr style="border:none; border-top:1px solid var(--border); margin:12px 0;" />
-          <div style="font-weight:800; font-size:13px; margin-bottom:8px;">☁️ تنظیمات اتصال به سرور / فضای ابری (همگام‌سازی زنده بین تمام دستگاه‌ها)</div>
-          <div class="form-grid">
-            <div class="field"><label>آدرس Endpoint ابری / سرور (اختیاری - مثل JSONBin یا API اختصاصی)</label><input type="text" id="setCloudUrl" placeholder="https://api.jsonbin.io/v3/b/YOUR_BIN_ID" /></div>
-            <div class="field"><label>کلید دسترسی API (X-Master-Key / Bearer Token)</label><input type="password" id="setCloudKey" placeholder="کلید امنیتی سرور..." /></div>
-          </div>
-          <button class="btn btn-primary" onclick="saveAdminSettings()">💾 ذخیره و اعمال فوری تنظیمات زنده</button>
-        </div>
-      </details>
-
-      <!-- Accordion 6: Analytics -->
-      <details class="acc">
-        <summary>۶. گزارش‌های تحلیلی مدیر (بهره‌وری فضاها، ساعات پیک و وضعیت تیکت‌ها) <span>▼</span></summary>
-        <div class="acc-body" id="adminAnalyticsArea"></div>
-      </details>
-
-      <!-- Accordion 7: Audit Logs & Auto Backup -->
-      <details class="acc">
-        <summary>۷. امنیت، لاگ رویدادها و پشتیبان‌گیری خودکار و مستقل (Auto-Backup & Restore) <span>▼</span></summary>
-        <div class="acc-body">
-          <div style="display:flex; gap:8px; flex-wrap:wrap; margin-bottom:12px;">
-            <button class="btn btn-sm btn-primary" onclick="runAutoBackup(true)">💾 ایجاد اسنپ‌شات پشتیبان اکنون</button>
-            <button class="btn btn-sm btn-soft" onclick="document.getElementById('restoreFile').click()">📂 بازیابی دیتابیس از فایل JSON</button>
+          <div style="display:flex; gap:8px; flex-wrap:wrap; margin-bottom:10px;">
+            <button class="btn btn-sm btn-primary" onclick="runAutoBackup(true)">💾 دانلود فایل پشتیبان JSON</button>
+            <button class="btn btn-sm btn-soft" onclick="document.getElementById('restoreFile').click()">📂 بازیابی از JSON</button>
             <input type="file" id="restoreFile" accept=".json" style="display:none;" onchange="restoreFromJSON(event)" />
           </div>
-          <div id="backupSnapshotsList" style="margin-bottom:14px;"></div>
           <div class="table-wrap" id="auditLogsTable"></div>
         </div>
       </details>
     </div>
   </section>
-
-  <!-- TAB 8: COMMISSION TECHNICAL ARCHITECTURE & DEFENSE -->
-  <section id="tab-commission" class="view-section">
-    <div class="card">
-      <div class="card-title">🏛️ مستند معماری دیتابیس و دفاعیه فنی برای ارائه در کمیسیون IT و مدیریت</div>
-      <div class="defense-box">
-        <b>پاسخ قاطع به ایرادهای احتمالی کارشناسان IT و مخالفین:</b><br/>
-        ۱. <b>«این فقط یک فرم ساده است و دیتابیس ندارد»:</b> سامانه دارای مدل داده ساختاریافته و مرتبط برای فضاها، رزروها و سری‌های دوره‌ای، کارتابل خدمات/نظافت، نفرات و نقش‌ها، تقویم مسدودسازی، لاگ رویدادها، اسنپ‌شات خودکار پشتیبان، خروجی/بازیابی JSON و CSV و اتصال ابری چنددستگاهی است.<br/>
-        ۲. <b>«در رزروهای دوره‌ای یا رزرو از ماه‌ها/یک سال قبل کدها به هم می‌ریزد»:</b> کد هر فضا در هر روز شمسی طبق الگوریتم قطعی محاسبه می‌شود؛ بنابراین برای ۱۹ اسفند در کلاس ۲ چه امروز رزرو شود و چه یک سال قبل، کد همان روز و همان فضا همیشه ثابت و یکتا می‌ماند و روز بعد تغییر می‌کند.<br/>
-        ۳. <b>«اگر کد لو برود یا رزرو تغییر/کنسل شود چه؟»:</b> کدها برای عموم مخفی (`****`) هستند و فقط برای رزروکننده و ادمین نمایش داده می‌شوند؛ کد اضطراری و رمز ادمین از تنظیمات قابل تغییرند؛ و هر ویرایش یا کنسلی (چه کل گروه چه تک‌جلسه) تایم‌لاین را فوراً آزاد و تیکت‌های خدمات را به‌طور خودکار هماهنگ می‌کند.
-      </div>
-      <div class="table-wrap">
-        <table>
-          <thead>
-            <tr>
-              <th>موجودیت / ماژول</th>
-              <th>کلید و ارتباط داده‌ای</th>
-              <th>تضمین مهندسی و عملیاتی</th>
-            </tr>
-          </thead>
-          <tbody>
-            <tr><td><code>spaces</code></td><td><code>space_id</code> (PK)</td><td>مدیریت مستقل ظرفیت، آدرس، تجهیزات و وضعیت فعال/غیرفعال هر فضا</td></tr>
-            <tr><td><code>daily_codes</code></td><td><code>(space_id, jalali_date)</code></td><td>تولید قطعی کد یکتا برای هر فضا در هر روز؛ ثابت برای رزروهای امروز تا یک سال آینده و مخفی از عموم</td></tr>
-            <tr><td><code>reservation_series</code></td><td><code>series_id</code> (PK)</td><td>مدیریت یکپارچه رزروهای دوره‌ای/گروهی با امکان ویرایش یا کنسلی کل گروه یا تک‌جلسات</td></tr>
-            <tr><td><code>reservations</code></td><td><code>res_id</code>, <code>series_id</code> (FK), <code>space_id</code> (FK)</td><td>کنترل تداخل زمانی با احتساب بافر نظافت، کنسلی ادمین/کاربر و نمایش آنی کد به رزروکننده</td></tr>
-            <tr><td><code>service_tickets</code></td><td><code>ticket_id</code>, <code>res_id</code> (FK), <code>staff_id</code> (FK)</td><td>چرخه پیگیری نظافت، پذیرایی، سمعی و بصری و تاسیسات با اتصال خودکار به تغییر/کنسلی رزرو</td></tr>
-            <tr><td><code>staff_roles</code></td><td><code>staff_id</code> (PK)</td><td>افزودن/حذف پویای نفرات در نقش‌های ادمین، خدمات، تاسیسات و سمعی و بصری از پنل ادمین</td></tr>
-            <tr><td><code>audit_logs &amp; backups</code></td><td><code>log_id</code>, <code>snapshot_id</code></td><td>ثبت تمام عملیات حساس، اسنپ‌شات خودکار پشتیبان و همگام‌سازی ابری بین دستگاه‌ها</td></tr>
-          </tbody>
-        </table>
-      </div>
-    </div>
-  </section>
 </div>
 
-<!-- EDIT / GROUP ACTION MODAL -->
+<!-- SPACE EDIT MODAL (ADMIN) -->
+<div class="modal-backdrop" id="spaceEditModal">
+  <div class="modal-card">
+    <div class="card-title"><span>✏️ ویرایش کامل مشخصات و قوانین فضا</span><button class="btn btn-sm btn-soft" onclick="document.getElementById('spaceEditModal').classList.remove('open')">✕</button></div>
+    <div id="spaceEditModalBody"></div>
+  </div>
+</div>
+
+<!-- RESERVATION EDIT MODAL -->
 <div class="modal-backdrop" id="editModal">
   <div class="modal-card">
-    <div class="card-title">
-      <span id="modalTitle">✏️ ویرایش رزرو</span>
-      <button class="btn btn-sm btn-soft" onclick="closeModal()">✕</button>
-    </div>
+    <div class="card-title"><span id="modalTitle">✏️ ویرایش رزرو</span><button class="btn btn-sm btn-soft" onclick="closeModal()">✕</button></div>
     <div id="modalBody"></div>
   </div>
 </div>
@@ -782,37 +891,24 @@
 <!-- ADMIN LOGIN MODAL -->
 <div class="modal-backdrop" id="adminLoginModal">
   <div class="modal-card" style="max-width:400px;">
-    <div class="card-title">
-      <span>🔐 احراز هویت ادمین سامانه</span>
-      <button class="btn btn-sm btn-soft" onclick="document.getElementById('adminLoginModal').classList.remove('open')">✕</button>
-    </div>
-    <div class="field">
-      <label>رمز عبور ادمین (پیش‌فرض اولیه: 1234)</label>
-      <input type="password" id="adminPassInput" placeholder="رمز ادمین را وارد کنید..." onkeydown="if(event.key==='Enter') verifyAdminLogin()" />
-    </div>
+    <div class="card-title"><span>🔐 احراز هویت ادمین سامانه</span><button class="btn btn-sm btn-soft" onclick="document.getElementById('adminLoginModal').classList.remove('open')">✕</button></div>
+    <div class="field"><label>رمز عبور ادمین (پیش‌فرض: 1234)</label><input type="password" id="adminPassInput" placeholder="رمز ادمین..." onkeydown="if(event.key==='Enter') verifyAdminLogin()" /></div>
     <button class="btn btn-primary" style="width:100%;" onclick="verifyAdminLogin()">ورود به پنل مدیریت</button>
   </div>
 </div>
 
-
 <!-- BOOKING SUCCESS MODAL -->
 <div class="modal-backdrop" id="bookingSuccessModal">
   <div class="modal-card">
-    <div class="card-title">
-      <span>✅ رزرو با موفقیت ثبت شد</span>
-      <button class="btn btn-sm btn-soft" onclick="document.getElementById('bookingSuccessModal').classList.remove('open')">✕</button>
-    </div>
+    <div class="card-title"><span>✅ نتیجه ثبت رزرو</span><button class="btn btn-sm btn-soft" onclick="document.getElementById('bookingSuccessModal').classList.remove('open')">✕</button></div>
     <div id="bookingSuccessBody"></div>
   </div>
 </div>
 
-<!-- CONFLICT & ALTERNATIVE SUGGESTIONS MODAL -->
+<!-- CONFLICT & SUGGESTIONS MODAL -->
 <div class="modal-backdrop" id="conflictModal">
   <div class="modal-card">
-    <div class="card-title">
-      <span>⚠️ تداخل زمانی و پیشنهاد جایگزین هوشمند</span>
-      <button class="btn btn-sm btn-soft" onclick="document.getElementById('conflictModal').classList.remove('open')">✕</button>
-    </div>
+    <div class="card-title"><span>⚠️ تداخل زمانی و پیشنهاد جایگزین</span><button class="btn btn-sm btn-soft" onclick="document.getElementById('conflictModal').classList.remove('open')">✕</button></div>
     <div id="conflictModalBody"></div>
   </div>
 </div>
@@ -820,29 +916,32 @@
 <div class="toast" id="toastBox"></div>
 
 <script>
-// ==================== 1. RELATIONAL DATABASE STATE ====================
-const DB_KEY = 'MARDANI_SMARTSPACE_OS_V5_3_FINAL';
-const BACKUP_KEY = 'MARDANI_SMARTSPACE_BACKUPS_V5_3_FINAL';
+const DB_KEY = 'MARDANI_SMARTSPACE_OS_V6_0_ENTERPRISE';
+const BACKUP_KEY = 'MARDANI_SMARTSPACE_BACKUPS_V6_0';
 
 const defaultDB = {
   settings: {
     orgName: 'بیمارستان کودکان مردانی آذری تبریز — سامانه هوشمند فضاها',
-    ticker: '📢 پیام روز: کدهای ورود هر فضا روزانه و اختصاصی هستند؛ رزروکننده از لحظه ثبت رزرو کد خود را مشاهده می‌کند.',
+    ticker: '📢 پیام روز: کدهای ورود هر فضا روزانه و اختصاصی هستند؛ وضعیت فضاها به صورت زنده روی تابلو و نقشه رصد می‌شود.',
     theme: 'emerald',
-    occasion: 'آماده‌سازی کمیسیون و ارزیابی',
+    occasion: 'عادی',
     bufferMin: 30,
     emergencyCode: '8799',
     adminPass: '1234',
     codeSalt: 'MARDANI-OS-2026',
-    soundProfile: 'calm',
+    alertTone: 'hospital_chime',
+    alertSoundEnabled: 'on',
+    alertFlashEnabled: 'on',
+    alertVibrateEnabled: 'on',
+    showWelcome: 'on',
     cloudUrl: '',
     cloudKey: ''
   },
   spaces: [
-    { id: 'SP-1', name: 'کلاس آموزشی ۱', location: 'ساختمان آموزش، طبقه اول، راهروی شرقی', capacity: 60, equipment: ['کامپیوتر', 'تلویزیون', 'وایت‌برد', 'اینترنت'], active: true },
-    { id: 'SP-2', name: 'کلاس آموزشی ۲', location: 'ساختمان آموزش، طبقه اول، راهروی غربی', capacity: 25, equipment: ['تلویزیون', 'وایت‌برد', 'اینترنت'], active: true },
-    { id: 'SP-3', name: 'سالن جلسات و کمیسیون ریاست', location: 'ساختمان اداری، طبقه دوم', capacity: 35, equipment: ['کامپیوتر', 'تلویزیون', 'سیستم صوتی', 'اینترنت'], active: true },
-    { id: 'SP-4', name: 'اتاق هماهنگی و مهمانان شهرستانی', location: 'بلوک مرکزی، همکف', capacity: 15, equipment: ['وایت‌برد', 'اینترنت'], active: true }
+    { id: 'SP-1', name: 'کلاس آموزشی ۱', location: 'ساختمان آموزش، طبقه اول، بلوک شرقی', capacity: 60, equipment: ['کامپیوتر', 'تلویزیون', 'وایت‌برد', 'اینترنت'], active: true, accessType: 'code', bookingMode: 'direct', visibility: 'public', mapX: 28, mapY: 36 },
+    { id: 'SP-2', name: 'کلاس آموزشی ۲', location: 'ساختمان آموزش، طبقه اول، بلوک غربی', capacity: 25, equipment: ['تلویزیون', 'وایت‌برد', 'اینترنت'], active: true, accessType: 'code', bookingMode: 'direct', visibility: 'public', mapX: 68, mapY: 34 },
+    { id: 'SP-3', name: 'سالن جلسات و کمیسیون ریاست', location: 'ساختمان اداری، طبقه دوم', capacity: 35, equipment: ['کامپیوتر', 'تلویزیون', 'سیستم صوتی', 'اینترنت'], active: true, accessType: 'key', bookingMode: 'approval', visibility: 'private', mapX: 50, mapY: 66 },
+    { id: 'SP-4', name: 'اتاق هماهنگی و مهمانان شهرستانی', location: 'بلوک مرکزی، همکف', capacity: 15, equipment: ['وایت‌برد', 'اینترنت'], active: true, accessType: 'code', bookingMode: 'direct', visibility: 'public', mapX: 24, mapY: 72 }
   ],
   staff: [
     { id: 'ST-1', name: 'مسئول خدمات و نظافت شیفت', role: 'مسئول خدمات و نظافت', ext: 'داخلی ۲۲۰' },
@@ -851,9 +950,7 @@ const defaultDB = {
     { id: 'ST-4', name: 'ادمین هماهنگی فضاها', role: 'ادمین هماهنگی', ext: 'داخلی ۱۱۰' }
   ],
   units: ['آموزش پزشکی', 'مدیریت و ریاست', 'بخش رادیولوژی', 'دفتر پرستاری', 'کادر درمان / داخلی', 'مهمانان شهرستانی'],
-  blackouts: [
-    { date: '1405/09/29', reason: 'تعطیل رسمی و ضدعفونی جامع' }
-  ],
+  blackouts: [{ date: '1405/09/29', reason: 'تعطیل رسمی و ضدعفونی جامع' }],
   reservations: [],
   tickets: [],
   logs: []
@@ -864,6 +961,8 @@ let isAdmin = false;
 let audioCtx = null;
 let ambientPlaying = false;
 let ambientTimer = null;
+let mapMode = 'satellite';
+let lastAlertMinuteKey = '';
 
 function loadDB() {
   try {
@@ -874,7 +973,12 @@ function loadDB() {
       localStorage.setItem(DB_KEY, JSON.stringify(seeded));
       return seeded;
     }
-    return JSON.parse(raw);
+    const parsed = JSON.parse(raw);
+    parsed.settings = Object.assign({}, defaultDB.settings, parsed.settings || {});
+    parsed.spaces = (parsed.spaces || defaultDB.spaces).map((s, idx) => Object.assign({
+      accessType: 'code', bookingMode: 'direct', visibility: 'public', mapX: 25 + idx * 18, mapY: 40 + (idx % 2) * 28
+    }, s));
+    return parsed;
   } catch (e) {
     return JSON.parse(JSON.stringify(defaultDB));
   }
@@ -882,63 +986,19 @@ function loadDB() {
 
 function seedInitialSampleData(targetDB) {
   const today = getTodayJalali();
-  const res1 = {
-    id: 'TRK-6530',
-    seriesId: 'SER-1001',
-    spaceId: 'SP-1',
-    unit: 'آموزش پزشکی',
-    user: 'دکتر کاظمی - آموزش پزشکی',
-    phone: '09141234567',
-    group: 'آموزش پزشکی / کلاس',
-    title: 'کارگاه آموزشی ایمنی بیمار',
-    date: today,
-    startHour: 9,
-    endHour: 11,
-    status: 'confirmed',
-    cleanBefore: true,
-    cleanAfter: true,
-    catering: false,
-    notes: 'نیاز به تلویزیون و اینترنت',
-    createdAt: new Date().toISOString()
-  };
-  const res2 = {
-    id: 'TRK-7654',
-    seriesId: 'SER-1001',
-    spaceId: 'SP-2',
-    unit: 'بخش رادیولوژی',
-    user: 'دکتر رضایی - رادیولوژی',
-    phone: '09141234567',
-    group: 'کادر درمان / واحد داخلی',
-    title: 'جلسه دوره ای هماهنگی تصویربرداری',
-    date: '1405/12/19',
-    startHour: 10,
-    endHour: 12,
-    status: 'confirmed',
-    cleanBefore: true,
-    cleanAfter: false,
-    catering: true,
-    notes: 'رزرو دوره‌ای ثبت شده از قبل',
-    createdAt: new Date().toISOString()
-  };
-  targetDB.reservations.push(res1, res2);
+  const curH = new Date().getHours();
+  const activeStart = Math.max(8, Math.min(17, curH));
+  targetDB.reservations.push(
+    { id: 'TRK-6530', seriesId: 'SER-1001', spaceId: 'SP-1', unit: 'آموزش پزشکی', user: 'دکتر کاظمی - آموزش پزشکی', phone: '09141234567', group: 'آموزش پزشکی / کلاس', title: 'کارگاه آموزشی ایمنی بیمار', date: today, startHour: activeStart, endHour: activeStart + 2, status: 'confirmed', cleanBefore: true, cleanAfter: true, catering: false, notes: 'در حال برگزاری زنده', createdAt: new Date().toISOString() },
+    { id: 'TRK-7654', seriesId: 'SER-1001', spaceId: 'SP-2', unit: 'بخش رادیولوژی', user: 'دکتر رضایی - رادیولوژی', phone: '09141234567', group: 'کادر درمان / واحد داخلی', title: 'جلسه هماهنگی تصویربرداری', date: today, startHour: 14, endHour: 16, status: 'confirmed', cleanBefore: true, cleanAfter: false, catering: true, notes: '', createdAt: new Date().toISOString() },
+    { id: 'TRK-8821', seriesId: null, spaceId: 'SP-3', unit: 'مدیریت و ریاست', user: 'دکتر محمدی - مدیریت', phone: '09149876543', group: 'جلسه مدیریتی / کمیسیون', title: 'کمیسیون ارزیابی فناوری اطلاعات', date: today, startHour: 11, endHour: 13, status: 'pending', cleanBefore: true, cleanAfter: true, catering: true, notes: 'نیازمند تایید ادمین', createdAt: new Date().toISOString() }
+  );
   targetDB.tickets.push({
-    id: 'TK-385',
-    resId: res1.id,
-    spaceId: 'SP-1',
-    type: 'نظافت و ضدعفونی قبل/بعد از جلسه',
-    assignee: 'مسئول خدمات و نظافت شیفت (داخلی ۲۲۰)',
-    when: `${today} ساعت 08:30`,
-    desc: `آماده‌سازی و نظافت برای «${res1.title}»`,
-    status: 'در حال انجام',
-    reply: '',
-    reminders: 0,
-    createdAt: new Date().toLocaleTimeString('fa-IR', { hour: '2-digit', minute: '2-digit' })
+    id: 'TK-385', resId: 'TRK-6530', spaceId: 'SP-1', type: 'نظافت و ضدعفونی',
+    assignee: 'مسئول خدمات و نظافت شیفت (داخلی ۲۲۰)', when: `${today} ساعت 08:30`,
+    desc: 'آماده‌سازی و نظافت کلاس آموزشی ۱', status: 'در حال انجام', reply: '', reminders: 0, createdAt: nowStamp()
   });
-  targetDB.logs.unshift({
-    time: nowStamp(),
-    actor: 'سیستم',
-    action: 'راه‌اندازی اولیه دیتابیس مهندسی‌شده v5.1 با داده‌های نمونه'
-  });
+  targetDB.logs.unshift({ time: nowStamp(), actor: 'سیستم', action: 'راه‌اندازی نسخه سازمانی v6.0' });
 }
 
 function saveDB(reason = '') {
@@ -952,67 +1012,199 @@ function saveDB(reason = '') {
   }
 }
 
-// ==================== 2. DETERMINISTIC DAILY ACCESS CODE ENGINE ====================
-function getDeterministicDailyCode(spaceId, jalaliDate) {
-  const cleanDate = (jalaliDate || '').trim();
-  const key = `${db.settings.codeSalt}::${spaceId}::${cleanDate}`;
-  let h1 = 2166136261;
-  for (let i = 0; i < key.length; i++) {
-    h1 ^= key.charCodeAt(i);
-    h1 = Math.imul(h1, 16777619);
-  }
-  const num = (Math.abs(h1) % 9000) + 1000;
-  return String(num);
+// ==================== JALALI CALENDAR & WEEKDAY ENGINE ====================
+function jalaliToGregorian(jy, jm, jd) {
+  let gy = (jy <= 979) ? 621 : 1600;
+  jy -= (jy <= 979) ? 0 : 979;
+  let days = (365 * jy) + (Math.floor(jy / 33) * 8) + Math.floor(((jy % 33) + 3) / 4) + 78 + jd + ((jm < 7) ? (jm - 1) * 31 : ((jm - 7) * 30) + 186);
+  gy += 400 * Math.floor(days / 146097);
+  days %= 146097;
+  if (days > 36524) { gy += 100 * Math.floor(--days / 36524); days %= 36524; if (days >= 365) days++; }
+  gy += 4 * Math.floor(days / 1461);
+  days %= 1461;
+  gy += Math.floor((days - 1) / 365);
+  if (days > 365) days = (days - 1) % 365;
+  let gd = days + 1;
+  const sal_a = [0, 31, ((gy % 4 === 0 && gy % 100 !== 0) || (gy % 400 === 0)) ? 29 : 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31];
+  let gm = 0;
+  for (gm = 0; gm < 13 && gd > sal_a[gm]; gm++) gd -= sal_a[gm];
+  return new Date(gy, gm - 1, gd);
 }
 
-// ==================== 3. JALALI DATE HELPERS ====================
+function parseJalali(jStr) {
+  const m = /^(\d{4})\/(\d{1,2})\/(\d{1,2})$/.exec((jStr || '').trim());
+  if (!m) return null;
+  return { y: parseInt(m[1], 10), m: parseInt(m[2], 10), d: parseInt(m[3], 10) };
+}
+
+function formatJalali(y, m, d) {
+  return `${y}/${String(m).padStart(2, '0')}/${String(d).padStart(2, '0')}`;
+}
+
+function getJalaliDayOfWeek(jStr) {
+  const p = parseJalali(jStr);
+  if (!p) return -1;
+  const gDate = jalaliToGregorian(p.y, p.m, p.d);
+  return gDate.getDay(); // 0=Sun, 1=Mon, ..., 6=Sat
+}
+
 function getTodayJalali() {
   try {
     const parts = new Intl.DateTimeFormat('fa-IR-u-nu-latn', { year: 'numeric', month: '2-digit', day: '2-digit' }).formatToParts(new Date());
-    const y = parts.find(p => p.type === 'year').value;
-    const m = parts.find(p => p.type === 'month').value;
-    const d = parts.find(p => p.type === 'day').value;
-    return `${y}/${m}/${d}`;
+    return `${parts.find(p => p.type === 'year').value}/${parts.find(p => p.type === 'month').value}/${parts.find(p => p.type === 'day').value}`;
   } catch (e) {
     return '1405/09/17';
   }
 }
 
 function addDaysToJalali(jDate, daysToAdd) {
-  const m = /^(\d{4})\/(\d{1,2})\/(\d{1,2})$/.exec((jDate || '').trim());
-  if (!m) return jDate;
-  let y = parseInt(m[1], 10);
-  let mo = parseInt(m[2], 10);
-  let d = parseInt(m[3], 10) + daysToAdd;
+  const p = parseJalali(jDate);
+  if (!p) return jDate;
+  let { y, m: mo, d } = p;
+  d += daysToAdd;
   const monthDays = [0, 31, 31, 31, 31, 31, 31, 30, 30, 30, 30, 30, 29];
-  while (d > monthDays[mo]) {
-    d -= monthDays[mo];
-    mo++;
-    if (mo > 12) { mo = 1; y++; }
+  while (d > monthDays[mo]) { d -= monthDays[mo]; mo++; if (mo > 12) { mo = 1; y++; } }
+  return formatJalali(y, mo, d);
+}
+
+function compareJalali(a, b) {
+  const pa = parseJalali(a), pb = parseJalali(b);
+  if (!pa || !pb) return 0;
+  const va = pa.y * 10000 + pa.m * 100 + pa.d;
+  const vb = pb.y * 10000 + pb.m * 100 + pb.d;
+  return va - vb;
+}
+
+function expandRecurringDates(startDate, endDate, mode, selectedWeekdays, monthDayFrom, monthDayTo) {
+  if (mode === 'single' || !endDate || compareJalali(endDate, startDate) < 0) return [startDate];
+  const results = [];
+  let cursor = startDate;
+  let guard = 0;
+  while (compareJalali(cursor, endDate) <= 0 && guard < 400) {
+    const p = parseJalali(cursor);
+    if (mode === 'daily_range') {
+      results.push(cursor);
+    } else if (mode === 'weekdays_range') {
+      const dow = getJalaliDayOfWeek(cursor);
+      if (selectedWeekdays.includes(dow)) results.push(cursor);
+    } else if (mode === 'month_days_range') {
+      if (p && p.d >= monthDayFrom && p.d <= monthDayTo) results.push(cursor);
+    }
+    cursor = addDaysToJalali(cursor, 1);
+    guard++;
   }
-  return `${y}/${String(mo).padStart(2, '0')}/${String(d).padStart(2, '0')}`;
+  return results.length ? results : [startDate];
+}
+
+function getDeterministicDailyCode(spaceId, jalaliDate) {
+  const key = `${db.settings.codeSalt}::${spaceId}::${(jalaliDate || '').trim()}`;
+  let h1 = 2166136261;
+  for (let i = 0; i < key.length; i++) { h1 ^= key.charCodeAt(i); h1 = Math.imul(h1, 16777619); }
+  return String((Math.abs(h1) % 9000) + 1000);
 }
 
 function nowStamp() {
   return new Date().toLocaleString('fa-IR', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
 }
 
-// ==================== 4. LIVE THEME, OCCASION, CLOCK & AUDIO ====================
+// ==================== WELCOME SCREEN & END-OF-SESSION AUDIO/FLASH ALERTS ====================
+function initWelcomeScreen() {
+  document.getElementById('welTitle').textContent = db.settings.orgName;
+  const today = getTodayJalali();
+  const activeRes = db.reservations.filter(r => r.status === 'confirmed' && r.date === today).length;
+  document.getElementById('welcomeStats').innerHTML = `
+    <div class="w-stat"><strong>${db.spaces.filter(s => s.active).length}</strong><span>فضای فعال آماده</span></div>
+    <div class="w-stat"><strong>${activeRes}</strong><span>جلسه/کلاس امروز (${today})</span></div>
+    <div class="w-stat"><strong>۴ نوع</strong><span>نمودار تحلیلی و حرارتی</span></div>
+    <div class="w-stat"><strong>زنده</strong><span>تابلو و نقشه ماهواره‌ای</span></div>
+  `;
+  if (db.settings.showWelcome === 'off') {
+    document.getElementById('welcomeOverlay').classList.add('hidden');
+  }
+}
+
+function enterPortal(targetTab) {
+  document.getElementById('welcomeOverlay').classList.add('hidden');
+  if (targetTab) switchTab(targetTab);
+}
+
+function reopenWelcomeScreen() {
+  initWelcomeScreen();
+  document.getElementById('welcomeOverlay').classList.remove('hidden');
+}
+
+function triggerEndOfSessionAlert(manualTest = false, spaceName = 'کلاس / سالن') {
+  if (db.settings.alertSoundEnabled === 'on') {
+    try {
+      audioCtx = audioCtx || new (window.AudioContext || window.webkitAudioContext)();
+      const tone = db.settings.alertTone || 'hospital_chime';
+      const freqs = tone === 'bell_triple' ? [784, 784, 1046] : tone === 'urgent_beep' ? [880, 660, 880, 660] : tone === 'melody_calm' ? [523, 659, 784] : [587, 880];
+      freqs.forEach((f, i) => {
+        const osc = audioCtx.createOscillator(), gain = audioCtx.createGain();
+        osc.type = tone === 'urgent_beep' ? 'square' : 'triangle';
+        osc.frequency.setValueAtTime(f, audioCtx.currentTime + i * 0.32);
+        gain.gain.setValueAtTime(0.06, audioCtx.currentTime + i * 0.32);
+        gain.gain.exponentialRampToValueAtTime(0.0001, audioCtx.currentTime + i * 0.32 + 0.45);
+        osc.connect(gain); gain.connect(audioCtx.destination);
+        osc.start(audioCtx.currentTime + i * 0.32);
+        osc.stop(audioCtx.currentTime + i * 0.32 + 0.45);
+      });
+    } catch (e) {}
+  }
+
+  if (db.settings.alertFlashEnabled === 'on') {
+    document.body.classList.add('screen-flashing');
+    setTimeout(() => document.body.classList.remove('screen-flashing'), 4500);
+  }
+
+  if (db.settings.alertVibrateEnabled === 'on' && navigator.vibrate) {
+    navigator.vibrate([300, 150, 300, 150, 400]);
+  }
+
+  showToast(manualTest
+    ? `🚨 تست هشدار پایان زمان (${db.settings.alertTone}) + چشمک صفحه اجرا شد.`
+    : `⏰ زمان جلسه/کلاس در «${spaceName}» به اتمام رسید!`);
+}
+
+function toggleAmbientAudio() {
+  if (!ambientPlaying) {
+    try {
+      audioCtx = audioCtx || new (window.AudioContext || window.webkitAudioContext)();
+      const playChime = () => {
+        if (!ambientPlaying) return;
+        const osc = audioCtx.createOscillator(), gain = audioCtx.createGain();
+        osc.type = 'sine'; osc.frequency.setValueAtTime(528, audioCtx.currentTime);
+        gain.gain.setValueAtTime(0.015, audioCtx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.0001, audioCtx.currentTime + 1.4);
+        osc.connect(gain); gain.connect(audioCtx.destination); osc.start(); osc.stop(audioCtx.currentTime + 1.4);
+      };
+      ambientPlaying = true; playChime(); ambientTimer = setInterval(playChime, 9000);
+      document.getElementById('audioBtn').textContent = '🎵 صدای محیط: روشن';
+      showToast('🎵 صدای محیط آرام فعال شد.');
+    } catch (e) {}
+  } else {
+    ambientPlaying = false; clearInterval(ambientTimer);
+    document.getElementById('audioBtn').textContent = '🎵 صدای محیط: خاموش';
+    showToast('صدای محیط خاموش شد.');
+  }
+}
+
 const themes = {
-  emerald: { p: '#065f46', d: '#022c22' },
-  ocean:   { p: '#0369a1', d: '#082f49' },
-  royal:   { p: '#1d4ed8', d: '#172554' },
-  crimson: { p: '#9f1239', d: '#4c0519' },
-  gold:    { p: '#b45309', d: '#451a03' }
+  emerald: { p: '#059669', d: '#022c22', m: '#064e3b' },
+  ocean:   { p: '#0284c7', d: '#082f49', m: '#0369a1' },
+  royal:   { p: '#2563eb', d: '#172554', m: '#1e40af' },
+  crimson: { p: '#be123c', d: '#4c0519', m: '#881337' },
+  gold:    { p: '#b45309', d: '#451a03', m: '#78350f' }
 };
 
 function applyLiveBranding() {
   const t = themes[db.settings.theme] || themes.emerald;
   document.documentElement.style.setProperty('--primary', t.p);
   document.documentElement.style.setProperty('--primary-dark', t.d);
+  document.documentElement.style.setProperty('--primary-mid', t.m);
   document.getElementById('hdrOrgName').textContent = db.settings.orgName;
   document.getElementById('tickerText').textContent = db.settings.ticker;
-  document.getElementById('occasionBadge').textContent = `مناسبت/حالت: ${db.settings.occasion || 'عادی'}`;
+  document.getElementById('occasionBadge').textContent = `مناسبت: ${db.settings.occasion || 'عادی'}`;
 }
 
 function startLiveClock() {
@@ -1021,72 +1213,25 @@ function startLiveClock() {
     const dateStr = now.toLocaleDateString('fa-IR', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
     const timeStr = now.toLocaleTimeString('fa-IR', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
     document.getElementById('liveClock').textContent = `🕒 ${dateStr} | ${timeStr}`;
+
+    // Automatic end-of-session check at minute 00
+    if (now.getMinutes() === 0 && now.getSeconds() < 3) {
+      const key = `${getTodayJalali()}-${now.getHours()}`;
+      if (lastAlertMinuteKey !== key) {
+        lastAlertMinuteKey = key;
+        const ending = db.reservations.find(r => r.status === 'confirmed' && r.date === getTodayJalali() && r.endHour === now.getHours());
+        if (ending) {
+          const sp = db.spaces.find(s => s.id === ending.spaceId);
+          triggerEndOfSessionAlert(false, sp ? sp.name : ending.spaceId);
+        }
+      }
+    }
   };
   update();
   setInterval(update, 1000);
 }
 
-function playSessionEndAlert(manualTest = false) {
-  if (db.settings.soundProfile === 'silent') {
-    if (manualTest) showToast('پروفایل صوتی روی «بی‌صدا» است.');
-    return;
-  }
-  try {
-    audioCtx = audioCtx || new (window.AudioContext || window.webkitAudioContext)();
-    const osc = audioCtx.createOscillator();
-    const gain = audioCtx.createGain();
-    osc.type = 'triangle';
-    osc.frequency.setValueAtTime(660, audioCtx.currentTime);
-    gain.gain.setValueAtTime(0.04, audioCtx.currentTime);
-    gain.gain.exponentialRampToValueAtTime(0.0001, audioCtx.currentTime + 0.9);
-    osc.connect(gain);
-    gain.connect(audioCtx.destination);
-    osc.start();
-    osc.stop(audioCtx.currentTime + 0.9);
-    if (manualTest) showToast('🔔 هشدار صوتی پایان جلسه پخش شد.');
-  } catch (e) {
-    if (manualTest) showToast('مرورگر اجازه پخش صوت را نداد.');
-  }
-}
-
-function toggleAmbientAudio() {
-  if (db.settings.soundProfile === 'silent' || db.settings.soundProfile === 'chime') {
-    showToast('برای پخش صدای محیط، پروفایل را در بخش ۵ تنظیمات ادمین روی «آرامش‌بخش» بگذارید.');
-    return;
-  }
-  if (!ambientPlaying) {
-    try {
-      audioCtx = audioCtx || new (window.AudioContext || window.webkitAudioContext)();
-      const playChime = () => {
-        if (!ambientPlaying) return;
-        const osc = audioCtx.createOscillator();
-        const gain = audioCtx.createGain();
-        osc.type = 'sine';
-        osc.frequency.setValueAtTime(528, audioCtx.currentTime);
-        gain.gain.setValueAtTime(0.015, audioCtx.currentTime);
-        gain.gain.exponentialRampToValueAtTime(0.0001, audioCtx.currentTime + 1.4);
-        osc.connect(gain);
-        gain.connect(audioCtx.destination);
-        osc.start();
-        osc.stop(audioCtx.currentTime + 1.4);
-      };
-      ambientPlaying = true;
-      playChime();
-      ambientTimer = setInterval(playChime, 9000);
-      document.getElementById('audioBtn').textContent = '🎵 صدای محیط: روشن';
-      showToast('صدای محیطی آرام فعال شد');
-    } catch (e) {
-      showToast('مرورگر اجازه پخش صوت را نداد');
-    }
-  } else {
-    ambientPlaying = false;
-    clearInterval(ambientTimer);
-    document.getElementById('audioBtn').textContent = '🎵 صدای محیط: خاموش';
-    showToast('صدای محیط خاموش شد');
-  }
-}
-
-// ==================== 5. NAVIGATION & POPULATION ====================
+// ==================== NAVIGATION & SELECTS ====================
 function switchTab(tabName) {
   document.querySelectorAll('.view-section').forEach(s => s.classList.remove('active'));
   document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
@@ -1094,57 +1239,172 @@ function switchTab(tabName) {
   document.querySelector(`.nav-btn[data-tab="${tabName}"]`).classList.add('active');
 
   if (tabName === 'overview') { renderKPIs(); renderSmartFinder(); }
+  if (tabName === 'livemonitor') { renderORLiveBoard(); renderLiveSatelliteMap(); }
   if (tabName === 'timeline') renderTimeline();
   if (tabName === 'book') updateBookingSpaceInfo();
   if (tabName === 'mybookings') renderMyBookings();
+  if (tabName === 'reports') renderReportsDashboard();
   if (tabName === 'tickets') renderTickets();
   if (tabName === 'admin' && isAdmin) renderAdminAll();
 }
 
 function populateSelects() {
   const today = getTodayJalali();
-  ['findDate', 'tlDate', 'bkDate', 'kioskDate', 'adminCodeDate'].forEach(id => {
+  ['findDate', 'tlDate', 'bkDate', 'adminCodeDate'].forEach(id => {
     const el = document.getElementById(id);
     if (el && !el.value) el.value = today;
   });
+  const endEl = document.getElementById('bkEndDate');
+  if (endEl && !endEl.value) endEl.value = addDaysToJalali(today, 30);
 
-  const spaceOpts = db.spaces.filter(s => s.active).map(s => `<option value="${s.id}">${s.name} (ظرفیت ${s.capacity} نفر)</option>`).join('');
-  ['bkSpace', 'kioskSpace', 'tkSpace'].forEach(id => {
-    const el = document.getElementById(id);
-    if (el) el.innerHTML = spaceOpts;
-  });
-  const tlFilter = document.getElementById('tlSpaceFilter');
-  if (tlFilter) tlFilter.innerHTML = `<option value="">همه فضاها</option>` + spaceOpts;
+  const visibleSpaces = db.spaces.filter(s => s.active && (isAdmin || s.visibility !== 'private' || s.id === 'SP-3'));
+  const spaceOpts = visibleSpaces.map(s => `<option value="${s.id}">${s.name} (${s.capacity} نفر | ${s.accessType === 'key' ? 'کلیددار' : 'کد ورود'} | ${s.bookingMode === 'approval' ? 'تایید ادمین' : 'رزرو مستقیم'})</option>`).join('');
+  ['bkSpace', 'tkSpace'].forEach(id => { const el = document.getElementById(id); if (el) el.innerHTML = spaceOpts; });
+
+  const allSpaceOpts = `<option value="">همه فضاها</option>` + db.spaces.map(s => `<option value="${s.id}">${s.name}</option>`).join('');
+  ['tlSpaceFilter', 'repSpaceFilter'].forEach(id => { const el = document.getElementById(id); if (el) el.innerHTML = allSpaceOpts; });
 
   const unitEl = document.getElementById('bkUnit');
   if (unitEl) unitEl.innerHTML = db.units.map(u => `<option value="${u}">${u}</option>`).join('');
+  const repUnitEl = document.getElementById('repUnitFilter');
+  if (repUnitEl) repUnitEl.innerHTML = `<option value="">همه واحدها</option>` + db.units.map(u => `<option value="${u}">${u}</option>`).join('');
 
   const staffEl = document.getElementById('tkAssignee');
-  if (staffEl) staffEl.innerHTML = db.staff.map(st => `<option value="${st.name} (${st.ext})">${st.name} — ${st.role} (${st.ext})</option>`).join('');
+  if (staffEl) staffEl.innerHTML = db.staff.map(st => `<option value="${st.name} (${st.ext})">${st.name} — ${st.role}</option>`).join('');
 
   const hourOpts = [];
-  for (let h = 7; h <= 20; h++) {
-    hourOpts.push(`<option value="${h}">${String(h).padStart(2, '0')}:00</option>`);
-  }
-  ['findHour', 'bkStart', 'bkEnd'].forEach(id => {
-    const el = document.getElementById(id);
-    if (el) el.innerHTML = hourOpts.join('');
-  });
+  for (let h = 7; h <= 20; h++) hourOpts.push(`<option value="${h}">${String(h).padStart(2, '0')}:00</option>`);
+  ['findHour', 'bkStart', 'bkEnd'].forEach(id => { const el = document.getElementById(id); if (el) el.innerHTML = hourOpts.join(''); });
   if (document.getElementById('bkStart')) document.getElementById('bkStart').value = '9';
   if (document.getElementById('bkEnd')) document.getElementById('bkEnd').value = '11';
 }
 
-// ==================== 6. OVERVIEW & SMART FINDER ====================
+// ==================== OR-STYLE LIVE MONITOR & SATELLITE MAP ====================
+function getSpaceLiveStatus(space) {
+  const today = getTodayJalali();
+  const now = new Date();
+  const curH = now.getHours();
+  const curMin = now.getMinutes();
+
+  if (!space.active) return { state: 'inactive', label: 'غیرفعال / در حال تعمیر', step: 0, pct: 0, res: null };
+
+  const dayRes = db.reservations.filter(r => r.status === 'confirmed' && r.spaceId === space.id && r.date === today);
+  const current = dayRes.find(r => curH >= r.startHour && curH < r.endHour);
+  if (current) {
+    const totalMin = (current.endHour - current.startHour) * 60;
+    const elapsedMin = (curH - current.startHour) * 60 + curMin;
+    const remainMin = Math.max(0, totalMin - elapsedMin);
+    const pct = Math.min(100, Math.max(5, Math.round((elapsedMin / totalMin) * 100)));
+    if (remainMin <= 15) {
+      return { state: 'ending', label: `رو به اتمام (${remainMin} دقیقه مانده)`, step: 4, pct, res: current };
+    }
+    return { state: 'busy', label: `در حال برگزاری (${remainMin} دقیقه مانده)`, step: 3, pct, res: current };
+  }
+
+  const prevEnded = dayRes.find(r => r.cleanAfter && curH === r.endHour && curMin < (db.settings.bufferMin || 30));
+  if (prevEnded) {
+    return { state: 'clean', label: 'در حال نظافت و ضدعفونی بعد از جلسه', step: 5, pct: 100, res: prevEnded };
+  }
+
+  const nextUpcoming = dayRes.filter(r => r.startHour > curH).sort((a, b) => a.startHour - b.startHour)[0];
+  return { state: 'free', label: nextUpcoming ? `آماده و ضدعفونی‌شده (رزرو بعدی ${nextUpcoming.startHour}:00)` : 'آماده، ضدعفونی‌شده و آزاد', step: 1, pct: 0, res: nextUpcoming || null };
+}
+
+function renderORLiveBoard() {
+  document.getElementById('orLiveBoardGrid').innerHTML = db.spaces.map(sp => {
+    const st = getSpaceLiveStatus(sp);
+    const cls = st.state === 'busy' ? 'st-busy' : st.state === 'ending' ? 'st-ending' : st.state === 'clean' ? 'st-clean' : 'st-free';
+    const badgeCls = st.state === 'busy' ? 'b-red' : st.state === 'ending' ? 'b-purple' : st.state === 'clean' ? 'b-amber' : 'b-green';
+    return `
+      <div class="or-tile ${cls}">
+        <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:6px;">
+          <div>
+            <strong style="font-size:15px;">${sp.name}</strong>
+            <div style="font-size:11px; color:#94a3b8; margin-top:2px;">📍 ${sp.location} • ${sp.capacity} نفر</div>
+          </div>
+          <span class="badge ${badgeCls}">${st.label}</span>
+        </div>
+
+        <div class="or-steps">
+          <div class="or-step ${st.step >= 1 ? 'active-step' : ''}">۱. آماده</div>
+          <div class="or-step ${st.step >= 2 ? 'active-step' : ''}">۲. ورود (${sp.accessType === 'key' ? 'کلید' : 'کد'})</div>
+          <div class="or-step ${st.step === 3 || st.step === 4 ? 'active-busy' : ''}">۳. در حال اجرا</div>
+          <div class="or-step ${st.step === 4 ? 'active-clean' : ''}">۴. رو به اتمام</div>
+          <div class="or-step ${st.step === 5 ? 'active-clean' : ''}">۵. نظافت مجدد</div>
+        </div>
+
+        <div style="font-size:12px; color:#e2e8f0; min-height:36px;">
+          ${st.res ? `📌 <b>${st.res.title}</b> (${st.res.unit}) — ${String(st.res.startHour).padStart(2,'0')}:00 تا ${String(st.res.endHour).padStart(2,'0')}:00` : '✨ فضا کاملاً آماده تحویل و برگزاری جلسه است.'}
+        </div>
+
+        ${st.pct > 0 ? `<div class="or-progress"><div class="or-progress-bar" style="width:${st.pct}%;"></div></div>` : ''}
+
+        <div style="display:flex; gap:6px; margin-top:10px; flex-wrap:wrap;">
+          <button class="btn btn-sm btn-primary" onclick="quickBookFromFinder('${sp.id}', '${getTodayJalali()}', ${Math.min(19, Math.max(8, new Date().getHours() + 1))})">⚡ رزرو این فضا</button>
+          <span class="badge b-gray">${sp.visibility === 'private' ? '🔒 خصوصی' : '🌐 عمومی'}</span>
+          <span class="badge b-blue">${sp.bookingMode === 'approval' ? '🛡️ تایید ادمین' : '⚡ رزرو مستقیم'}</span>
+        </div>
+      </div>
+    `;
+  }).join('');
+}
+
+function setMapMode(mode) {
+  mapMode = mode;
+  renderLiveSatelliteMap();
+}
+
+function renderLiveSatelliteMap() {
+  const stage = document.getElementById('mapStage');
+  const isSat = mapMode === 'satellite';
+  const bgSvg = isSat
+    ? `<svg viewBox="0 0 800 380" width="100%" height="380" preserveAspectRatio="none" style="display:block; background:#0b1f1a;">
+        <defs>
+          <pattern id="satGrid" width="40" height="40" patternUnits="userSpaceOnUse"><path d="M 40 0 L 0 0 0 40" fill="none" stroke="rgba(52,211,153,0.12)" stroke-width="1"/></pattern>
+          <radialGradient id="campusGlow" cx="50%" cy="50%" r="55%"><stop offset="0%" stop-color="#134e4a" stop-opacity="0.75"/><stop offset="100%" stop-color="#041511" stop-opacity="0.95"/></radialGradient>
+        </defs>
+        <rect width="800" height="380" fill="url(#campusGlow)"/>
+        <rect width="800" height="380" fill="url(#satGrid)"/>
+        <path d="M 0 190 Q 400 175 800 195" stroke="#334155" stroke-width="18" fill="none"/>
+        <path d="M 0 190 Q 400 175 800 195" stroke="#94a3b8" stroke-width="1.5" stroke-dasharray="10,8" fill="none"/>
+        <rect x="110" y="65" width="580" height="105" rx="18" fill="rgba(15,23,42,0.72)" stroke="#38bdf8" stroke-width="2"/>
+        <text x="400" y="88" fill="#7dd3fc" font-size="13" font-weight="bold" text-anchor="middle">🛰️ بلوک آموزشی و کلاس‌های بیمارستان کودکان مردانی آذری (نمای ماهواره‌ای زنده)</text>
+        <rect x="140" y="218" width="520" height="125" rx="18" fill="rgba(15,23,42,0.72)" stroke="#34d399" stroke-width="2"/>
+        <text x="400" y="242" fill="#6ee7b7" font-size="13" font-weight="bold" text-anchor="middle">🏥 ساختمان اداری، ریاست، کمیسیون و پذیرش مهمانان</text>
+      </svg>`
+    : `<svg viewBox="0 0 800 380" width="100%" height="380" preserveAspectRatio="none" style="display:block; background:#1e293b;">
+        <rect x="40" y="30" width="720" height="320" rx="20" fill="#0f172a" stroke="#64748b" stroke-width="2"/>
+        <line x1="40" y1="190" x2="760" y2="190" stroke="#475569" stroke-width="3" stroke-dasharray="8,6"/>
+        <text x="400" y="55" fill="#f8fafc" font-size="14" font-weight="bold" text-anchor="middle">🗺️ پلان شماتیک طبقات و مسیرهای دسترسی فضاها</text>
+      </svg>`;
+
+  const pinsHtml = db.spaces.map((sp, i) => {
+    const st = getSpaceLiveStatus(sp);
+    const pinCls = (st.state === 'busy' || st.state === 'ending') ? 'busy' : st.state === 'clean' ? 'clean' : '';
+    const left = sp.mapX || (22 + i * 18);
+    const top = sp.mapY || (35 + (i % 2) * 35);
+    return `
+      <div class="map-pin ${pinCls}" style="left:${left}%; top:${top}%;" onclick="quickBookFromFinder('${sp.id}', '${getTodayJalali()}', ${Math.min(19, Math.max(8, new Date().getHours() + 1))})">
+        <div>${sp.name}</div>
+        <div style="font-size:10px; opacity:0.9;">${st.state === 'free' ? '🟢 آزاد' : st.state === 'clean' ? '🟡 نظافت' : '🔴 اشغال'} • ${sp.capacity} نفر</div>
+      </div>
+    `;
+  }).join('');
+
+  stage.innerHTML = bgSvg + pinsHtml;
+}
+
+// ==================== OVERVIEW, TIMELINE & RECURRING BOOKING ====================
 function renderKPIs() {
   const today = getTodayJalali();
   const activeRes = db.reservations.filter(r => r.status === 'confirmed');
+  const pendingRes = db.reservations.filter(r => r.status === 'pending');
   const todayRes = activeRes.filter(r => r.date === today);
-  const openTickets = db.tickets.filter(t => t.status !== 'انجام‌شده' && t.status !== 'لغو شده');
   document.getElementById('kpiGrid').innerHTML = `
     <div class="kpi-box"><div class="kpi-num">${db.spaces.filter(s => s.active).length}</div><div class="kpi-lbl">فضای فعال آماده</div></div>
-    <div class="kpi-box"><div class="kpi-num">${todayRes.length}</div><div class="kpi-lbl">رزرو فعال امروز</div></div>
+    <div class="kpi-box"><div class="kpi-num">${todayRes.length}</div><div class="kpi-lbl">جلسه/کلاس امروز</div></div>
     <div class="kpi-box"><div class="kpi-num">${activeRes.length}</div><div class="kpi-lbl">کل رزروهای تاییدشده</div></div>
-    <div class="kpi-box"><div class="kpi-num">${openTickets.length}</div><div class="kpi-lbl">درخواست باز در کارتابل</div></div>
+    <div class="kpi-box"><div class="kpi-num">${pendingRes.length}</div><div class="kpi-lbl">در انتظار تایید ادمین</div></div>
   `;
 }
 
@@ -1155,14 +1415,12 @@ function renderSmartFinder() {
   const hour = parseInt(document.getElementById('findHour').value || '9', 10);
   const isBlackout = db.blackouts.some(b => b.date === date);
 
-  const scored = db.spaces.filter(s => s.active).map(s => {
+  const scored = db.spaces.filter(s => s.active && (isAdmin || s.visibility !== 'private')).map(s => {
     let score = 40;
-    if (s.capacity >= cap) score += 30;
-    else score += Math.max(0, Math.round((s.capacity / cap) * 20));
+    score += s.capacity >= cap ? 30 : Math.max(0, Math.round((s.capacity / cap) * 20));
     if (!equip || s.equipment.includes(equip)) score += 20;
     const busy = hasConflict(s.id, date, hour, hour + 1, null);
-    if (!busy && !isBlackout) score += 10;
-    else score -= 35;
+    score += (!busy && !isBlackout) ? 10 : -35;
     return { space: s, score: Math.max(5, Math.min(100, score)), busy: busy || isBlackout };
   }).sort((a, b) => b.score - a.score);
 
@@ -1171,17 +1429,17 @@ function renderSmartFinder() {
       <div class="item-head">
         <div>
           <strong>${item.space.name}</strong>
+          <span class="badge b-gray">${item.space.accessType === 'key' ? '🗝️ کلیددار' : '🔑 کد ورود'}</span>
+          <span class="badge b-blue">${item.space.bookingMode === 'approval' ? '🛡️ تایید ادمین' : '⚡ رزرو مستقیم'}</span>
           <div style="font-size:12px; color:var(--muted); margin-top:3px;">📍 ${item.space.location} • ظرفیت: ${item.space.capacity} نفر</div>
           <div style="font-size:12px; margin-top:4px;">🧰 تجهیزات: ${item.space.equipment.join('، ')}</div>
         </div>
         <div style="text-align:left;">
           <span class="badge ${item.score >= 75 ? 'b-green' : 'b-amber'}">امتیاز تطابق ${item.score}%</span>
-          <div style="margin-top:6px;">
-            <span class="badge ${item.busy ? 'b-red' : 'b-blue'}">${item.busy ? 'اشغال / مسدود در این ساعت' : 'آزاد در ساعت انتخابی'}</span>
-          </div>
+          <div style="margin-top:6px;"><span class="badge ${item.busy ? 'b-red' : 'b-blue'}">${item.busy ? 'اشغال / مسدود' : 'آزاد'}</span></div>
         </div>
       </div>
-      <button class="btn btn-sm btn-primary" onclick="quickBookFromFinder('${item.space.id}', '${date}', ${hour})">⚡ رزرو سریع این فضا</button>
+      <button class="btn btn-sm btn-primary" onclick="quickBookFromFinder('${item.space.id}', '${date}', ${hour})">⚡ رزرو این فضا</button>
     </div>
   `).join('');
 }
@@ -1195,16 +1453,13 @@ function quickBookFromFinder(spaceId, date, hour) {
   updateBookingSpaceInfo();
 }
 
-// ==================== 7. CONFLICT ENGINE & DAILY TIMELINE ====================
 function hasConflict(spaceId, date, startHour, endHour, ignoreResId) {
   const bufferHours = Math.ceil((db.settings.bufferMin || 0) / 60);
   return db.reservations.some(r => {
-    if (r.status !== 'confirmed') return false;
+    if (r.status === 'cancelled') return false;
     if (ignoreResId && r.id === ignoreResId) return false;
     if (r.spaceId !== spaceId || r.date !== date) return false;
-    const rStart = r.startHour;
-    const rEndWithBuffer = r.endHour + (r.cleanAfter ? bufferHours : 0);
-    return startHour < rEndWithBuffer && endHour > rStart;
+    return startHour < (r.endHour + (r.cleanAfter ? bufferHours : 0)) && endHour > r.startHour;
   });
 }
 
@@ -1215,19 +1470,17 @@ function renderTimeline() {
   const blackout = db.blackouts.find(b => b.date === date);
   const bufferHours = Math.ceil((db.settings.bufferMin || 0) / 60);
 
-  const spaces = db.spaces.filter(s => s.active && (!spaceFilter || s.id === spaceFilter));
+  const spaces = db.spaces.filter(s => s.active && (!spaceFilter || s.id === spaceFilter) && (isAdmin || s.visibility !== 'private'));
   document.getElementById('timelineContainer').innerHTML = spaces.map(sp => {
-    const dayRes = db.reservations.filter(r => r.status === 'confirmed' && r.spaceId === sp.id && r.date === date && (!groupFilter || r.group === groupFilter));
+    const dayRes = db.reservations.filter(r => r.status !== 'cancelled' && r.spaceId === sp.id && r.date === date && (!groupFilter || r.group === groupFilter));
     let slotsHtml = '';
     for (let h = 7; h <= 20; h++) {
-      if (blackout) {
-        slotsHtml += `<span class="slot-chip slot-closed">${String(h).padStart(2,'0')}:00 ⛔ مسدود</span>`;
-        continue;
-      }
+      if (blackout) { slotsHtml += `<span class="slot-chip slot-closed">${String(h).padStart(2,'0')}:00 ⛔ مسدود</span>`; continue; }
       const activeR = dayRes.find(r => h >= r.startHour && h < r.endHour);
       const bufferR = !activeR && dayRes.find(r => r.cleanAfter && h >= r.endHour && h < r.endHour + bufferHours);
       if (activeR) {
-        slotsHtml += `<span class="slot-chip slot-busy" title="${activeR.title} (${activeR.user})">${String(h).padStart(2,'0')}:00 • رزرو (${activeR.title.slice(0,14)})</span>`;
+        const isPend = activeR.status === 'pending';
+        slotsHtml += `<span class="slot-chip ${isPend ? 'slot-buffer' : 'slot-busy'}">${String(h).padStart(2,'0')}:00 • ${isPend ? 'در انتظار تایید' : 'رزرو'} (${activeR.title.slice(0,12)})</span>`;
       } else if (bufferR) {
         slotsHtml += `<span class="slot-chip slot-buffer">${String(h).padStart(2,'0')}:00 • بافر نظافت</span>`;
       } else {
@@ -1238,7 +1491,9 @@ function renderTimeline() {
       <div class="space-tl-card">
         <div class="item-head">
           <div>
-            <strong>${sp.name}</strong> <span class="badge b-blue">کد روزانه: ${isAdmin ? getDeterministicDailyCode(sp.id, date) : '****'}</span>
+            <strong>${sp.name}</strong>
+            <span class="badge b-gray">${sp.accessType === 'key' ? '🗝️ کلیددار' : '🔑 کد روزانه'}</span>
+            <span class="badge b-blue">${sp.bookingMode === 'approval' ? '🛡️ تایید ادمین' : '⚡ رزرو مستقیم'}</span>
             <div style="font-size:12px; color:var(--muted);">📍 ${sp.location} • ظرفیت ${sp.capacity} نفر</div>
           </div>
           ${blackout ? `<span class="badge b-red">⛔ ${blackout.reason}</span>` : `<span class="badge b-green">فعال</span>`}
@@ -1249,1000 +1504,204 @@ function renderTimeline() {
   }).join('');
 }
 
-// ==================== 8. BOOKING ENGINE (SINGLE & RECURRING/GROUP) ====================
 function updateBookingSpaceInfo() {
-  const id = document.getElementById('bkSpace').value;
-  const sp = db.spaces.find(s => s.id === id);
+  const sp = db.spaces.find(s => s.id === document.getElementById('bkSpace').value);
   if (!sp) return;
-  document.getElementById('bkSpaceBanner').innerHTML = `
-    <b>${sp.name}</b> • 📍 ${sp.location} • 👥 ظرفیت: ${sp.capacity} نفر<br/>
-    🧰 تجهیزات: ${sp.equipment.join('، ')} • 🔐 کد روزانه اختصاصی بلافاصله پس از ثبت در بخش «رزروهای من» در دسترس شما خواهد بود.
-  `;
+  const accessTxt = sp.accessType === 'key' ? '🗝️ این فضا <b>کلیددار</b> است (پس از ثبت، تحویل کلید از اداری/نگهبانی انجام می‌شود).' : '🔑 این فضا دارای <b>کد ورود روزانه هوشمند</b> است.';
+  const modeTxt = sp.bookingMode === 'approval' ? '🛡️ رزرو این فضا پس از ثبت در صف <b>تایید ادمین</b> قرار می‌گیرد.' : '⚡ رزرو این فضا به صورت <b>مستقیم و آنی</b> تایید می‌شود.';
+  document.getElementById('bkSpaceBanner').innerHTML = `<b>${sp.name}</b> • 📍 ${sp.location} • 👥 ظرفیت: ${sp.capacity} نفر<br/>${accessTxt}<br/>${modeTxt}`;
 }
 
 function toggleRepeatOptions() {
   const val = document.getElementById('bkRepeat').value;
-  document.getElementById('repeatExtraBox').style.display = val === 'single' ? 'none' : 'grid';
+  const box = document.getElementById('repeatExtraBox');
+  const wdBox = document.getElementById('weekdaysBox');
+  const mdBox = document.getElementById('monthDaysBox');
+  box.style.display = val === 'single' ? 'none' : 'block';
+  wdBox.style.display = val === 'weekdays_range' ? 'block' : 'none';
+  mdBox.style.display = val === 'month_days_range' ? 'block' : 'none';
 }
 
 function submitBooking(e) {
   e.preventDefault();
   const spaceId = document.getElementById('bkSpace').value;
+  const sp = db.spaces.find(s => s.id === spaceId);
   const unit = document.getElementById('bkUnit').value;
   const user = document.getElementById('bkUser').value.trim();
   const phone = document.getElementById('bkPhone').value.trim();
   const group = document.getElementById('bkGroup').value;
   const title = document.getElementById('bkTitle').value.trim();
   const baseDate = document.getElementById('bkDate').value.trim();
+  const endDate = document.getElementById('bkEndDate').value.trim();
   const startHour = parseInt(document.getElementById('bkStart').value, 10);
   const endHour = parseInt(document.getElementById('bkEnd').value, 10);
   const repeat = document.getElementById('bkRepeat').value;
-  const repeatCount = repeat === 'single' ? 1 : Math.min(24, Math.max(2, parseInt(document.getElementById('bkRepeatCount').value || '2', 10)));
+  const selectedWeekdays = Array.from(document.querySelectorAll('.wd-chk:checked')).map(c => parseInt(c.value, 10));
+  const monthDayFrom = parseInt(document.getElementById('bkMonthDayFrom').value || '7', 10);
+  const monthDayTo = parseInt(document.getElementById('bkMonthDayTo').value || '10', 10);
   const cleanBefore = document.getElementById('bkCleanBefore').checked;
   const cleanAfter = document.getElementById('bkCleanAfter').checked;
   const catering = document.getElementById('bkCatering').checked;
   const notes = document.getElementById('bkNotes').value.trim();
 
-  if (endHour <= startHour) {
-    showToast('⚠️ ساعت پایان باید بزرگ‌تر از ساعت شروع باشد.');
-    return;
-  }
+  if (endHour <= startHour) { showToast('⚠️ ساعت پایان باید بزرگ‌تر از ساعت شروع باشد.'); return; }
+  if (repeat === 'weekdays_range' && !selectedWeekdays.length) { showToast('⚠️ حداقل یک روز هفته را انتخاب کنید.'); return; }
 
-  const datesToBook = [];
-  for (let i = 0; i < repeatCount; i++) {
-    const stepDays = repeat === 'weekly' ? i * 7 : i;
-    datesToBook.push(addDaysToJalali(baseDate, stepDays));
-  }
+  const datesToBook = expandRecurringDates(baseDate, endDate, repeat, selectedWeekdays, monthDayFrom, monthDayTo);
+  if (!datesToBook.length) { showToast('⚠️ هیچ تاریخی در بازه انتخابی پیدا نشد.'); return; }
 
   for (const d of datesToBook) {
     const blk = db.blackouts.find(b => b.date === d);
-    if (blk) {
-      showToast(`⛔ تاریخ ${d} مسدود است (${blk.reason}).`);
-      return;
-    }
-    if (hasConflict(spaceId, d, startHour, endHour, null)) {
-      openConflictModal(d, spaceId, startHour, endHour);
-      return;
-    }
+    if (blk) { showToast(`⛔ تاریخ ${d} مسدود است (${blk.reason}).`); return; }
+    if (hasConflict(spaceId, d, startHour, endHour, null)) { openConflictModal(d, spaceId, startHour, endHour); return; }
   }
 
-  const seriesId = repeat === 'single' ? null : 'SER-' + Math.floor(1000 + Math.random() * 9000);
+  const seriesId = datesToBook.length === 1 ? null : 'SER-' + Math.floor(1000 + Math.random() * 9000);
+  const initialStatus = (sp && sp.bookingMode === 'approval' && !isAdmin) ? 'pending' : 'confirmed';
   const defaultCleaner = db.staff.find(s => s.role.includes('نظافت')) || db.staff[0];
   const createdBatch = [];
 
   datesToBook.forEach(d => {
     const resId = 'TRK-' + Math.floor(1000 + Math.random() * 9000);
-    const resObj = {
-      id: resId,
-      seriesId,
-      spaceId,
-      unit,
-      user,
-      phone,
-      group,
-      title,
-      date: d,
-      startHour,
-      endHour,
-      status: 'confirmed',
-      cleanBefore,
-      cleanAfter,
-      catering,
-      notes,
-      createdAt: new Date().toISOString()
-    };
+    const resObj = { id: resId, seriesId, spaceId, unit, user, phone, group, title, date: d, startHour, endHour, status: initialStatus, cleanBefore, cleanAfter, catering, notes, createdAt: new Date().toISOString() };
     db.reservations.unshift(resObj);
     createdBatch.push(resObj);
 
     if (cleanBefore || cleanAfter || catering) {
       db.tickets.unshift({
-        id: 'TK-' + Math.floor(100 + Math.random() * 900),
-        resId,
-        spaceId,
-        type: cleanBefore ? 'نظافت و ضدعفونی قبل/بعد از جلسه' : 'پذیرایی و آماده‌سازی',
+        id: 'TK-' + Math.floor(100 + Math.random() * 900), resId, spaceId,
+        type: cleanBefore ? 'نظافت و ضدعفونی' : 'پذیرایی و آماده‌سازی',
         assignee: defaultCleaner ? `${defaultCleaner.name} (${defaultCleaner.ext})` : 'مسئول خدمات',
         when: `${d} ساعت ${String(startHour).padStart(2,'0')}:00`,
-        desc: `هماهنگی خودکار برای «${title}» (${user})`,
-        status: 'در حال انجام',
-        reply: '',
-        reminders: 0,
-        createdAt: nowStamp()
+        desc: `هماهنگی برای «${title}» (${user})`, status: 'در حال انجام', reply: '', reminders: 0, createdAt: nowStamp()
       });
     }
   });
 
-  saveDB(`ثبت رزرو ${repeat === 'single' ? 'تکی' : 'گروهی (' + repeatCount + ' جلسه)'}: ${title}`);
+  saveDB(`ثبت رزرو (${datesToBook.length} جلسه): ${title}`);
   document.getElementById('bookingForm').reset();
   populateSelects();
-
   switchTab('mybookings');
   document.getElementById('mySearchQuery').value = phone;
   renderMyBookings();
   showBookingSuccessModal(createdBatch);
 }
 
-function startVoiceBooking() {
-  const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
-  if (!SR) {
-    showToast('مرورگر شما از تشخیص گفتار صوتی پشتیبانی نمی‌کند؛ لطفاً فرم را پر کنید.');
-    return;
-  }
-  const rec = new SR();
-  rec.lang = 'fa-IR';
-  showToast('🎙️ در حال گوش دادن... عنوان جلسه را بگویید');
-  rec.onresult = (ev) => {
-    const text = ev.results[0][0].transcript;
-    document.getElementById('bkTitle').value = text;
-    showToast(`✅ متن صوتی ثبت شد: ${text}`);
-  };
-  rec.start();
-}
-
-// ==================== 9. MY BOOKINGS, EDIT / CANCEL / DELETE ====================
+// ==================== MY BOOKINGS & MODALS ====================
 function renderMyBookings() {
   const q = (document.getElementById('mySearchQuery').value || '').trim().toLowerCase();
   const stFilter = document.getElementById('myStatusFilter').value;
   const container = document.getElementById('myBookingsList');
-
   if (!q && !isAdmin) {
-    container.innerHTML = `<div class="info-banner">🔒 برای حفظ محرمانگی کدهای ورود فضاها، لطفاً <b>شماره تماس</b> یا <b>کد رهگیری</b> خود را در کادر بالا وارد کنید تا رزروها و کدهای روزانه شما نمایش داده شوند.</div>`;
+    container.innerHTML = `<div class="info-banner">🔒 شماره تماس یا کد رهگیری خود را وارد کنید تا رزروها و کدهای ورود / وضعیت کلید نمایش داده شوند.</div>`;
     return;
   }
-
   const list = db.reservations.filter(r => {
     if (stFilter !== 'all' && r.status !== stFilter) return false;
     if (!q) return true;
     return r.phone.toLowerCase().includes(q) || r.id.toLowerCase().includes(q) || r.user.toLowerCase().includes(q);
   });
-
-  if (!list.length) {
-    container.innerHTML = `<div class="sub-note">موردی با این مشخصات یافت نشد.</div>`;
-    return;
-  }
-
-  container.innerHTML = list.map(r => renderReservationCardHTML(r)).join('');
+  container.innerHTML = list.length ? list.map(r => renderReservationCardHTML(r)).join('') : `<div class="sub-note">موردی یافت نشد.</div>`;
 }
 
 function renderReservationCardHTML(r) {
-  const sp = db.spaces.find(s => s.id === r.spaceId) || { name: r.spaceId, location: '' };
+  const sp = db.spaces.find(s => s.id === r.spaceId) || { name: r.spaceId, location: '', accessType: 'code' };
   const dailyCode = getDeterministicDailyCode(r.spaceId, r.date);
-  const isCancelled = r.status === 'cancelled';
+  const stBadge = r.status === 'confirmed' ? '<span class="badge b-green">تایید و فعال</span>' : r.status === 'pending' ? '<span class="badge b-amber">در انتظار تایید ادمین</span>' : '<span class="badge b-red">کنسل شده</span>';
+  const accessBadge = r.status === 'pending'
+    ? `<div class="code-box" style="background:#fef3c7; border-color:#f59e0b; color:#78350f;">⏳ کد/کلید پس از تایید ادمین صادر می‌شود</div>`
+    : sp.accessType === 'key'
+      ? `<div class="code-box" style="background:#e0f2fe; border-color:#0284c7; color:#0c4a6e;">🗝️ فضای کلیددار (تحویل با کد رهگیری ${r.id})</div>`
+      : `<div class="code-box"><span>🔑 کد ورود ${r.date}:</span><span>${dailyCode}</span></div>`;
 
   return `
-    <div class="item-card" style="${isCancelled ? 'opacity:0.72; background:#f8fafc;' : ''}">
+    <div class="item-card" style="${r.status === 'cancelled' ? 'opacity:0.72;' : ''}">
       <div class="item-head">
         <div>
-          <span class="badge ${isCancelled ? 'b-red' : 'b-green'}">${isCancelled ? 'کنسل شده' : 'تایید و فعال'}</span>
+          ${stBadge}
           <span class="badge b-gray">${r.id}</span>
-          ${r.seriesId ? `<span class="badge b-blue">گروهی: ${r.seriesId}</span>` : `<span class="badge b-gray">تک‌جلسه‌ای</span>`}
-          <div style="font-size:15px; font-weight:800; margin-top:6px;">${r.title}</div>
+          ${r.seriesId ? `<span class="badge b-blue">گروهی: ${r.seriesId}</span>` : ''}
+          <div style="font-size:15px; font-weight:900; margin-top:6px;">${r.title}</div>
           <div style="font-size:12px; color:var(--muted); margin-top:3px;">🏫 ${sp.name} (${sp.location})</div>
           <div style="font-size:12px; margin-top:3px;">📅 تاریخ: <b>${r.date}</b> • ⏰ ساعت <b>${String(r.startHour).padStart(2,'0')}:00 تا ${String(r.endHour).padStart(2,'0')}:00</b></div>
-          <div style="font-size:12px; color:#334155; margin-top:3px;">👤 ${r.user} (${r.phone}) • واحد: ${r.unit}</div>
+          <div style="font-size:12px; margin-top:3px;">👤 ${r.user} (${r.phone}) • واحد: ${r.unit}</div>
         </div>
         <div>
-          <div class="code-box">
-            <span>🔑 کد ورود ${r.date}:</span>
-            <span>${dailyCode}</span>
-          </div>
+          ${accessBadge}
           <div style="display:flex; gap:4px; margin-top:6px; justify-content:center; flex-wrap:wrap;">
             <button class="btn btn-sm btn-soft" onclick="copyTextValue('${r.id}', 'کد رهگیری')">کپی رهگیری</button>
-            <button class="btn btn-sm btn-soft" onclick="copyTextValue('${dailyCode}', 'کد ورود')">کپی کد</button>
+            ${(r.status === 'confirmed' && sp.accessType !== 'key') ? `<button class="btn btn-sm btn-soft" onclick="copyTextValue('${dailyCode}', 'کد ورود')">کپی کد</button>` : ''}
             <button class="btn btn-sm btn-primary" onclick="shareReservationSummary('${r.id}')">ارسال</button>
           </div>
-          <div style="font-size:11px; color:var(--muted); margin-top:4px; text-align:center;">مخصوص رزروکننده و ادمین (مخفی از عموم)</div>
         </div>
       </div>
-
       <div style="display:flex; flex-wrap:wrap; gap:6px; margin-top:10px;">
-        <button class="btn btn-sm btn-soft" onclick="openEditModal('${r.id}', false)">✏️ ویرایش این جلسه</button>
-        ${r.seriesId ? `<button class="btn btn-sm btn-soft" onclick="openEditModal('${r.id}', true)">📚 ویرایش کل گروه (${r.seriesId})</button>` : ''}
-        ${!isCancelled ? `<button class="btn btn-sm btn-warn" onclick="cancelReservation('${r.id}', false)">🚫 کنسل کردن جلسه</button>` : ''}
-        ${(!isCancelled && r.seriesId) ? `<button class="btn btn-sm btn-warn" onclick="cancelReservation('${r.id}', true)">🚫 کنسل کردن کل گروه</button>` : ''}
-        <button class="btn btn-sm btn-danger" onclick="deleteReservation('${r.id}', false)">🗑️ حذف جلسه</button>
-        ${r.seriesId ? `<button class="btn btn-sm btn-danger" onclick="deleteReservation('${r.id}', true)">🗑️ حذف کل گروه</button>` : ''}
+        ${(isAdmin && r.status === 'pending') ? `<button class="btn btn-sm btn-primary" onclick="approvePendingReservation('${r.id}')">✅ تایید ادمین و صدور کد/کلید</button>` : ''}
+        <button class="btn btn-sm btn-soft" onclick="openEditModal('${r.id}', false)">✏️ ویرایش جلسه</button>
+        ${r.seriesId ? `<button class="btn btn-sm btn-soft" onclick="openEditModal('${r.id}', true)">📚 ویرایش کل گروه</button>` : ''}
+        ${r.status !== 'cancelled' ? `<button class="btn btn-sm btn-warn" onclick="cancelReservation('${r.id}', false)">🚫 کنسل</button>` : ''}
+        <button class="btn btn-sm btn-danger" onclick="deleteReservation('${r.id}', false)">🗑️ حذف</button>
       </div>
     </div>
   `;
 }
 
-function cancelReservation(resId, wholeSeries) {
-  const target = db.reservations.find(r => r.id === resId);
-  if (!target) return;
-  const affected = wholeSeries && target.seriesId
-    ? db.reservations.filter(r => r.seriesId === target.seriesId)
-    : [target];
-
-  affected.forEach(item => {
-    item.status = 'cancelled';
-    db.tickets.forEach(t => {
-      if (t.resId === item.id && t.status !== 'انجام‌شده') t.status = 'لغو شده';
-    });
-  });
-
-  saveDB(`کنسل کردن ${wholeSeries ? 'گروه رزرو ' + target.seriesId : 'جلسه ' + resId} و آزادسازی تایم‌لاین`);
-  refreshAllViews();
-  showToast('🚫 رزرو کنسل شد، تایم‌لاین آزاد گردید و کارتابل خدمات به‌روز شد.');
-}
-
-function deleteReservation(resId, wholeSeries) {
-  const target = db.reservations.find(r => r.id === resId);
-  if (!target) return;
-  if (!confirm(wholeSeries ? `آیا از حذف کامل تمام جلسات گروه ${target.seriesId} مطمئن هستید؟` : `آیا از حذف کامل رزرو ${resId} مطمئن هستید؟`)) return;
-
-  const idsToRemove = wholeSeries && target.seriesId
-    ? db.reservations.filter(r => r.seriesId === target.seriesId).map(r => r.id)
-    : [resId];
-
-  db.reservations = db.reservations.filter(r => !idsToRemove.includes(r.id));
-  db.tickets = db.tickets.filter(t => !idsToRemove.includes(t.resId));
-
-  saveDB(`حذف ${wholeSeries ? 'کل گروه رزرو ' + target.seriesId : 'رزرو ' + resId}`);
-  refreshAllViews();
-  showToast('🗑️ رزرو حذف و در لاگ رویدادها ثبت شد.');
-}
-
-function openEditModal(resId, wholeSeries) {
+function approvePendingReservation(resId) {
   const r = db.reservations.find(x => x.id === resId);
   if (!r) return;
-  document.getElementById('modalTitle').textContent = wholeSeries
-    ? `📚 ویرایش کل گروه رزرو (${r.seriesId})`
-    : `✏️ ویرایش تک‌جلسه (${r.id})`;
-
-  const spaceOpts = db.spaces.filter(s => s.active).map(s => `<option value="${s.id}" ${s.id === r.spaceId ? 'selected' : ''}>${s.name}</option>`).join('');
-  let hourOptsStart = '', hourOptsEnd = '';
-  for (let h = 7; h <= 20; h++) {
-    hourOptsStart += `<option value="${h}" ${h === r.startHour ? 'selected' : ''}>${String(h).padStart(2,'0')}:00</option>`;
-    hourOptsEnd += `<option value="${h}" ${h === r.endHour ? 'selected' : ''}>${String(h).padStart(2,'0')}:00</option>`;
-  }
-
-  document.getElementById('modalBody').innerHTML = `
-    <div class="field"><label>عنوان جلسه / کلاس</label><input type="text" id="edTitle" value="${r.title}" /></div>
-    <div class="field"><label>فضا</label><select id="edSpace">${spaceOpts}</select></div>
-    ${!wholeSeries ? `<div class="field"><label>تاریخ جلسه (شمسی)</label><input type="text" id="edDate" value="${r.date}" /></div>` : `<div class="info-banner">در ویرایش گروهی، ساعت و فضا و عنوان برای تمام جلسات گروه به‌روز می‌شود و تاریخ هر جلسه سر جای خود می‌ماند.</div>`}
-    <div class="form-grid">
-      <div class="field"><label>ساعت شروع</label><select id="edStart">${hourOptsStart}</select></div>
-      <div class="field"><label>ساعت پایان</label><select id="edEnd">${hourOptsEnd}</select></div>
-    </div>
-    <div class="field">
-      <label>وضعیت رزرو</label>
-      <select id="edStatus">
-        <option value="confirmed" ${r.status === 'confirmed' ? 'selected' : ''}>تایید و فعال</option>
-        <option value="cancelled" ${r.status === 'cancelled' ? 'selected' : ''}>کنسل شده</option>
-      </select>
-    </div>
-    <button class="btn btn-primary" style="width:100%;" onclick="saveEditedReservation('${r.id}', ${wholeSeries})">💾 ذخیره تغییرات</button>
-  `;
-  document.getElementById('editModal').classList.add('open');
-}
-
-function saveEditedReservation(resId, wholeSeries) {
-  const base = db.reservations.find(x => x.id === resId);
-  if (!base) return;
-  const newTitle = document.getElementById('edTitle').value.trim();
-  const newSpace = document.getElementById('edSpace').value;
-  const newStart = parseInt(document.getElementById('edStart').value, 10);
-  const newEnd = parseInt(document.getElementById('edEnd').value, 10);
-  const newStatus = document.getElementById('edStatus').value;
-  const newDateSingle = !wholeSeries ? document.getElementById('edDate').value.trim() : null;
-
-  if (newEnd <= newStart) {
-    showToast('⚠️ ساعت پایان باید بزرگ‌تر از ساعت شروع باشد.');
-    return;
-  }
-
-  const targets = wholeSeries && base.seriesId
-    ? db.reservations.filter(x => x.seriesId === base.seriesId)
-    : [base];
-
-  for (const item of targets) {
-    const checkDate = wholeSeries ? item.date : newDateSingle;
-    if (newStatus === 'confirmed' && hasConflict(newSpace, checkDate, newStart, newEnd, item.id)) {
-      showToast(`⚠️ تداخل زمانی در تاریخ ${checkDate} وجود دارد.`);
-      return;
-    }
-  }
-
-  targets.forEach(item => {
-    item.title = newTitle || item.title;
-    item.spaceId = newSpace;
-    if (!wholeSeries && newDateSingle) item.date = newDateSingle;
-    item.startHour = newStart;
-    item.endHour = newEnd;
-    item.status = newStatus;
-    db.tickets.forEach(t => {
-      if (t.resId === item.id) {
-        t.spaceId = newSpace;
-        t.when = `${item.date} ساعت ${String(newStart).padStart(2,'0')}:00`;
-        if (newStatus === 'cancelled') t.status = 'لغو شده';
-      }
-    });
-  });
-
-  saveDB(`ویرایش ${wholeSeries ? 'گروه رزرو ' + base.seriesId : 'رزرو ' + resId}`);
-  closeModal();
+  r.status = 'confirmed';
+  saveDB(`تایید رزرو ${resId} توسط ادمین`);
   refreshAllViews();
-  showToast('✅ تغییرات با موفقیت اعمال و کدهای روزانه به‌روز شد.');
-}
-
-function closeModal() {
-  document.getElementById('editModal').classList.remove('open');
-}
-
-// ==================== 10. DOOR KIOSK ====================
-function verifyDoorKiosk() {
-  const spaceId = document.getElementById('kioskSpace').value;
-  const date = document.getElementById('kioskDate').value.trim() || getTodayJalali();
-  const input = document.getElementById('kioskCodeInput').value.trim();
-  const sp = db.spaces.find(s => s.id === spaceId);
-  const expectedDaily = getDeterministicDailyCode(spaceId, date);
-  const matchingRes = db.reservations.find(r => r.spaceId === spaceId && r.date === date && r.status === 'confirmed' && r.id.toLowerCase() === input.toLowerCase());
-
-  let ok = false;
-  let msg = '';
-  if (input === db.settings.emergencyCode) {
-    ok = true;
-    msg = `🚨 دسترسی اضطراری ادمین برای «${sp.name}» تایید شد.`;
-  } else if (input === expectedDaily) {
-    ok = true;
-    msg = `✅ کد روزانه «${sp.name}» در تاریخ ${date} معتبر است. درب باز شد.`;
-  } else if (matchingRes) {
-    ok = true;
-    msg = `✅ رزرو ${matchingRes.id} (${matchingRes.title}) تایید شد. کد روزانه امروز شما: ${expectedDaily}`;
-  } else {
-    msg = `❌ کد وارد شده برای «${sp.name}» در تاریخ ${date} معتبر نیست.`;
-  }
-
-  db.logs.unshift({ time: nowStamp(), actor: 'کیوسک درب', action: `${sp.name} (${date}): ${ok ? 'ورود مجاز' : 'ورود ناموفق'}` });
-  saveDB('');
-
-  document.getElementById('kioskResult').innerHTML = `
-    <div class="info-banner" style="background:${ok ? '#dcfce7' : '#fee2e2'}; border-color:${ok ? '#86efac' : '#fca5a5'}; color:${ok ? '#166534' : '#991b1b'}; font-weight:700;">
-      ${msg}
-    </div>
-  `;
-}
-
-// ==================== 11. SERVICE & CLEANING TICKETS ====================
-function createManualTicket(e) {
-  e.preventDefault();
-  const spaceId = document.getElementById('tkSpace').value;
-  const type = document.getElementById('tkType').value;
-  const assignee = document.getElementById('tkAssignee').value;
-  const when = document.getElementById('tkWhen').value.trim() || getTodayJalali();
-  const desc = document.getElementById('tkDesc').value.trim();
-
-  db.tickets.unshift({
-    id: 'TK-' + Math.floor(100 + Math.random() * 900),
-    resId: null,
-    spaceId,
-    type,
-    assignee,
-    when,
-    desc,
-    status: 'در حال انجام',
-    reply: '',
-    reminders: 0,
-    createdAt: nowStamp()
-  });
-
-  saveDB(`ثبت درخواست خدماتی جدید: ${type}`);
-  document.getElementById('tkDesc').value = '';
-  renderTickets();
-  renderKPIs();
-  showToast('📨 درخواست در کارتابل ثبت شد.');
-}
-
-function renderTickets() {
-  const box = document.getElementById('ticketsList');
-  if (!db.tickets.length) {
-    box.innerHTML = `<div class="sub-note">درخواستی ثبت نشده است.</div>`;
-    return;
-  }
-  box.innerHTML = db.tickets.map(t => {
-    const sp = db.spaces.find(s => s.id === t.spaceId) || { name: t.spaceId };
-    const stClass = t.status === 'انجام‌شده' ? 'b-green' : (t.status === 'لغو شده' ? 'b-red' : 'b-amber');
-    return `
-      <div class="item-card">
-        <div class="item-head">
-          <div>
-            <span class="badge b-blue">${t.id}</span>
-            <strong>${sp.name} • ${t.type}</strong>
-            <div style="margin-top:4px;"><span class="badge b-amber">${t.assignee}</span> <span style="font-size:12px; color:var(--muted);">⏰ ${t.when}</span></div>
-          </div>
-          <span class="badge ${stClass}">${t.status} ${t.reminders ? `(یادآوری: ${t.reminders})` : ''}</span>
-        </div>
-        <div style="font-size:13px; margin:6px 0;">شرح: ${t.desc}</div>
-        <div style="font-size:12px; color:#065f46; background:#f0fdf4; padding:8px; border-radius:10px; margin-bottom:8px;">
-          پاسخ / گزارش مسئول: <b>${t.reply || 'هنوز پاسخی ثبت نشده است.'}</b>
-        </div>
-        <div class="form-grid" style="margin-bottom:6px;">
-          <input type="text" id="reply-${t.id}" placeholder="پاسخ مسئول نظافت / تاسیسات / سمعی و بصری..." value="${t.reply}" />
-        </div>
-        <div style="display:flex; gap:6px; flex-wrap:wrap;">
-          <button class="btn btn-sm btn-primary" onclick="completeTicket('${t.id}')">✅ ثبت پاسخ و انجام‌شده</button>
-          <button class="btn btn-sm btn-warn" onclick="remindTicket('${t.id}')">🔔 یادآوری مسئول (ادمین/رزروکننده)</button>
-        </div>
-      </div>
-    `;
-  }).join('');
-}
-
-function completeTicket(id) {
-  const t = db.tickets.find(x => x.id === id);
-  if (!t) return;
-  const val = document.getElementById(`reply-${id}`).value.trim();
-  t.reply = val || 'انجام و تحویل شد.';
-  t.status = 'انجام‌شده';
-  saveDB(`تکمیل تیکت ${id}`);
-  renderTickets();
-  renderKPIs();
-  showToast('✅ پاسخ ثبت و وضعیت به «انجام‌شده» تغییر کرد.');
-}
-
-function remindTicket(id) {
-  const t = db.tickets.find(x => x.id === id);
-  if (!t) return;
-  t.reminders = (t.reminders || 0) + 1;
-  saveDB(`ارسال یادآوری پیگیری برای تیکت ${id}`);
-  renderTickets();
-  showToast('🔔 یادآوری فوری برای مسئول مربوطه ثبت شد.');
-}
-
-// ==================== 12. ADMIN GATE & ACCORDION SUITE ====================
-function openAdminGate() {
-  if (isAdmin) {
-    switchTab('admin');
-    return;
-  }
-  document.getElementById('adminLoginModal').classList.add('open');
-  setTimeout(() => document.getElementById('adminPassInput').focus(), 100);
-}
-
-function verifyAdminLogin() {
-  const val = document.getElementById('adminPassInput').value;
-  if (val === db.settings.adminPass) {
-    isAdmin = true;
-    document.getElementById('adminLoginModal').classList.remove('open');
-    document.getElementById('adminPassInput').value = '';
-    document.getElementById('adminLockedNotice').style.display = 'none';
-    document.getElementById('adminUnlockedArea').style.display = 'block';
-    document.getElementById('adminLogoutBtn').style.display = 'inline-flex';
-    document.getElementById('adminGateBtn').textContent = '⚙️ پنل ادمین (فعال)';
-    switchTab('admin');
-    renderAdminAll();
-    showToast('🔓 ورود ادمین تایید شد.');
-  } else {
-    showToast('❌ رمز ادمین نادرست است.');
-  }
-}
-
-function logoutAdmin() {
-  isAdmin = false;
-  document.getElementById('adminLockedNotice').style.display = 'block';
-  document.getElementById('adminUnlockedArea').style.display = 'none';
-  document.getElementById('adminLogoutBtn').style.display = 'none';
-  document.getElementById('adminGateBtn').textContent = '🔐 ورود / پنل ادمین';
-  refreshAllViews();
-  showToast('🚪 از حالت ادمین خارج شدید.');
-}
-
-function renderAdminAll() {
-  if (!isAdmin) return;
-  document.getElementById('adminStatusBanner').innerHTML = `
-    آخرین وضعیت زنده: <b>کد اضطراری: ${db.settings.emergencyCode}</b> • بافر نظافت: <b>${db.settings.bufferMin} دقیقه</b> • تم فعال: <b>${db.settings.theme}</b> • همگام‌سازی ابری: <b>${db.settings.cloudUrl ? 'متصل' : 'آماده اتصال'}</b>
-  `;
-  renderAdminSecretCodes();
-  renderAdminSpaces();
-  renderAdminStaff();
-  renderAdminUnitsAndBlackouts();
-  renderAdminReservations();
-  fillAdminSettingsForm();
-  renderAdminAnalytics();
-  renderAdminLogsAndBackups();
-}
-
-function renderAdminSecretCodes() {
-  const d1 = document.getElementById('adminCodeDate').value.trim() || getTodayJalali();
-  const d2 = document.getElementById('adminFutureTestDate').value.trim() || '1405/12/19';
-  document.getElementById('adminSecretCodesTable').innerHTML = `
-    <table>
-      <thead>
-        <tr>
-          <th>فضا</th>
-          <th>کد روزانه تاریخ ${d1}</th>
-          <th>کد قطعی تاریخ آینده (${d2})</th>
-          <th>کد اضطراری ادمین</th>
-        </tr>
-      </thead>
-      <tbody>
-        ${db.spaces.map(s => `
-          <tr>
-            <td><strong>${s.name}</strong></td>
-            <td><span class="badge b-green">${getDeterministicDailyCode(s.id, d1)}</span></td>
-            <td><span class="badge b-blue">${getDeterministicDailyCode(s.id, d2)}</span></td>
-            <td><span class="badge b-amber">${db.settings.emergencyCode}</span></td>
-          </tr>
-        `).join('')}
-      </tbody>
-    </table>
-  `;
-}
-
-function renderAdminSpaces() {
-  document.getElementById('adminSpacesTable').innerHTML = `
-    <table>
-      <thead><tr><th>نام فضا</th><th>آدرس</th><th>ظرفیت</th><th>تجهیزات</th><th>وضعیت</th><th>عملیات</th></tr></thead>
-      <tbody>
-        ${db.spaces.map(s => `
-          <tr>
-            <td>${s.name}</td>
-            <td>${s.location}</td>
-            <td>${s.capacity} نفر</td>
-            <td>${s.equipment.join('، ')}</td>
-            <td><span class="badge ${s.active ? 'b-green' : 'b-red'}">${s.active ? 'فعال' : 'غیرفعال'}</span></td>
-            <td>
-              <button class="btn btn-sm btn-soft" onclick="toggleSpaceActive('${s.id}')">${s.active ? 'غیرفعال‌سازی' : 'فعال‌سازی'}</button>
-            </td>
-          </tr>
-        `).join('')}
-      </tbody>
-    </table>
-  `;
-}
-
-function addNewSpace() {
-  const name = document.getElementById('newSpaceName').value.trim();
-  const location = document.getElementById('newSpaceLoc').value.trim() || 'ساختمان مرکزی';
-  const capacity = parseInt(document.getElementById('newSpaceCap').value || '20', 10);
-  const equipment = document.getElementById('newSpaceEquip').value.split(',').map(x => x.trim()).filter(Boolean);
-  if (!name) return;
-  db.spaces.push({ id: 'SP-' + (db.spaces.length + 1), name, location, capacity, equipment, active: true });
-  saveDB(`افزودن فضای جدید: ${name}`);
-  document.getElementById('newSpaceName').value = '';
-  populateSelects();
-  renderAdminSpaces();
-  renderAdminSecretCodes();
-  showToast('✅ فضای جدید اضافه شد.');
-}
-
-function toggleSpaceActive(id) {
-  const s = db.spaces.find(x => x.id === id);
-  if (!s) return;
-  s.active = !s.active;
-  saveDB(`تغییر وضعیت فضا ${s.name}`);
-  populateSelects();
-  renderAdminSpaces();
-}
-
-function renderAdminStaff() {
-  document.getElementById('adminStaffTable').innerHTML = `
-    <table>
-      <thead><tr><th>نام / عنوان</th><th>نقش عملیاتی</th><th>داخلی / تماس</th><th>حذف</th></tr></thead>
-      <tbody>
-        ${db.staff.map(st => `
-          <tr>
-            <td>${st.name}</td>
-            <td><span class="badge b-blue">${st.role}</span></td>
-            <td>${st.ext}</td>
-            <td><button class="btn btn-sm btn-danger" onclick="removeStaff('${st.id}')">حذف</button></td>
-          </tr>
-        `).join('')}
-      </tbody>
-    </table>
-  `;
-}
-
-function addStaffMember() {
-  const name = document.getElementById('newStaffName').value.trim();
-  const role = document.getElementById('newStaffRole').value;
-  const ext = document.getElementById('newStaffExt').value.trim() || 'داخلی';
-  if (!name) return;
-  db.staff.push({ id: 'ST-' + Date.now(), name, role, ext });
-  saveDB(`افزودن نفر جدید: ${name} (${role})`);
-  document.getElementById('newStaffName').value = '';
-  populateSelects();
-  renderAdminStaff();
-  showToast('✅ نفر جدید به لیست مسئولین اضافه شد.');
-}
-
-function removeStaff(id) {
-  db.staff = db.staff.filter(s => s.id !== id);
-  saveDB('حذف نفر از لیست مسئولین');
-  populateSelects();
-  renderAdminStaff();
-}
-
-function renderAdminUnitsAndBlackouts() {
-  document.getElementById('adminUnitsList').innerHTML = db.units.map((u, idx) => `
-    <span class="badge b-gray" style="margin:3px;">${u} <a href="#" onclick="removeUnit(${idx});return false;" style="color:#dc2626;text-decoration:none;">✕</a></span>
-  `).join('');
-
-  document.getElementById('adminBlackoutList').innerHTML = db.blackouts.map((b, idx) => `
-    <div style="display:flex; justify-content:space-between; align-items:center; padding:6px 10px; background:#fef2f2; border-radius:10px; margin-bottom:6px; font-size:12px;">
-      <span>⛔ <b>${b.date}</b> — ${b.reason}</span>
-      <button class="btn btn-sm btn-soft" onclick="removeBlackout(${idx})">رفع مسدودیت</button>
-    </div>
-  `).join('');
-}
-
-function addUnit() {
-  const u = document.getElementById('newUnitName').value.trim();
-  if (!u) return;
-  db.units.push(u);
-  saveDB(`افزودن واحد: ${u}`);
-  document.getElementById('newUnitName').value = '';
-  populateSelects();
-  renderAdminUnitsAndBlackouts();
-}
-function removeUnit(idx) { db.units.splice(idx, 1); saveDB('حذف واحد'); populateSelects(); renderAdminUnitsAndBlackouts(); }
-function addBlackoutDate() {
-  const date = document.getElementById('newBlackoutDate').value.trim();
-  const reason = document.getElementById('newBlackoutReason').value.trim() || 'مسدودسازی مدیریتی';
-  if (!date) return;
-  db.blackouts.push({ date, reason });
-  saveDB(`مسدود کردن تاریخ ${date}`);
-  document.getElementById('newBlackoutDate').value = '';
-  renderAdminUnitsAndBlackouts();
-  renderTimeline();
-}
-function removeBlackout(idx) { db.blackouts.splice(idx, 1); saveDB('رفع مسدودیت تاریخ'); renderAdminUnitsAndBlackouts(); renderTimeline(); }
-
-function renderAdminReservations() {
-  const box = document.getElementById('adminAllReservationsList');
-  if (!db.reservations.length) {
-    box.innerHTML = `<div class="sub-note">رزروی ثبت نشده است.</div>`;
-    return;
-  }
-  box.innerHTML = db.reservations.map(r => renderReservationCardHTML(r)).join('');
-}
-
-function fillAdminSettingsForm() {
-  document.getElementById('setOrgName').value = db.settings.orgName;
-  document.getElementById('setTicker').value = db.settings.ticker;
-  document.getElementById('setTheme').value = db.settings.theme;
-  document.getElementById('setOccasion').value = db.settings.occasion || 'عادی';
-  document.getElementById('setBufferMin').value = db.settings.bufferMin;
-  document.getElementById('setEmergencyCode').value = db.settings.emergencyCode;
-  document.getElementById('setAdminPass').value = db.settings.adminPass;
-  document.getElementById('setCodeSalt').value = db.settings.codeSalt;
-  document.getElementById('setSoundProfile').value = db.settings.soundProfile;
-  document.getElementById('setCloudUrl').value = db.settings.cloudUrl || '';
-  document.getElementById('setCloudKey').value = db.settings.cloudKey || '';
-}
-
-function saveAdminSettings() {
-  db.settings.orgName = document.getElementById('setOrgName').value.trim() || db.settings.orgName;
-  db.settings.ticker = document.getElementById('setTicker').value.trim() || db.settings.ticker;
-  db.settings.theme = document.getElementById('setTheme').value;
-  db.settings.occasion = document.getElementById('setOccasion').value;
-  db.settings.bufferMin = parseInt(document.getElementById('setBufferMin').value || '30', 10);
-  db.settings.emergencyCode = document.getElementById('setEmergencyCode').value.trim() || '8799';
-  db.settings.adminPass = document.getElementById('setAdminPass').value.trim() || '1234';
-  db.settings.codeSalt = document.getElementById('setCodeSalt').value.trim() || 'MARDANI-OS-2026';
-  db.settings.soundProfile = document.getElementById('setSoundProfile').value;
-  db.settings.cloudUrl = document.getElementById('setCloudUrl').value.trim();
-  db.settings.cloudKey = document.getElementById('setCloudKey').value.trim();
-
-  applyLiveBranding();
-  saveDB('به‌روزرسانی تنظیمات زنده، مناسبت، کد اضطراری، رمز ادمین و همگام‌سازی ابری');
-  renderAdminAll();
-  showToast('✅ تنظیمات زنده ذخیره و بلافاصله در کل سامانه اعمال شد.');
-}
-
-function renderAdminAnalytics() {
-  const spaceCounts = db.spaces.map(s => {
-    const cnt = db.reservations.filter(r => r.spaceId === s.id && r.status === 'confirmed').length;
-    return `<div><b>${s.name}:</b> ${cnt} رزرو فعال</div>`;
-  }).join('');
-  document.getElementById('adminAnalyticsArea').innerHTML = `
-    <div class="info-banner">📈 <b>تحلیل بهره‌وری فضاها:</b><br/>${spaceCounts}</div>
-  `;
-}
-
-// ==================== 13. INDEPENDENT AUTO-BACKUP & CLOUD SYNC ====================
-function runAutoBackup(downloadFile) {
-  const snaps = JSON.parse(localStorage.getItem(BACKUP_KEY) || '[]');
-  const snapshot = {
-    id: 'SNAP-' + Date.now(),
-    time: new Date().toLocaleString('fa-IR'),
-    resCount: db.reservations.length,
-    data: db
-  };
-  snaps.unshift(snapshot);
-  if (snaps.length > 10) snaps.pop();
-  localStorage.setItem(BACKUP_KEY, JSON.stringify(snaps));
-
-  if (downloadFile) {
-    const blob = new Blob([JSON.stringify(db, null, 2)], { type: 'application/json' });
-    const a = document.createElement('a');
-    a.href = URL.createObjectURL(blob);
-    a.download = `Mardani_SmartSpace_Backup_${getTodayJalali().replace(/\//g,'-')}.json`;
-    a.click();
-    showToast('💾 فایل پشتیبان مستقل JSON دانلود شد.');
-  }
-  if (isAdmin) renderAdminLogsAndBackups();
-}
-
-function restoreFromJSON(event) {
-  const file = event.target.files[0];
-  if (!file) return;
-  const reader = new FileReader();
-  reader.onload = (e) => {
-    try {
-      const parsed = JSON.parse(e.target.result);
-      if (!parsed.spaces || !parsed.settings) throw new Error('Invalid DB');
-      db = parsed;
-      saveDB('بازیابی کامل دیتابیس از فایل پشتیبان JSON');
-      applyLiveBranding();
-      populateSelects();
-      refreshAllViews();
-      showToast('✅ دیتابیس با موفقیت بازیابی شد.');
-    } catch (err) {
-      showToast('❌ فایل پشتیبان معتبر نیست.');
-    }
-  };
-  reader.readAsText(file);
-}
-
-async function pushToCloudSilent() {
-  if (!db.settings.cloudUrl) return;
-  try {
-    document.getElementById('cloudSyncBadge').textContent = '☁️ در حال سینک ابری...';
-    await fetch(db.settings.cloudUrl, {
-      method: 'PUT',
-      headers: {
-        'Content-Type': 'application/json',
-        ...(db.settings.cloudKey ? { 'X-Master-Key': db.settings.cloudKey } : {})
-      },
-      body: JSON.stringify(db)
-    });
-    document.getElementById('cloudSyncBadge').textContent = '☁️ سینک ابری: متصل و به‌روز';
-  } catch (e) {
-    document.getElementById('cloudSyncBadge').textContent = '☁️ ذخیره محلی (آفلاین)';
-  }
-}
-
-async function syncCloudNow() {
-  if (!db.settings.cloudUrl) {
-    saveDB('همگام‌سازی و تثبیت داده‌های محلی');
-    showToast('☁️ برای همگام‌سازی بین چند دستگاه، آدرس سرور/ابر را در بخش ۵ تنظیمات ادمین وارد کنید.');
-    return;
-  }
-  try {
-    const res = await fetch(db.settings.cloudUrl, {
-      headers: db.settings.cloudKey ? { 'X-Master-Key': db.settings.cloudKey } : {}
-    });
-    const json = await res.json();
-    const remoteDB = json.record || json;
-    if (remoteDB && remoteDB.spaces) {
-      db = remoteDB;
-      localStorage.setItem(DB_KEY, JSON.stringify(db));
-      applyLiveBranding();
-      populateSelects();
-      refreshAllViews();
-      document.getElementById('cloudSyncBadge').textContent = '☁️ سینک ابری: همگام شد';
-      showToast('✅ آخرین تغییرات از سرور ابری دریافت و همگام شد.');
-    }
-  } catch (e) {
-    showToast('⚠️ خطا در ارتباط با سرور ابری؛ داده‌های محلی فعال هستند.');
-  }
-}
-
-function renderAdminLogsAndBackups() {
-  const snaps = JSON.parse(localStorage.getItem(BACKUP_KEY) || '[]');
-  document.getElementById('backupSnapshotsList').innerHTML = `
-    <div style="font-size:12px; font-weight:700; margin-bottom:6px;">🗂️ آخرین اسنپ‌شات‌های پشتیبان خودکار (${snaps.length} نسخه):</div>
-    ${snaps.slice(0, 4).map(s => `<span class="badge b-blue" style="margin:2px;">${s.time} (${s.resCount} رزرو)</span>`).join('')}
-  `;
-  document.getElementById('auditLogsTable').innerHTML = `
-    <table>
-      <thead><tr><th>زمان</th><th>عامل</th><th>رویداد ثبت‌شده در لاگ امنیتی</th></tr></thead>
-      <tbody>
-        ${db.logs.slice(0, 25).map(l => `<tr><td>${l.time}</td><td>${l.actor}</td><td>${l.action}</td></tr>`).join('')}
-      </tbody>
-    </table>
-  `;
-}
-
-function exportReservationsCSV() {
-  const rows = [['کد رهگیری', 'شناسه گروه', 'فضا', 'تاریخ', 'شروع', 'پایان', 'رزروکننده', 'تلفن', 'واحد', 'وضعیت']];
-  db.reservations.forEach(r => {
-    const sp = db.spaces.find(s => s.id === r.spaceId);
-    rows.push([r.id, r.seriesId || 'تکی', sp ? sp.name : r.spaceId, r.date, r.startHour, r.endHour, r.user, r.phone, r.unit, r.status]);
-  });
-  const csv = '\uFEFF' + rows.map(r => r.join(',')).join('\n');
-  const a = document.createElement('a');
-  a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8;' }));
-  a.download = `Mardani_Reservations_${getTodayJalali().replace(/\//g,'-')}.csv`;
-  a.click();
-  showToast('📥 فایل CSV رزروها دانلود شد.');
-}
-
-function runLiveSimulator() {
-  const testDate = addDaysToJalali(getTodayJalali(), 2);
-  const simId = 'TRK-' + Math.floor(1000 + Math.random() * 9000);
-  db.reservations.unshift({
-    id: simId,
-    seriesId: null,
-    spaceId: 'SP-3',
-    unit: 'مدیریت و ریاست',
-    user: 'کمیسیون ارزیابی فناوری اطلاعات',
-    phone: '09140000000',
-    group: 'جلسه مدیریتی / کمیسیون',
-    title: 'تست زنده کمیسیون IT',
-    date: testDate,
-    startHour: 14,
-    endHour: 16,
-    status: 'confirmed',
-    cleanBefore: true,
-    cleanAfter: true,
-    catering: true,
-    notes: 'ایجاد شده توسط شبیه‌ساز زنده',
-    createdAt: new Date().toISOString()
-  });
-  saveDB(`اجرای شبیه‌ساز زنده رزرو (${simId})`);
-  refreshAllViews();
-  showToast(`🧪 رزرو آزمایشی ${simId} برای تاریخ ${testDate} ایجاد شد.`);
-}
-
-function refreshAllViews() {
-  renderKPIs();
-  renderSmartFinder();
-  renderTimeline();
-  renderMyBookings();
-  renderTickets();
-  if (isAdmin) renderAdminAll();
-}
-
-function showToast(msg) {
-  const t = document.getElementById('toastBox');
-  t.textContent = msg;
-  t.style.display = 'block';
-  clearTimeout(window._toastTimer);
-  window._toastTimer = setTimeout(() => { t.style.display = 'none'; }, 3600);
-}
-
-
-function copyTextValue(val, label = 'کد') {
-  if (navigator.clipboard && navigator.clipboard.writeText) {
-    navigator.clipboard.writeText(val).then(() => showToast(`📋 ${label} (${val}) کپی شد.`)).catch(() => fallbackCopy(val, label));
-  } else {
-    fallbackCopy(val, label);
-  }
-}
-
-function fallbackCopy(val, label) {
-  const ta = document.createElement('textarea');
-  ta.value = val;
-  document.body.appendChild(ta);
-  ta.select();
-  document.execCommand('copy');
-  document.body.removeChild(ta);
-  showToast(`📋 ${label} (${val}) کپی شد.`);
-}
-
-function shareReservationSummary(resId) {
-  const r = db.reservations.find(x => x.id === resId);
-  if (!r) return;
-  const sp = db.spaces.find(s => s.id === r.spaceId) || { name: r.spaceId, location: '' };
-  const dailyCode = getDeterministicDailyCode(r.spaceId, r.date);
-  const text = `🏥 ${db.settings.orgName}\n📌 موضوع: ${r.title}\n🏫 فضا: ${sp.name}\n📅 تاریخ: ${r.date}\n⏰ ساعت: ${String(r.startHour).padStart(2,'0')}:00 تا ${String(r.endHour).padStart(2,'0')}:00\n🔖 کد رهگیری: ${r.id}\n🔑 کد ورود روزانه: ${dailyCode}\n👤 رزروکننده: ${r.user}`;
-  if (navigator.share) {
-    navigator.share({ title: `رزرو ${r.id}`, text }).catch(() => {});
-  }
-  copyTextValue(text, 'خلاصه رزرو و کد ورود');
-  const baleUrl = `https://ble.ir/?text=${encodeURIComponent(text)}`;
-  window.open(baleUrl, '_blank', 'noopener');
+  showToast('✅ رزرو تایید شد و کد ورود / مجوز کلید برای رزروکننده فعال گردید.');
 }
 
 function showBookingSuccessModal(createdResList) {
-  if (!createdResList || !createdResList.length) return;
-  const first = createdResList[0];
-  const sp = db.spaces.find(s => s.id === first.spaceId) || { name: first.spaceId };
-  const rowsHtml = createdResList.map(r => {
-    const dCode = getDeterministicDailyCode(r.spaceId, r.date);
-    return `
-      <div class="item-card" style="margin-bottom:8px; padding:10px;">
-        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:6px;">
-          <div>
-            <strong>📅 ${r.date}</strong> • ⏰ ${String(r.startHour).padStart(2,'0')}:00 تا ${String(r.endHour).padStart(2,'0')}:00
-            <div style="font-size:12px; color:var(--muted);">کد رهگیری: <b>${r.id}</b></div>
-          </div>
-          <div style="display:flex; gap:6px; align-items:center; flex-wrap:wrap;">
-            <span class="code-box" style="padding:4px 10px; font-size:13px;">🔑 کد ورود: ${dCode}</span>
-            <button class="btn btn-sm btn-soft" onclick="copyTextValue('${r.id}', 'کد رهگیری')">کپی رهگیری</button>
-            <button class="btn btn-sm btn-primary" onclick="copyTextValue('${dCode}', 'کد ورود روزانه')">کپی کد ورود</button>
-          </div>
-        </div>
-      </div>
-    `;
-  }).join('');
-
+  const first = createdResList[0], sp = db.spaces.find(s => s.id === first.spaceId) || { name: first.spaceId, accessType: 'code' };
+  const isPending = first.status === 'pending';
   document.getElementById('bookingSuccessBody').innerHTML = `
-    <div class="info-banner" style="background:#ecfdf5; border-color:#6ee7b7; color:#065f46;">
-      <b>${first.title}</b> در <b>${sp.name}</b> ثبت شد (${createdResList.length} جلسه). کد ورود هر روز اختصاصی است و در «رزروهای من» نیز محفوظ است.
+    <div class="info-banner" style="background:${isPending ? '#fef3c7' : '#d1fae5'}; border-color:${isPending ? '#f59e0b' : '#34d399'}; color:#0f172a;">
+      ${isPending
+        ? `🛡️ رزرو <b>${first.title}</b> در <b>${sp.name}</b> ثبت شد و در صف <b>تایید ادمین</b> قرار گرفت.`
+        : `✅ رزرو <b>${first.title}</b> در <b>${sp.name}</b> ثبت شد (${createdResList.length} جلسه).`}
     </div>
-    ${rowsHtml}
-    <div style="display:flex; gap:8px; flex-wrap:wrap; margin-top:12px;">
-      <button class="btn btn-primary" style="flex:1;" onclick="shareReservationSummary('${first.id}')">📤 کپی و ارسال (بله / پیام‌رسان)</button>
-      <button class="btn btn-soft" onclick="document.getElementById('bookingSuccessModal').classList.remove('open')">بستن و مشاهده رزروهای من</button>
+    ${createdResList.slice(0, 8).map(r => {
+      const dCode = getDeterministicDailyCode(r.spaceId, r.date);
+      return `<div class="item-card" style="padding:10px; margin-bottom:6px; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:6px;">
+        <div><b>📅 ${r.date}</b> • ⏰ ${String(r.startHour).padStart(2,'0')}:00 تا ${String(r.endHour).padStart(2,'0')}:00<br/><span style="font-size:11px;">رهگیری: ${r.id}</span></div>
+        <div>${isPending ? '<span class="badge b-amber">در انتظار تایید</span>' : sp.accessType === 'key' ? '<span class="badge b-blue">🗝️ کلیددار</span>' : `<span class="code-box" style="padding:4px 8px; font-size:12px;">🔑 ${dCode}</span>`}</div>
+      </div>`;
+    }).join('')}
+    ${createdResList.length > 8 ? `<div class="sub-note">... و ${createdResList.length - 8} جلسه دیگر در لیست «رزروهای من» قابل مشاهده است.</div>` : ''}
+    <div style="display:flex; gap:8px; margin-top:10px;">
+      <button class="btn btn-primary" style="flex:1;" onclick="shareReservationSummary('${first.id}')">📤 کپی و ارسال (بله)</button>
+      <button class="btn btn-soft" onclick="document.getElementById('bookingSuccessModal').classList.remove('open')">بستن</button>
     </div>
   `;
   document.getElementById('bookingSuccessModal').classList.add('open');
 }
 
-function findAlternativeSuggestions(spaceId, date, startHour, endHour) {
+function openConflictModal(conflictDate, spaceId, startHour, endHour) {
+  const sp = db.spaces.find(s => s.id === spaceId) || { name: spaceId };
   const duration = Math.max(1, endHour - startHour);
-  const suggestions = [];
-
+  const alts = [];
   for (let h = 7; h <= 20 - duration; h++) {
-    if (!hasConflict(spaceId, date, h, h + duration, null)) {
-      const sp = db.spaces.find(s => s.id === spaceId);
-      suggestions.push({
-        type: 'same_space_other_time',
-        spaceId,
-        spaceName: sp ? sp.name : spaceId,
-        date,
-        startHour: h,
-        endHour: h + duration,
-        label: `همین فضا (${sp ? sp.name : spaceId}) — تاریخ ${date} — ساعت ${String(h).padStart(2,'0')}:00 تا ${String(h + duration).padStart(2,'0')}:00`
-      });
-      if (suggestions.length >= 3) break;
+    if (!hasConflict(spaceId, conflictDate, h, h + duration, null)) {
+      alts.push({ spaceId, date: conflictDate, startHour: h, endHour: h + duration, label: `همین فضا (${sp.name}) — ${conflictDate} — ساعت ${String(h).padStart(2,'0')}:00 تا ${String(h + duration).padStart(2,'0')}:00` });
+      if (alts.length >= 2) break;
     }
   }
-
-  db.spaces.filter(s => s.active && s.id !== spaceId).forEach(sp => {
-    if (!hasConflict(sp.id, date, startHour, endHour, null)) {
-      suggestions.push({
-        type: 'other_space_same_time',
-        spaceId: sp.id,
-        spaceName: sp.name,
-        date,
-        startHour,
-        endHour,
-        label: `فضای جایگزین (${sp.name} • ظرفیت ${sp.capacity} نفر) — تاریخ ${date} — ساعت ${String(startHour).padStart(2,'0')}:00 تا ${String(endHour).padStart(2,'0')}:00`
-      });
+  db.spaces.filter(s => s.active && s.id !== spaceId).forEach(other => {
+    if (!hasConflict(other.id, conflictDate, startHour, endHour, null)) {
+      alts.push({ spaceId: other.id, date: conflictDate, startHour, endHour, label: `فضای جایگزین (${other.name}) — ${conflictDate} — ساعت ${String(startHour).padStart(2,'0')}:00 تا ${String(endHour).padStart(2,'0')}:00` });
     }
   });
 
-  if (suggestions.length < 5) {
-    const nextDate = addDaysToJalali(date, 1);
-    if (!db.blackouts.some(b => b.date === nextDate) && !hasConflict(spaceId, nextDate, startHour, endHour, null)) {
-      const sp = db.spaces.find(s => s.id === spaceId);
-      suggestions.push({
-        type: 'next_day',
-        spaceId,
-        spaceName: sp ? sp.name : spaceId,
-        date: nextDate,
-        startHour,
-        endHour,
-        label: `روز بعد (${nextDate}) — ${sp ? sp.name : spaceId} — ساعت ${String(startHour).padStart(2,'0')}:00 تا ${String(endHour).padStart(2,'0')}:00`
-      });
-    }
-  }
-
-  return suggestions.slice(0, 6);
-}
-
-function openConflictModal(conflictDate, spaceId, startHour, endHour) {
-  const sp = db.spaces.find(s => s.id === spaceId) || { name: spaceId };
-  const alts = findAlternativeSuggestions(spaceId, conflictDate, startHour, endHour);
-  const altsHtml = alts.length
-    ? alts.map((a, idx) => `
-        <div class="item-card" style="padding:10px; margin-bottom:8px; display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap;">
-          <div style="font-size:12.5px; font-weight:700;">${idx + 1}. ${a.label}</div>
-          <button class="btn btn-sm btn-primary" onclick="applyAlternativeSlot('${a.spaceId}', '${a.date}', ${a.startHour}, ${a.endHour})">انتخاب این گزینه</button>
-        </div>
-      `).join('')
-    : `<div class="sub-note">در این بازه گزینه آزاد دیگری یافت نشد؛ تاریخ یا ساعت را تغییر دهید.</div>`;
-
   document.getElementById('conflictModalBody').innerHTML = `
-    <div class="info-banner" style="background:#fef2f2; border-color:#fca5a5; color:#991b1b;">
-      در تاریخ <b>${conflictDate}</b> بازه ساعت <b>${String(startHour).padStart(2,'0')}:00 تا ${String(endHour).padStart(2,'0')}:00</b> در <b>${sp.name}</b> دارای تداخل زمانی یا بافر نظافت است.
-    </div>
-    <div style="font-weight:800; font-size:13px; margin-bottom:8px;">✨ فضاها و زمان‌های آزاد پیشنهادی جایگزین:</div>
-    ${altsHtml}
+    <div class="info-banner" style="background:#fee2e2; border-color:#f87171; color:#7f1d1d;">در تاریخ <b>${conflictDate}</b> بازه ${startHour}:00 تا ${endHour}:00 در <b>${sp.name}</b> تداخل دارد.</div>
+    ${alts.map(a => `<div class="item-card" style="padding:10px; margin-bottom:6px; display:flex; justify-content:space-between; align-items:center; gap:8px;">
+      <span style="font-size:12px; font-weight:700;">${a.label}</span>
+      <button class="btn btn-sm btn-primary" onclick="applyAlternativeSlot('${a.spaceId}','${a.date}',${a.startHour},${a.endHour})">انتخاب</button>
+    </div>`).join('')}
   `;
   document.getElementById('conflictModal').classList.add('open');
 }
@@ -2254,14 +1713,452 @@ function applyAlternativeSlot(spaceId, date, startHour, endHour) {
   document.getElementById('bkEnd').value = String(endHour);
   updateBookingSpaceInfo();
   document.getElementById('conflictModal').classList.remove('open');
-  showToast('✅ گزینه پیشنهادی در فرم رزرو جایگذاری شد؛ «ثبت نهایی» را بزنید.');
+  showToast('✅ گزینه پیشنهادی در فرم قرار گرفت.');
 }
 
-// ==================== INIT ====================
+function cancelReservation(resId, wholeSeries) {
+  const target = db.reservations.find(r => r.id === resId); if (!target) return;
+  const affected = wholeSeries && target.seriesId ? db.reservations.filter(r => r.seriesId === target.seriesId) : [target];
+  affected.forEach(item => { item.status = 'cancelled'; });
+  saveDB(`کنسل کردن رزرو ${resId}`); refreshAllViews(); showToast('🚫 رزرو کنسل شد.');
+}
+
+function deleteReservation(resId, wholeSeries) {
+  const target = db.reservations.find(r => r.id === resId); if (!target) return;
+  if (!confirm('آیا از حذف کامل مطمئن هستید؟')) return;
+  const ids = wholeSeries && target.seriesId ? db.reservations.filter(r => r.seriesId === target.seriesId).map(r => r.id) : [resId];
+  db.reservations = db.reservations.filter(r => !ids.includes(r.id));
+  saveDB(`حذف رزرو ${resId}`); refreshAllViews(); showToast('🗑️ رزرو حذف شد.');
+}
+
+function openEditModal(resId, wholeSeries) {
+  const r = db.reservations.find(x => x.id === resId); if (!r) return;
+  document.getElementById('modalTitle').textContent = wholeSeries ? `📚 ویرایش کل گروه (${r.seriesId})` : `✏️ ویرایش جلسه (${r.id})`;
+  const spaceOpts = db.spaces.map(s => `<option value="${s.id}" ${s.id === r.spaceId ? 'selected' : ''}>${s.name}</option>`).join('');
+  let hS = '', hE = '';
+  for (let h = 7; h <= 20; h++) {
+    hS += `<option value="${h}" ${h === r.startHour ? 'selected' : ''}>${String(h).padStart(2,'0')}:00</option>`;
+    hE += `<option value="${h}" ${h === r.endHour ? 'selected' : ''}>${String(h).padStart(2,'0')}:00</option>`;
+  }
+  document.getElementById('modalBody').innerHTML = `
+    <div class="field"><label>عنوان</label><input type="text" id="edTitle" value="${r.title}" /></div>
+    <div class="field"><label>فضا</label><select id="edSpace">${spaceOpts}</select></div>
+    ${!wholeSeries ? `<div class="field"><label>تاریخ</label><input type="text" id="edDate" value="${r.date}" /></div>` : ''}
+    <div class="form-grid"><div class="field"><label>شروع</label><select id="edStart">${hS}</select></div><div class="field"><label>پایان</label><select id="edEnd">${hE}</select></div></div>
+    <button class="btn btn-primary" style="width:100%;" onclick="saveEditedReservation('${r.id}', ${wholeSeries})">💾 ذخیره تغییرات</button>
+  `;
+  document.getElementById('editModal').classList.add('open');
+}
+
+function saveEditedReservation(resId, wholeSeries) {
+  const base = db.reservations.find(x => x.id === resId); if (!base) return;
+  const targets = wholeSeries && base.seriesId ? db.reservations.filter(x => x.seriesId === base.seriesId) : [base];
+  targets.forEach(item => {
+    item.title = document.getElementById('edTitle').value.trim() || item.title;
+    item.spaceId = document.getElementById('edSpace').value;
+    if (!wholeSeries) item.date = document.getElementById('edDate').value.trim();
+    item.startHour = parseInt(document.getElementById('edStart').value, 10);
+    item.endHour = parseInt(document.getElementById('edEnd').value, 10);
+  });
+  saveDB(`ویرایش رزرو ${resId}`); closeModal(); refreshAllViews(); showToast('✅ ویرایش ذخیره شد.');
+}
+function closeModal() { document.getElementById('editModal').classList.remove('open'); }
+
+// ==================== REPORTS & 4 CHART TYPES (HOURLY, DAILY, WEEKLY, MONTHLY, YEARLY) ====================
+function renderReportsDashboard() {
+  const period = document.getElementById('repPeriod').value;
+  const spaceFilter = document.getElementById('repSpaceFilter').value;
+  const unitFilter = document.getElementById('repUnitFilter').value;
+
+  const filtered = db.reservations.filter(r => r.status !== 'cancelled' && (!spaceFilter || r.spaceId === spaceFilter) && (!unitFilter || r.unit === unitFilter));
+  const totalHours = filtered.reduce((acc, r) => acc + Math.max(1, r.endHour - r.startHour), 0);
+
+  // Peak hour calculation
+  const hourCounts = {};
+  for (let h = 7; h <= 20; h++) hourCounts[h] = 0;
+  filtered.forEach(r => { for (let h = r.startHour; h < r.endHour; h++) if (hourCounts[h] !== undefined) hourCounts[h]++; });
+  const peakHour = Object.entries(hourCounts).sort((a, b) => b[1] - a[1])[0];
+
+  // Top active unit
+  const unitCounts = {};
+  filtered.forEach(r => { unitCounts[r.unit] = (unitCounts[r.unit] || 0) + 1; });
+  const topUnit = Object.entries(unitCounts).sort((a, b) => b[1] - a[1])[0];
+
+  document.getElementById('repKpis').innerHTML = `
+    <div class="kpi-box"><div class="kpi-num">${filtered.length}</div><div class="kpi-lbl">تعداد کل رزروها</div></div>
+    <div class="kpi-box"><div class="kpi-num">${totalHours} ساعت</div><div class="kpi-lbl">مجموع ساعات بهره‌برداری</div></div>
+    <div class="kpi-box"><div class="kpi-num">${peakHour ? String(peakHour[0]).padStart(2,'0') + ':00' : '-'}</div><div class="kpi-lbl">ساعت اوج شلوغی</div></div>
+    <div class="kpi-box"><div class="kpi-num" style="font-size:15px; padding-top:5px;">${topUnit ? topUnit[0] : '-'}</div><div class="kpi-lbl">فعال‌ترین واحد بیمارستان</div></div>
+  `;
+
+  // 1. BAR CHART (Dynamic by selected period)
+  let barItems = [];
+  if (period === 'hourly') {
+    for (let h = 8; h <= 18; h++) barItems.push({ label: `ساعت ${String(h).padStart(2,'0')}:00`, val: hourCounts[h] || 0 });
+  } else if (period === 'daily') {
+    const wNames = ['یکشنبه', 'دوشنبه', 'سه‌شنبه', 'چهارشنبه', 'پنج‌شنبه', 'جمعه', 'شنبه'];
+    const order = [6, 0, 1, 2, 3, 4, 5];
+    barItems = order.map(d => ({ label: wNames[d], val: filtered.filter(r => getJalaliDayOfWeek(r.date) === d).length }));
+  } else if (period === 'weekly') {
+    barItems = [1, 2, 3, 4].map(w => ({
+      label: `هفته ${w} ماه`,
+      val: filtered.filter(r => { const p = parseJalali(r.date); return p && Math.ceil(p.d / 7) === w; }).length
+    }));
+  } else if (period === 'monthly') {
+    const mNames = ['', 'فروردین', 'اردیبهشت', 'خرداد', 'تیر', 'مرداد', 'شهریور', 'مهر', 'آبان', 'آذر', 'دی', 'بهمن', 'اسفند'];
+    for (let m = 1; m <= 12; m++) {
+      barItems.push({ label: mNames[m], val: filtered.filter(r => { const p = parseJalali(r.date); return p && p.m === m; }).length });
+    }
+  } else {
+    const years = ['1404', '1405', '1406'];
+    barItems = years.map(y => ({ label: `سال ${y}`, val: filtered.filter(r => r.date.startsWith(y)).length }));
+  }
+  const maxBar = Math.max(1, ...barItems.map(x => x.val));
+  document.getElementById('chartBarArea').innerHTML = barItems.map(b => `
+    <div class="bar-row">
+      <div class="bar-label">${b.label}</div>
+      <div class="bar-track"><div class="bar-fill" style="width:${Math.round((b.val / maxBar) * 100)}%;"></div></div>
+      <div style="width:26px; font-weight:800; text-align:left;">${b.val}</div>
+    </div>
+  `).join('');
+
+  // 2. PIE / DONUT CHART (Active Spaces Share)
+  const palette = ['#059669', '#0284c7', '#d97706', '#7c3aed', '#dc2626'];
+  const spCounts = db.spaces.map((s, idx) => ({
+    name: s.name,
+    val: filtered.filter(r => r.spaceId === s.id).length,
+    color: palette[idx % palette.length]
+  }));
+  const totalPie = Math.max(1, spCounts.reduce((a, b) => a + b.val, 0));
+  let accDeg = 0;
+  const stops = spCounts.map(s => {
+    const deg = (s.val / totalPie) * 360;
+    const str = `${s.color} ${accDeg}deg ${accDeg + deg}deg`;
+    accDeg += deg;
+    return str;
+  }).join(', ');
+  document.getElementById('chartPieArea').innerHTML = `
+    <div style="width:120px; height:120px; border-radius:50%; background:conic-gradient(${stops || '#cbd5e1 0deg 360deg'}); position:relative; flex-shrink:0;">
+      <div style="position:absolute; inset:26px; background:#f1f5f9; border-radius:50%; display:flex; align-items:center; justify-content:center; font-size:11px; font-weight:900;">${filtered.length} رزرو</div>
+    </div>
+    <div style="flex:1; font-size:11.5px;">
+      ${spCounts.map(s => `<div style="margin-bottom:5px; display:flex; align-items:center; gap:6px;"><span style="width:11px; height:11px; border-radius:3px; background:${s.color}; display:inline-block;"></span><b>${s.name}:</b> ${s.val} (${Math.round((s.val / totalPie) * 100)}%)</div>`).join('')}
+    </div>
+  `;
+
+  // 3. SCATTER / DOT CHART (Hour X vs Space Capacity Y)
+  const dotsSvg = filtered.slice(0, 30).map((r, idx) => {
+    const sp = db.spaces.find(s => s.id === r.spaceId) || { capacity: 30 };
+    const cx = 30 + ((r.startHour - 7) / 13) * 230;
+    const cy = 125 - (Math.min(70, sp.capacity) / 70) * 100;
+    return `<circle cx="${cx}" cy="${cy}" r="5.5" fill="${palette[idx % palette.length]}" opacity="0.85"><title>${r.title} (${r.startHour}:00 - ظرفیت ${sp.capacity})</title></circle>`;
+  }).join('');
+  document.getElementById('chartScatterArea').innerHTML = `
+    <svg viewBox="0 0 280 150" width="100%" height="150" style="background:#e2e8f0; border-radius:12px;">
+      <line x1="28" y1="128" x2="265" y2="128" stroke="#475569" stroke-width="1.5"/>
+      <line x1="28" y1="15" x2="28" y2="128" stroke="#475569" stroke-width="1.5"/>
+      <text x="145" y="144" font-size="9" fill="#334155" text-anchor="middle">محور افقی: ساعت شروع (۰۷ تا ۲۰) | عمودی: ظرفیت فضا</text>
+      ${dotsSvg}
+    </svg>
+  `;
+
+  // 4. HEATMAP CHART (Weekdays x Time Blocks)
+  const daysOrder = [{ d: 6, n: 'شنبه' }, { d: 0, n: 'یکشنبه' }, { d: 1, n: 'دوشنبه' }, { d: 2, n: 'سه‌شنبه' }, { d: 3, n: 'چهارشنبه' }, { d: 4, n: 'پنج‌شنبه' }, { d: 5, n: 'جمعه' }];
+  const blocks = [{ s: 8, e: 10, l: '۸-۱۰' }, { s: 10, e: 12, l: '۱۰-۱۲' }, { s: 12, e: 14, l: '۱۲-۱۴' }, { s: 14, e: 16, l: '۱۴-۱۶' }, { s: 16, e: 18, l: '۱۶-۱۸' }, { s: 18, e: 20, l: '۱۸-۲۰' }, { s: 7, e: 8, l: '۷-۸' }];
+  let hmHtml = `<div class="heatmap-grid"><div class="hm-cell" style="background:#cbd5e1;">روز / بازه</div>` + blocks.map(b => `<div class="hm-cell" style="background:#cbd5e1;">${b.l}</div>`).join('');
+  daysOrder.forEach(dayObj => {
+    hmHtml += `<div class="hm-cell" style="background:#cbd5e1;">${dayObj.n}</div>`;
+    blocks.forEach(b => {
+      const cnt = filtered.filter(r => getJalaliDayOfWeek(r.date) === dayObj.d && r.startHour < b.e && r.endHour > b.s).length;
+      const bg = cnt === 0 ? '#e2e8f0' : cnt === 1 ? '#fde68a' : cnt === 2 ? '#fb923c' : '#ef4444';
+      const fg = cnt >= 2 ? '#fff' : '#0f172a';
+      hmHtml += `<div class="hm-cell" style="background:${bg}; color:${fg};">${cnt}</div>`;
+    });
+  });
+  hmHtml += `</div>`;
+  document.getElementById('chartHeatmapArea').innerHTML = hmHtml;
+}
+
+// ==================== ADMIN FULL SPACE MANAGEMENT (EDIT, DELETE, KEY/CODE, DIRECT/APPROVAL, PUBLIC/PRIVATE) ====================
+function renderAdminSpaces() {
+  document.getElementById('adminSpacesTable').innerHTML = `
+    <table>
+      <thead>
+        <tr>
+          <th>نام فضا و موقعیت</th>
+          <th>ظرفیت</th>
+          <th>درب (کلید / کد)</th>
+          <th>نحوه رزرو</th>
+          <th>عمومی / خصوصی</th>
+          <th>وضعیت</th>
+          <th>مدیریت کامل</th>
+        </tr>
+      </thead>
+      <tbody>
+        ${db.spaces.map(s => `
+          <tr>
+            <td><strong>${s.name}</strong><br/><span style="font-size:11px; color:var(--muted);">${s.location}</span></td>
+            <td>${s.capacity} نفر</td>
+            <td><button class="btn btn-sm ${s.accessType === 'key' ? 'btn-warn' : 'btn-primary'}" onclick="quickToggleSpaceProp('${s.id}', 'accessType')">${s.accessType === 'key' ? '🗝️ کلیددار' : '🔑 کد ورود'}</button></td>
+            <td><button class="btn btn-sm ${s.bookingMode === 'approval' ? 'btn-warn' : 'btn-accent'}" onclick="quickToggleSpaceProp('${s.id}', 'bookingMode')">${s.bookingMode === 'approval' ? '🛡️ تایید ادمین' : '⚡ رزرو مستقیم'}</button></td>
+            <td><button class="btn btn-sm ${s.visibility === 'private' ? 'btn-dark' : 'btn-soft'}" onclick="quickToggleSpaceProp('${s.id}', 'visibility')">${s.visibility === 'private' ? '🔒 خصوصی' : '🌐 عمومی'}</button></td>
+            <td><button class="btn btn-sm ${s.active ? 'btn-primary' : 'btn-danger'}" onclick="quickToggleSpaceProp('${s.id}', 'active')">${s.active ? '✅ فعال' : '⛔ غیرفعال'}</button></td>
+            <td>
+              <button class="btn btn-sm btn-soft" onclick="openSpaceEditModal('${s.id}')">✏️ ویرایش</button>
+              <button class="btn btn-sm btn-danger" onclick="deleteSpace('${s.id}')">🗑️ حذف</button>
+            </td>
+          </tr>
+        `).join('')}
+      </tbody>
+    </table>
+  `;
+}
+
+function quickToggleSpaceProp(spaceId, prop) {
+  const s = db.spaces.find(x => x.id === spaceId);
+  if (!s) return;
+  if (prop === 'accessType') s.accessType = s.accessType === 'key' ? 'code' : 'key';
+  if (prop === 'bookingMode') s.bookingMode = s.bookingMode === 'approval' ? 'direct' : 'approval';
+  if (prop === 'visibility') s.visibility = s.visibility === 'private' ? 'public' : 'private';
+  if (prop === 'active') s.active = !s.active;
+  saveDB(`تغییر تنظیمات فضای ${s.name}`);
+  populateSelects();
+  renderAdminSpaces();
+  refreshAllViews();
+  showToast(`✅ وضعیت «${s.name}» به‌روز شد.`);
+}
+
+function openSpaceEditModal(spaceId) {
+  const s = db.spaces.find(x => x.id === spaceId);
+  if (!s) return;
+  document.getElementById('spaceEditModalBody').innerHTML = `
+    <div class="field"><label>نام فضا</label><input type="text" id="edSpName" value="${s.name}" /></div>
+    <div class="field"><label>آدرس / موقعیت</label><input type="text" id="edSpLoc" value="${s.location}" /></div>
+    <div class="form-grid">
+      <div class="field"><label>ظرفیت (نفر)</label><input type="number" id="edSpCap" value="${s.capacity}" /></div>
+      <div class="field"><label>تجهیزات (با ویرگول)</label><input type="text" id="edSpEquip" value="${s.equipment.join(', ')}" /></div>
+      <div class="field"><label>نحوه دسترسی درب</label><select id="edSpAccess"><option value="code" ${s.accessType === 'code' ? 'selected' : ''}>کد ورود روزانه</option><option value="key" ${s.accessType === 'key' ? 'selected' : ''}>کلیددار</option></select></div>
+      <div class="field"><label>نحوه رزرو</label><select id="edSpBookMode"><option value="direct" ${s.bookingMode === 'direct' ? 'selected' : ''}>رزرو مستقیم</option><option value="approval" ${s.bookingMode === 'approval' ? 'selected' : ''}>تایید ادمین</option></select></div>
+      <div class="field"><label>سطح نمایش</label><select id="edSpVis"><option value="public" ${s.visibility === 'public' ? 'selected' : ''}>عمومی</option><option value="private" ${s.visibility === 'private' ? 'selected' : ''}>خصوصی</option></select></div>
+      <div class="field"><label>وضعیت فعال بودن</label><select id="edSpAct"><option value="1" ${s.active ? 'selected' : ''}>فعال</option><option value="0" ${!s.active ? 'selected' : ''}>غیرفعال</option></select></div>
+    </div>
+    <button class="btn btn-primary" style="width:100%;" onclick="saveSpaceEdits('${s.id}')">💾 ذخیره تغییرات فضا</button>
+  `;
+  document.getElementById('spaceEditModal').classList.add('open');
+}
+
+function saveSpaceEdits(spaceId) {
+  const s = db.spaces.find(x => x.id === spaceId);
+  if (!s) return;
+  s.name = document.getElementById('edSpName').value.trim() || s.name;
+  s.location = document.getElementById('edSpLoc').value.trim() || s.location;
+  s.capacity = parseInt(document.getElementById('edSpCap').value || '20', 10);
+  s.equipment = document.getElementById('edSpEquip').value.split(',').map(x => x.trim()).filter(Boolean);
+  s.accessType = document.getElementById('edSpAccess').value;
+  s.bookingMode = document.getElementById('edSpBookMode').value;
+  s.visibility = document.getElementById('edSpVis').value;
+  s.active = document.getElementById('edSpAct').value === '1';
+  saveDB(`ویرایش کامل فضای ${s.name}`);
+  document.getElementById('spaceEditModal').classList.remove('open');
+  populateSelects();
+  renderAdminSpaces();
+  refreshAllViews();
+  showToast('✅ مشخصات فضا ویرایش شد.');
+}
+
+function deleteSpace(spaceId) {
+  const s = db.spaces.find(x => x.id === spaceId);
+  if (!s) return;
+  if (!confirm(`آیا از حذف کامل «${s.name}» از سامانه مطمئن هستید؟`)) return;
+  db.spaces = db.spaces.filter(x => x.id !== spaceId);
+  saveDB(`حذف فضای ${s.name}`);
+  populateSelects();
+  renderAdminSpaces();
+  refreshAllViews();
+  showToast('🗑️ فضا حذف شد.');
+}
+
+function addNewSpace() {
+  const name = document.getElementById('newSpaceName').value.trim();
+  if (!name) return;
+  db.spaces.push({
+    id: 'SP-' + Date.now(),
+    name,
+    location: document.getElementById('newSpaceLoc').value.trim() || 'ساختمان مرکزی',
+    capacity: parseInt(document.getElementById('newSpaceCap').value || '20', 10),
+    equipment: document.getElementById('newSpaceEquip').value.split(',').map(x => x.trim()).filter(Boolean),
+    active: true,
+    accessType: document.getElementById('newSpaceAccessType').value,
+    bookingMode: document.getElementById('newSpaceBookingMode').value,
+    visibility: document.getElementById('newSpaceVisibility').value,
+    mapX: 45, mapY: 50
+  });
+  saveDB(`افزودن فضای جدید: ${name}`);
+  document.getElementById('newSpaceName').value = '';
+  populateSelects();
+  renderAdminSpaces();
+  refreshAllViews();
+  showToast('✅ فضای جدید اضافه شد.');
+}
+
+// ==================== TICKETS, ADMIN GATE, SETTINGS & HELPERS ====================
+function createManualTicket(e) {
+  e.preventDefault();
+  db.tickets.unshift({ id: 'TK-' + Math.floor(100 + Math.random() * 900), resId: null, spaceId: document.getElementById('tkSpace').value, type: document.getElementById('tkType').value, assignee: document.getElementById('tkAssignee').value, when: document.getElementById('tkWhen').value.trim() || getTodayJalali(), desc: document.getElementById('tkDesc').value.trim(), status: 'در حال انجام', reply: '', reminders: 0, createdAt: nowStamp() });
+  saveDB('ثبت تیکت خدماتی'); document.getElementById('tkDesc').value = ''; renderTickets(); showToast('📨 درخواست ثبت شد.');
+}
+
+function renderTickets() {
+  const box = document.getElementById('ticketsList');
+  box.innerHTML = db.tickets.length ? db.tickets.map(t => {
+    const sp = db.spaces.find(s => s.id === t.spaceId) || { name: t.spaceId };
+    return `<div class="item-card"><div class="item-head"><div><span class="badge b-blue">${t.id}</span> <strong>${sp.name} • ${t.type}</strong><div style="font-size:12px; margin-top:4px;">${t.assignee} | ⏰ ${t.when}</div></div><span class="badge ${t.status === 'انجام‌شده' ? 'b-green' : 'b-amber'}">${t.status}</span></div><div>${t.desc}</div><div style="margin-top:8px; display:flex; gap:6px;"><input type="text" id="reply-${t.id}" placeholder="پاسخ مسئول..." value="${t.reply}" /><button class="btn btn-sm btn-primary" onclick="completeTicket('${t.id}')">✅ انجام شد</button></div></div>`;
+  }).join('') : `<div class="sub-note">درخواستی ثبت نشده است.</div>`;
+}
+function completeTicket(id) { const t = db.tickets.find(x => x.id === id); if (!t) return; t.reply = document.getElementById(`reply-${id}`).value.trim() || 'انجام شد.'; t.status = 'انجام‌شده'; saveDB(`تکمیل تیکت ${id}`); renderTickets(); }
+
+function openAdminGate() { if (isAdmin) { switchTab('admin'); return; } document.getElementById('adminLoginModal').classList.add('open'); }
+function verifyAdminLogin() {
+  if (document.getElementById('adminPassInput').value === db.settings.adminPass) {
+    isAdmin = true;
+    document.getElementById('adminLoginModal').classList.remove('open');
+    document.getElementById('adminPassInput').value = '';
+    document.getElementById('adminLockedNotice').style.display = 'none';
+    document.getElementById('adminUnlockedArea').style.display = 'block';
+    document.getElementById('adminLogoutBtn').style.display = 'inline-flex';
+    document.getElementById('adminGateBtn').textContent = '⚙️ پنل ادمین (فعال)';
+    populateSelects(); switchTab('admin'); renderAdminAll(); showToast('🔓 ورود ادمین تایید شد.');
+  } else showToast('❌ رمز ادمین نادرست است.');
+}
+function logoutAdmin() {
+  isAdmin = false;
+  document.getElementById('adminLockedNotice').style.display = 'block';
+  document.getElementById('adminUnlockedArea').style.display = 'none';
+  document.getElementById('adminLogoutBtn').style.display = 'none';
+  document.getElementById('adminGateBtn').textContent = '🔐 ورود / پنل ادمین';
+  populateSelects(); refreshAllViews(); showToast('🚪 خارج شدید.');
+}
+
+function renderAdminAll() {
+  if (!isAdmin) return;
+  document.getElementById('adminStatusBanner').innerHTML = `هشدار پایان: <b>${db.settings.alertTone}</b> (صوت: ${db.settings.alertSoundEnabled === 'on' ? 'روشن' : 'خاموش'} | چشمک صفحه: ${db.settings.alertFlashEnabled === 'on' ? 'روشن' : 'خاموش'})`;
+  renderAdminSpaces();
+  renderAdminSecretCodes();
+  document.getElementById('adminAllReservationsList').innerHTML = db.reservations.map(r => renderReservationCardHTML(r)).join('');
+  fillAdminSettingsForm();
+  renderAdminStaff();
+  renderAdminBlackouts();
+  document.getElementById('auditLogsTable').innerHTML = `<table><thead><tr><th>زمان</th><th>عامل</th><th>رویداد</th></tr></thead><tbody>${db.logs.slice(0, 20).map(l => `<tr><td>${l.time}</td><td>${l.actor}</td><td>${l.action}</td></tr>`).join('')}</tbody></table>`;
+}
+
+function renderAdminSecretCodes() {
+  const d1 = document.getElementById('adminCodeDate').value.trim() || getTodayJalali();
+  const d2 = document.getElementById('adminFutureTestDate').value.trim() || '1405/12/19';
+  document.getElementById('adminSecretCodesTable').innerHTML = `<table><thead><tr><th>فضا</th><th>نوع دسترسی</th><th>کد ${d1}</th><th>کد ${d2}</th></tr></thead><tbody>${db.spaces.map(s => `<tr><td>${s.name}</td><td>${s.accessType === 'key' ? '🗝️ کلیددار' : '🔑 کد روزانه'}</td><td><span class="badge b-green">${s.accessType === 'key' ? 'کلید فیزیکی' : getDeterministicDailyCode(s.id, d1)}</span></td><td><span class="badge b-blue">${s.accessType === 'key' ? 'کلید فیزیکی' : getDeterministicDailyCode(s.id, d2)}</span></td></tr>`).join('')}</tbody></table>`;
+}
+
+function fillAdminSettingsForm() {
+  document.getElementById('setAlertTone').value = db.settings.alertTone;
+  document.getElementById('setAlertSoundEnabled').value = db.settings.alertSoundEnabled;
+  document.getElementById('setAlertFlashEnabled').value = db.settings.alertFlashEnabled;
+  document.getElementById('setAlertVibrateEnabled').value = db.settings.alertVibrateEnabled;
+  document.getElementById('setShowWelcome').value = db.settings.showWelcome;
+  document.getElementById('setOrgName').value = db.settings.orgName;
+  document.getElementById('setTicker').value = db.settings.ticker;
+  document.getElementById('setTheme').value = db.settings.theme;
+  document.getElementById('setBufferMin').value = db.settings.bufferMin;
+  document.getElementById('setEmergencyCode').value = db.settings.emergencyCode;
+  document.getElementById('setAdminPass').value = db.settings.adminPass;
+  document.getElementById('setCloudUrl').value = db.settings.cloudUrl || '';
+  document.getElementById('setCloudKey').value = db.settings.cloudKey || '';
+}
+
+function saveAdminSettings() {
+  db.settings.alertTone = document.getElementById('setAlertTone').value;
+  db.settings.alertSoundEnabled = document.getElementById('setAlertSoundEnabled').value;
+  db.settings.alertFlashEnabled = document.getElementById('setAlertFlashEnabled').value;
+  db.settings.alertVibrateEnabled = document.getElementById('setAlertVibrateEnabled').value;
+  db.settings.showWelcome = document.getElementById('setShowWelcome').value;
+  db.settings.orgName = document.getElementById('setOrgName').value.trim() || db.settings.orgName;
+  db.settings.ticker = document.getElementById('setTicker').value.trim() || db.settings.ticker;
+  db.settings.theme = document.getElementById('setTheme').value;
+  db.settings.bufferMin = parseInt(document.getElementById('setBufferMin').value || '30', 10);
+  db.settings.emergencyCode = document.getElementById('setEmergencyCode').value.trim() || '8799';
+  db.settings.adminPass = document.getElementById('setAdminPass').value.trim() || '1234';
+  db.settings.cloudUrl = document.getElementById('setCloudUrl').value.trim();
+  db.settings.cloudKey = document.getElementById('setCloudKey').value.trim();
+  applyLiveBranding(); saveDB('به‌روزرسانی تنظیمات هشدار و برندینگ'); renderAdminAll(); showToast('✅ تنظیمات ذخیره و اعمال شد.');
+}
+
+function renderAdminStaff() {
+  document.getElementById('adminStaffTable').innerHTML = `<table><thead><tr><th>نام</th><th>نقش</th><th>داخلی</th><th>حذف</th></tr></thead><tbody>${db.staff.map(st => `<tr><td>${st.name}</td><td>${st.role}</td><td>${st.ext}</td><td><button class="btn btn-sm btn-danger" onclick="removeStaff('${st.id}')">حذف</button></td></tr>`).join('')}</tbody></table>`;
+}
+function addStaffMember() { const name = document.getElementById('newStaffName').value.trim(); if (!name) return; db.staff.push({ id: 'ST-' + Date.now(), name, role: document.getElementById('newStaffRole').value, ext: document.getElementById('newStaffExt').value.trim() || 'داخلی' }); saveDB('افزودن نفر'); document.getElementById('newStaffName').value = ''; populateSelects(); renderAdminStaff(); }
+function removeStaff(id) { db.staff = db.staff.filter(s => s.id !== id); saveDB('حذف نفر'); populateSelects(); renderAdminStaff(); }
+function renderAdminBlackouts() { document.getElementById('adminBlackoutList').innerHTML = db.blackouts.map((b, idx) => `<div style="display:flex; justify-content:space-between; padding:6px; background:#fee2e2; border-radius:8px; margin-bottom:4px; font-size:12px;"><span>⛔ ${b.date} — ${b.reason}</span><button class="btn btn-sm btn-soft" onclick="removeBlackout(${idx})">رفع</button></div>`).join(''); }
+function addBlackoutDate() { const date = document.getElementById('newBlackoutDate').value.trim(); if (!date) return; db.blackouts.push({ date, reason: document.getElementById('newBlackoutReason').value.trim() || 'مسدود' }); saveDB(`مسدود کردن ${date}`); renderAdminBlackouts(); }
+function removeBlackout(idx) { db.blackouts.splice(idx, 1); saveDB('رفع مسدودیت'); renderAdminBlackouts(); }
+
+function startVoiceBooking() {
+  const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+  if (!SR) { showToast('مرورگر از تشخیص گفتار پشتیبانی نمی‌کند.'); return; }
+  const rec = new SR(); rec.lang = 'fa-IR';
+  rec.onresult = (ev) => { document.getElementById('bkTitle').value = ev.results[0][0].transcript; showToast('✅ ثبت شد.'); };
+  rec.start();
+}
+
+function copyTextValue(val, label = 'کد') {
+  if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(val).then(() => showToast(`📋 ${label} (${val}) کپی شد.`));
+}
+function shareReservationSummary(resId) {
+  const r = db.reservations.find(x => x.id === resId); if (!r) return;
+  const sp = db.spaces.find(s => s.id === r.spaceId) || { name: r.spaceId, accessType: 'code' };
+  const dailyCode = getDeterministicDailyCode(r.spaceId, r.date);
+  const text = `🏥 ${db.settings.orgName}\n📌 ${r.title}\n🏫 ${sp.name}\n📅 ${r.date} | ⏰ ${r.startHour}:00 تا ${r.endHour}:00\n🔖 رهگیری: ${r.id}\n${sp.accessType === 'key' ? '🗝️ فضای کلیددار' : '🔑 کد ورود: ' + dailyCode}`;
+  copyTextValue(text, 'خلاصه رزرو');
+  window.open(`https://ble.ir/?text=${encodeURIComponent(text)}`, '_blank', 'noopener');
+}
+
+function runAutoBackup(downloadFile) {
+  const snaps = JSON.parse(localStorage.getItem(BACKUP_KEY) || '[]');
+  snaps.unshift({ id: 'SNAP-' + Date.now(), time: new Date().toLocaleString('fa-IR'), resCount: db.reservations.length, data: db });
+  if (snaps.length > 10) snaps.pop();
+  localStorage.setItem(BACKUP_KEY, JSON.stringify(snaps));
+  if (downloadFile) {
+    const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([JSON.stringify(db, null, 2)], { type: 'application/json' }));
+    a.download = `Mardani_SmartSpace_v6_Backup_${getTodayJalali().replace(/\//g,'-')}.json`; a.click();
+    showToast('💾 فایل پشتیبان دانلود شد.');
+  }
+}
+function restoreFromJSON(event) {
+  const file = event.target.files[0]; if (!file) return;
+  const reader = new FileReader();
+  reader.onload = (e) => { try { db = JSON.parse(e.target.result); saveDB('بازیابی JSON'); applyLiveBranding(); populateSelects(); refreshAllViews(); showToast('✅ بازیابی شد.'); } catch (err) { showToast('❌ فایل نامعتبر است.'); } };
+  reader.readAsText(file);
+}
+async function pushToCloudSilent() {
+  if (!db.settings.cloudUrl) return;
+  try { await fetch(db.settings.cloudUrl, { method: 'PUT', headers: { 'Content-Type': 'application/json', ...(db.settings.cloudKey ? { 'X-Master-Key': db.settings.cloudKey } : {}) }, body: JSON.stringify(db) }); } catch (e) {}
+}
+async function syncCloudNow() {
+  if (!db.settings.cloudUrl) { showToast('☁️ آدرس سرور/ابر را در بخش ۴ تنظیمات ادمین وارد کنید.'); return; }
+  try { const res = await fetch(db.settings.cloudUrl, { headers: db.settings.cloudKey ? { 'X-Master-Key': db.settings.cloudKey } : {} }); const j = await res.json(); const rem = j.record || j; if (rem && rem.spaces) { db = rem; localStorage.setItem(DB_KEY, JSON.stringify(db)); refreshAllViews(); showToast('✅ همگام شد.'); } } catch (e) { showToast('⚠️ خطا در سینک ابری'); }
+}
+function exportReservationsCSV() {
+  const rows = [['رهگیری', 'گروه', 'فضا', 'تاریخ', 'شروع', 'پایان', 'رزروکننده', 'تلفن', 'واحد', 'وضعیت']];
+  db.reservations.forEach(r => { const sp = db.spaces.find(s => s.id === r.spaceId); rows.push([r.id, r.seriesId || 'تکی', sp ? sp.name : r.spaceId, r.date, r.startHour, r.endHour, r.user, r.phone, r.unit, r.status]); });
+  const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob(['\uFEFF' + rows.map(r => r.join(',')).join('\n')], { type: 'text/csv;charset=utf-8;' }));
+  a.download = `Mardani_Reports_${getTodayJalali().replace(/\//g,'-')}.csv`; a.click();
+}
+
+function refreshAllViews() { renderKPIs(); renderSmartFinder(); renderORLiveBoard(); renderLiveSatelliteMap(); renderTimeline(); renderMyBookings(); renderReportsDashboard(); renderTickets(); if (isAdmin) renderAdminAll(); }
+function showToast(msg) { const t = document.getElementById('toastBox'); t.textContent = msg; t.style.display = 'block'; clearTimeout(window._toastTimer); window._toastTimer = setTimeout(() => { t.style.display = 'none'; }, 3800); }
+
 applyLiveBranding();
 startLiveClock();
 populateSelects();
+initWelcomeScreen();
 refreshAllViews();
 </script>
 </body>
-      </html>
+          </html>
