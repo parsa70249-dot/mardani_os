@@ -109,7 +109,12 @@
       transition: transform 0.15s ease, filter 0.2s ease;
     }
 
-    .btn:active {
+    .btn:disabled {
+      opacity: 0.42;
+      cursor: not-allowed;
+    }
+
+    .btn:active:not(:disabled) {
       animation: btnBlink 0.7s ease;
       transform: scale(0.97);
     }
@@ -531,6 +536,19 @@
       display: block;
     }
 
+    .pager-bar {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      margin-top: 10px;
+      padding: 8px 12px;
+      border-radius: 12px;
+      background: rgba(15, 23, 42, 0.75);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+    }
+
     .themes-15-grid {
       display: grid;
       grid-template-columns: repeat(auto-fill, minmax(165px, 1fr));
@@ -862,7 +880,6 @@
 
           <div class="black-msg-card" id="b-space-policy-hint" style="margin-top:10px;"></div>
 
-          <!-- Services & Requests Section -->
           <div class="glass-card" style="margin-top:12px;">
             <label style="color:#6ee7b7; font-weight:700;">درخواست خدمات جلسه (نظافت، پذیرایی و تجهیزات)</label>
             <div class="service-chips">
@@ -983,20 +1000,73 @@
             <button type="button" class="btn btn-danger btn-sm" onclick="AdminModule.lock()">قفل کردن</button>
           </div>
 
-          <!-- Acc 1: Full Table -->
-          <div class="acc-item">
+          <!-- Acc 1A: Group Bookings with Search & Pagination -->
+          <div class="acc-item open">
             <button type="button" class="acc-btn" onclick="this.parentElement.classList.toggle('open')">
-              <span>۱. جدول جامع همه رزروها (عادی، دوره‌ای و گروهی — مخصوص ادمین)</span><span>▼</span>
+              <span>۱-الف. رزروهای گروهی (جستجو و صفحه‌بندی مستقل)</span><span>▼</span>
             </button>
-            <div class="acc-body" style="overflow-x:auto;">
-              <table>
-                <thead>
-                  <tr>
-                    <th>کد رهگیری</th><th>کد ورود</th><th>شماره تلفن</th><th>نوع</th><th>فضا و عنوان</th><th>رزروکننده</th><th>وضعیت</th><th>عملیات</th>
-                  </tr>
-                </thead>
-                <tbody id="admin-full-table-body"></tbody>
-              </table>
+            <div class="acc-body">
+              <div class="form-grid" style="margin-top:0;">
+                <div>
+                  <label>جستجو در رزروهای گروهی</label>
+                  <input type="text" id="search-group-bookings" placeholder="نام گروه، عنوان، کد رهگیری، کد ورود، تلفن یا فضا..." oninput="AdminModule.onSearchChange('group')" />
+                </div>
+                <div style="display:flex; align-items:flex-end;">
+                  <span class="pill" id="count-group-bookings">۰ مورد</span>
+                </div>
+              </div>
+              <div style="overflow-x:auto;">
+                <table>
+                  <thead>
+                    <tr>
+                      <th>کد رهگیری</th><th>کد ورود</th><th>گروه و نفرات</th><th>شماره تلفن</th><th>فضا و عنوان</th><th>رزروکننده</th><th>وضعیت</th><th>عملیات</th>
+                    </tr>
+                  </thead>
+                  <tbody id="admin-group-table-body"></tbody>
+                </table>
+              </div>
+              <div class="pager-bar">
+                <span class="pill" id="page-info-group">صفحه ۱ از ۱</span>
+                <div style="display:flex; gap:6px;">
+                  <button type="button" class="btn btn-sm" id="btn-prev-group" onclick="AdminModule.changePage('group', -1)">◀ صفحه قبل</button>
+                  <button type="button" class="btn btn-sm btn-primary" id="btn-next-group" onclick="AdminModule.changePage('group', 1)">صفحه بعد ▶</button>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Acc 1B: Single & Periodic Bookings with Search & Pagination -->
+          <div class="acc-item open">
+            <button type="button" class="acc-btn" onclick="this.parentElement.classList.toggle('open')">
+              <span>۱-ب. رزروهای تکی و دوره‌ای (جستجو و صفحه‌بندی مستقل)</span><span>▼</span>
+            </button>
+            <div class="acc-body">
+              <div class="form-grid" style="margin-top:0;">
+                <div>
+                  <label>جستجو در رزروهای تکی و دوره‌ای</label>
+                  <input type="text" id="search-single-bookings" placeholder="عنوان، کد رهگیری، کد ورود، تلفن، نوع یا فضا..." oninput="AdminModule.onSearchChange('single')" />
+                </div>
+                <div style="display:flex; align-items:flex-end;">
+                  <span class="pill" id="count-single-bookings">۰ مورد</span>
+                </div>
+              </div>
+              <div style="overflow-x:auto;">
+                <table>
+                  <thead>
+                    <tr>
+                      <th>کد رهگیری</th><th>کد ورود</th><th>شماره تلفن</th><th>نوع</th><th>فضا و عنوان</th><th>رزروکننده</th><th>وضعیت</th><th>عملیات</th>
+                    </tr>
+                  </thead>
+                  <tbody id="admin-single-table-body"></tbody>
+                </table>
+              </div>
+              <div class="pager-bar">
+                <span class="pill" id="page-info-single">صفحه ۱ از ۱</span>
+                <div style="display:flex; gap:6px;">
+                  <button type="button" class="btn btn-sm" id="btn-prev-single" onclick="AdminModule.changePage('single', -1)">◀ صفحه قبل</button>
+                  <button type="button" class="btn btn-sm btn-primary" id="btn-next-single" onclick="AdminModule.changePage('single', 1)">صفحه بعد ▶</button>
+                </div>
+              </div>
             </div>
           </div>
 
@@ -1285,6 +1355,9 @@
       toEnDigits(s) {
         return String(s || '').trim().replace(/[۰-۹]/g, d => '۰۱۲۳۴۵۶۷۸۹'.indexOf(d)).replace(/[٠-٩]/g, d => '٠١٢٣٤٥٦٧٨٩'.indexOf(d));
       },
+      toFaDigits(s) {
+        return String(s).replace(/\d/g, d => '۰۱۲۳۴۵۶۷۸۹'[Number(d)]);
+      },
       isLeap(year) {
         const mod = year % 33;
         return [1, 5, 9, 13, 17, 22, 26, 30].includes(mod);
@@ -1341,7 +1414,7 @@
     };
 
     const Store = {
-      state: JSON.parse(localStorage.getItem('mardani_modular_v14')) || {
+      state: JSON.parse(localStorage.getItem('mardani_modular_v15')) || {
         spaces: DEFAULT_SPACES,
         bookings: [],
         requests: [],
@@ -1371,7 +1444,7 @@
       },
       isAdmin: false,
       save() {
-        localStorage.setItem('mardani_modular_v14', JSON.stringify(this.state));
+        localStorage.setItem('mardani_modular_v15', JSON.stringify(this.state));
         this.updateStats();
       },
       log(msg) {
@@ -1397,7 +1470,7 @@
         RequestsModule.render();
         ReportModule.render();
         if (this.isAdmin) {
-          AdminModule.renderFullTable();
+          AdminModule.renderBookingTables();
           AdminModule.renderLogs();
         }
       },
@@ -1441,9 +1514,7 @@
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify({ eventType, message, timestamp: new Date().toISOString(), ...payload })
           });
-        } catch (_) {
-          // Fallback silently to local log/notices when offline or CORS-restricted
-        }
+        } catch (_) {}
       }
     };
 
@@ -1874,10 +1945,12 @@
         const title = document.getElementById('b-title').value.trim();
         const dept = document.getElementById('b-dept').value;
         const secret = document.getElementById('b-secret').value;
+        const groupName = document.getElementById('b-group-name').value.trim() || 'گروه';
+        const groupCount = Number(document.getElementById('b-group-count').value || 10);
 
         let extraDesc = 'رزرو عادی';
         if (kind === 'دوره‌ای') extraDesc = `دوره‌ای (${days.join('، ') || 'بازه زمانی'})`;
-        if (kind === 'گروهی') extraDesc = `گروهی: ${document.getElementById('b-group-name').value || 'گروه'} (${document.getElementById('b-group-count').value || 10} نفر)`;
+        if (kind === 'گروهی') extraDesc = `گروهی: ${groupName} (${groupCount} نفر)`;
 
         const createdEntries = [];
         targetDates.forEach((dVal, idx) => {
@@ -1889,6 +1962,8 @@
             phone,
             kind,
             extraDesc,
+            groupName,
+            groupCount,
             services,
             serviceNote,
             secret,
@@ -2421,13 +2496,15 @@
     };
 
     const AdminModule = {
+      pageSize: 5,
+      page: { group: 1, single: 1 },
       unlock() {
         const entered = document.getElementById('admin-pwd').value.trim();
         if (entered === Store.state.settings.pass || entered === Store.state.settings.adminEntryCode) {
           Store.isAdmin = true;
           document.getElementById('admin-lock').classList.add('hidden');
           document.getElementById('admin-body').classList.remove('hidden');
-          this.renderFullTable();
+          this.renderBookingTables();
           RequestsModule.render();
           this.renderLogs();
           this.renderSpaces();
@@ -2448,16 +2525,71 @@
         document.getElementById('admin-pwd').value = '';
         BookingModule.renderMyBookings();
       },
-      renderFullTable() {
-        const tb = document.getElementById('admin-full-table-body');
+      onSearchChange(bucket) {
+        this.page[bucket] = 1;
+        this.renderBookingTables();
+      },
+      changePage(bucket, delta) {
+        this.page[bucket] = Math.max(1, this.page[bucket] + delta);
+        this.renderBookingTables();
+      },
+      matchesQuery(b, q) {
+        if (!q) return true;
+        const hay = [
+          b.trackingCode, b.doorCode, b.phone, b.kind, b.spaceName,
+          b.title, b.user, b.date, b.status, b.groupName, b.extraDesc
+        ].join(' ').toLowerCase();
+        return hay.includes(JalaliHelper.toEnDigits(q).toLowerCase()) || hay.includes(q.toLowerCase());
+      },
+      renderBookingTables() {
+        const groupQuery = (document.getElementById('search-group-bookings')?.value || '').trim();
+        const singleQuery = (document.getElementById('search-single-bookings')?.value || '').trim();
+
+        const groupItems = Store.state.bookings.filter(b => b.kind === 'گروهی' && this.matchesQuery(b, groupQuery));
+        const singleItems = Store.state.bookings.filter(b => b.kind !== 'گروهی' && this.matchesQuery(b, singleQuery));
+
+        this.renderSingleBucket('group', groupItems, 'admin-group-table-body', 'page-info-group', 'count-group-bookings', 'btn-prev-group', 'btn-next-group', true);
+        this.renderSingleBucket('single', singleItems, 'admin-single-table-body', 'page-info-single', 'count-single-bookings', 'btn-prev-single', 'btn-next-single', false);
+      },
+      renderSingleBucket(bucket, items, tbodyId, infoId, countId, prevId, nextId, isGroup) {
+        const tb = document.getElementById(tbodyId);
+        const infoEl = document.getElementById(infoId);
+        const countEl = document.getElementById(countId);
+        const prevBtn = document.getElementById(prevId);
+        const nextBtn = document.getElementById(nextId);
         if (!tb) return;
-        tb.innerHTML = Store.state.bookings.length
-          ? Store.state.bookings.map(b => `
+
+        const totalPages = Math.max(1, Math.ceil(items.length / this.pageSize));
+        if (this.page[bucket] > totalPages) this.page[bucket] = totalPages;
+        const currentPage = this.page[bucket];
+        const startIdx = (currentPage - 1) * this.pageSize;
+        const slice = items.slice(startIdx, startIdx + this.pageSize);
+
+        if (countEl) countEl.textContent = `${JalaliHelper.toFaDigits(items.length)} مورد`;
+        if (infoEl) infoEl.textContent = `صفحه ${JalaliHelper.toFaDigits(currentPage)} از ${JalaliHelper.toFaDigits(totalPages)}`;
+        if (prevBtn) prevBtn.disabled = currentPage <= 1;
+        if (nextBtn) nextBtn.disabled = currentPage >= totalPages;
+
+        const colSpan = isGroup ? 8 : 8;
+        if (!slice.length) {
+          tb.innerHTML = `<tr><td colspan="${colSpan}" style="text-align:center; color:var(--muted);">موردی با این فیلتر یا در این صفحه وجود ندارد.</td></tr>`;
+          return;
+        }
+
+        tb.innerHTML = slice.map(b => {
+          const thirdCol = isGroup
+            ? `<td>${b.groupName || 'گروه'} (${JalaliHelper.toFaDigits(b.groupCount || 10)} نفر)</td>`
+            : `<td>${b.phone || '—'}</td>`;
+          const fourthCol = isGroup
+            ? `<td>${b.phone || '—'}</td>`
+            : `<td>${b.kind}</td>`;
+
+          return `
             <tr>
               <td><strong style="color:#6ee7b7;">${b.trackingCode}</strong></td>
               <td><strong style="color:#38bdf8;">${b.doorCode}</strong></td>
-              <td>${b.phone || '—'}</td>
-              <td>${b.kind}</td>
+              ${thirdCol}
+              ${fourthCol}
               <td>${b.spaceName} — ${b.title} (${b.date})</td>
               <td>${b.user}</td>
               <td>${b.status}</td>
@@ -2467,8 +2599,8 @@
                 <button type="button" class="btn btn-sm btn-danger" onclick="BookingModule.remove('${b.id}')">حذف</button>
               </td>
             </tr>
-          `).join('')
-          : '<tr><td colspan="8" style="text-align:center; color:var(--muted);">رزروی ثبت نشده است.</td></tr>';
+          `;
+        }).join('');
       },
       renderLogs() {
         document.getElementById('activity-logs-box').innerHTML = Store.state.logs.length
