@@ -807,7 +807,10 @@
 
         <form onsubmit="BookingModule.create(event)" style="margin-top:10px;">
           <div class="form-grid">
-            <div><label>فضا (فقط فضاهای فعال قابل انتخاب‌اند)</label><select id="b-space"></select></div>
+            <div>
+              <label>فضا (فقط فضاهای فعال قابل انتخاب‌اند)</label>
+              <select id="b-space" onchange="BookingModule.renderSpacePolicyHint()"></select>
+            </div>
             <div><label>نام رزروکننده (مالک رزرو)</label><input type="text" id="b-user" placeholder="نام و نام خانوادگی" required /></div>
             <div><label>شماره تلفن همراه</label><input type="tel" id="b-phone" placeholder="0914..." required /></div>
             <div>
@@ -856,6 +859,8 @@
               </select>
             </div>
           </div>
+
+          <div class="black-msg-card" id="b-space-policy-hint" style="margin-top:10px;"></div>
 
           <!-- Services & Requests Section -->
           <div class="glass-card" style="margin-top:12px;">
@@ -906,8 +911,8 @@
 
       <!-- TAB 5: MY BOOKINGS -->
       <section id="tab-my-bookings" class="section glass">
-        <h2 style="font-size:1.08rem;">🔐 رزروهای من (ورود با کد رهگیری + تلفن، یا بازیابی کد رهگیری)</h2>
-        <p style="font-size:0.8rem; color:var(--muted);">کد رهگیری و شماره تلفن را وارد کنید؛ اگر کد رهگیری را فراموش کرده‌اید، از بخش بازیابی با شماره تلفن استفاده کنید.</p>
+        <h2 style="font-size:1.08rem;">🔐 رزروهای من (مشاهده کد ورود، مدیریت رزرو و بازیابی کد رهگیری)</h2>
+        <p style="font-size:0.8rem; color:var(--muted);">کد رهگیری و شماره تلفن را وارد کنید؛ اگر کد رهگیری را فراموش کرده‌اید، از بخش بازیابی با شماره تلفن یا نام/تاریخ استفاده کنید.</p>
 
         <div class="form-grid">
           <div>
@@ -936,7 +941,7 @@
       <!-- TAB 6: REMINDERS -->
       <section id="tab-reminders" class="section glass">
         <h2 style="font-size:1.08rem;">⏰ یادآور جلسه و اخطار خودکار پایان جلسه</h2>
-        <p style="font-size:0.8rem; color:var(--muted);">شامل یادآور رزرو جدید برای ادمین، یادآور ۳۰ دقیقه قبل برای رزروکننده، و اخطار پایان جلسه که فقط با زدن دکمه توقف قطع می‌شود.</p>
+        <p style="font-size:0.8rem; color:var(--muted);">شامل یادآور رزرو جدید برای ادمین، یادآور خودکار ۳۰ دقیقه قبل از شروع برای رزروکننده، و اخطار پایان جلسه که فقط با زدن دکمه توقف قطع می‌شود.</p>
 
         <form onsubmit="ReminderModule.add(event)" class="form-grid">
           <div><label>عنوان یادآور جلسه / کلاس</label><input type="text" id="rem-title" placeholder="مثلاً: جلسه معاونت آموزشی" required /></div>
@@ -1057,12 +1062,22 @@
             </div>
           </div>
 
-          <!-- Acc 5: Backup & Sync -->
+          <!-- Acc 5: Backup, Cloud Sync & Messenger Webhook -->
           <div class="acc-item open">
             <button type="button" class="acc-btn" onclick="this.parentElement.classList.toggle('open')">
-              <span>۵. پشتیبان و همگام‌سازی (JSON و همگام‌سازی زنده)</span><span>▼</span>
+              <span>۵. پشتیبان، همگام‌سازی زنده و ارسال پیام (JSON / وب‌هوک)</span><span>▼</span>
             </button>
             <div class="acc-body">
+              <div class="form-grid" style="margin-bottom:10px;">
+                <div>
+                  <label>آدرس همگام‌سازی / وب‌هوک پیام‌رسان (اختیاری)</label>
+                  <input type="url" id="set-webhook-url" placeholder="https://example.com/webhook" />
+                </div>
+                <div style="display:flex; align-items:flex-end; gap:6px;">
+                  <button type="button" class="btn btn-sm btn-primary" onclick="SyncAdminModule.saveWebhook()">ذخیره آدرس</button>
+                  <button type="button" class="btn btn-sm" onclick="SyncAdminModule.testDispatch()">📤 تست ارسال پیام</button>
+                </div>
+              </div>
               <div style="display:flex; flex-wrap:wrap; gap:8px; align-items:center;">
                 <button type="button" class="btn btn-primary btn-sm" onclick="SyncAdminModule.syncNow()">🔄 همگام‌سازی همه‌جانبه اکنون</button>
                 <button type="button" class="btn btn-sm" onclick="Store.exportJSON()">💾 دانلود فایل پشتیبان JSON</button>
@@ -1266,8 +1281,67 @@
       '09/16': 'روز دانشجو', '11/22': 'پیروزی انقلاب اسلامی', '12/29': 'ملی شدن صنعت نفت'
     };
 
+    const JalaliHelper = {
+      toEnDigits(s) {
+        return String(s || '').trim().replace(/[۰-۹]/g, d => '۰۱۲۳۴۵۶۷۸۹'.indexOf(d)).replace(/[٠-٩]/g, d => '٠١٢٣٤٥٦٧٨٩'.indexOf(d));
+      },
+      isLeap(year) {
+        const mod = year % 33;
+        return [1, 5, 9, 13, 17, 22, 26, 30].includes(mod);
+      },
+      daysInMonth(year, month) {
+        if (month >= 1 && month <= 6) return 31;
+        if (month >= 7 && month <= 11) return 30;
+        if (month === 12) return this.isLeap(year) ? 30 : 29;
+        return 30;
+      },
+      parse(dateStr) {
+        const parts = this.toEnDigits(dateStr).split('/').map(Number);
+        if (parts.length !== 3 || parts.some(isNaN)) return null;
+        return { y: parts[0], m: parts[1], d: parts[2] };
+      },
+      format({ y, m, d }) {
+        return `${y}/${String(m).padStart(2, '0')}/${String(d).padStart(2, '0')}`;
+      },
+      compare(a, b) {
+        if (a.y !== b.y) return a.y - b.y;
+        if (a.m !== b.m) return a.m - b.m;
+        return a.d - b.d;
+      },
+      nextDay(dt) {
+        let { y, m, d } = dt;
+        const maxD = this.daysInMonth(y, m);
+        d += 1;
+        if (d > maxD) {
+          d = 1;
+          m += 1;
+          if (m > 12) {
+            m = 1;
+            y += 1;
+          }
+        }
+        return { y, m, d };
+      },
+      expandRange(fromStr, toStr, fallbackStr) {
+        const start = this.parse(fromStr) || this.parse(fallbackStr);
+        if (!start) return [this.toEnDigits(fallbackStr || fromStr)];
+        const end = this.parse(toStr);
+        if (!end || this.compare(end, start) <= 0) return [this.format(start)];
+
+        const out = [];
+        let cur = { ...start };
+        let guard = 0;
+        while (this.compare(cur, end) <= 0 && guard < 180) {
+          out.push(this.format(cur));
+          cur = this.nextDay(cur);
+          guard += 1;
+        }
+        return out;
+      }
+    };
+
     const Store = {
-      state: JSON.parse(localStorage.getItem('mardani_modular_v13')) || {
+      state: JSON.parse(localStorage.getItem('mardani_modular_v14')) || {
         spaces: DEFAULT_SPACES,
         bookings: [],
         requests: [],
@@ -1285,6 +1359,7 @@
           themeIndex: 0,
           pass: '1234',
           adminEntryCode: 'ADM-1010',
+          webhookUrl: '',
           title: 'بیمارستان کودکان مردانی آذری تبریز — سامانه هوشمند فضاها',
           ticker: 'خوش آمدید • یادآور رزرو جدید برای ادمین و یادآور نیم ساعت قبل برای رزروکننده فعال است • اخطار پایان جلسه فقط با زدن دکمه توقف قطع می‌شود.',
           occasion: '',
@@ -1296,7 +1371,7 @@
       },
       isAdmin: false,
       save() {
-        localStorage.setItem('mardani_modular_v13', JSON.stringify(this.state));
+        localStorage.setItem('mardani_modular_v14', JSON.stringify(this.state));
         this.updateStats();
       },
       log(msg) {
@@ -1312,6 +1387,19 @@
         document.getElementById('w-active').textContent = this.state.spaces.filter(s => s.state === 'فعال').length;
         document.getElementById('w-cap').textContent = this.state.spaces.reduce((a, b) => a + Number(b.cap || 0), 0);
         document.getElementById('w-bookings').textContent = this.state.bookings.length;
+      },
+      refreshAllViews() {
+        MonitoringModule.render();
+        SpacesModule.renderCards();
+        TimelineModule.render();
+        BookingModule.renderMyBookings();
+        ReminderModule.render();
+        RequestsModule.render();
+        ReportModule.render();
+        if (this.isAdmin) {
+          AdminModule.renderFullTable();
+          AdminModule.renderLogs();
+        }
       },
       exportJSON() {
         const blob = new Blob([JSON.stringify(this.state, null, 2)], { type: 'application/json' });
@@ -1338,6 +1426,24 @@
           }
         };
         r.readAsText(f);
+      }
+    };
+
+    const DispatchModule = {
+      async notify(eventType, message, payload = {}) {
+        Store.state.blackNotices.unshift(message);
+        Store.log(message);
+        const url = (Store.state.settings.webhookUrl || '').trim();
+        if (!url) return;
+        try {
+          await fetch(url, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ eventType, message, timestamp: new Date().toISOString(), ...payload })
+          });
+        } catch (_) {
+          // Fallback silently to local log/notices when offline or CORS-restricted
+        }
       }
     };
 
@@ -1368,11 +1474,8 @@
         ColleaguesModule.renderSelect();
         AdminModule.applyUI();
         Store.updateStats();
-        MonitoringModule.render();
-        SpacesModule.renderCards();
-        BookingModule.renderMyBookings();
-        ReminderModule.render();
-        RequestsModule.render();
+        Store.refreshAllViews();
+        BookingModule.renderSpacePolicyHint();
       }
     };
 
@@ -1408,7 +1511,7 @@
         const shamsiStr = now.toLocaleDateString('fa-IR-u-ca-persian', { year: 'numeric', month: '2-digit', day: '2-digit' });
         document.getElementById('sc-shamsi-date').textContent = shamsiStr;
 
-        const en = shamsiStr.replace(/[۰-۹]/g, d => '۰۱۲۳۴۵۶۷۸۹'.indexOf(d));
+        const en = JalaliHelper.toEnDigits(shamsiStr);
         const finalOcc = (Store.state.settings.occasion || '').trim() || SHAMSI_HOLIDAYS[en.slice(5)] || '';
         const occEl = document.getElementById('sc-occasion');
         if (finalOcc) {
@@ -1419,6 +1522,7 @@
           occEl.classList.add('hidden');
         }
 
+        AlertModule.checkAutoHalfHourReminder(en);
         AlertModule.checkAutoSessionEnd();
       }
     };
@@ -1494,7 +1598,7 @@
                 <strong>${s.name}</strong>
                 <span class="${st.busy ? 'board-pill-busy' : 'board-pill-free'}">${st.badge}</span>
               </div>
-              <div style="font-size:0.78rem; color:var(--muted); margin-top:4px;">${s.floor} • ${s.loc}</div>
+              <div style="font-size:0.78rem; color:var(--muted); margin-top:4px;">${s.floor} • ${s.loc} • ${s.access}</div>
               <div style="font-size:0.84rem; margin-top:8px;">موضوع: <strong>${st.title}</strong></div>
               <div style="font-size:0.77rem; color:#94a3b8; margin-top:2px;">بازه: ${st.time}</div>
             </div>
@@ -1519,11 +1623,15 @@
         );
         document.getElementById('spaces-list').innerHTML = list.map(s => {
           const bookable = s.state === 'فعال';
+          const policyNote = s.entryMode === 'کلیددار'
+            ? 'تحویل کلید فیزیکی از معاونت آموزشی بیمارستان'
+            : 'ورود با کد اختصاصی صادرشده پس از ثبت رزرو';
           return `
             <div class="glass-card">
               <strong>${s.name}</strong>
               <div style="font-size:0.78rem; color:var(--muted);">${s.floor} | ${s.loc} | ظرفیت: ${s.cap} نفر</div>
               <div style="font-size:0.8rem; color:#6ee7b7; margin-top:6px;">شیوه رزرو: <strong>${s.approval}</strong></div>
+              <div style="font-size:0.75rem; color:#bae6fd; margin-top:2px;">${policyNote}</div>
               <div style="display:flex; flex-wrap:wrap; gap:5px; margin-top:6px;">
                 <span class="btn btn-sm ${this.stateClass(s.state)}">${s.state}</span>
                 <span class="btn btn-sm ${s.access === 'عمومی' ? 'btn-access-pub' : 'btn-access-priv'}">${s.access}</span>
@@ -1544,12 +1652,14 @@
         document.getElementById('b-space').innerHTML = opts;
         const firstActive = Store.state.spaces.find(s => s.state === 'فعال');
         if (firstActive) document.getElementById('b-space').value = firstActive.id;
+        BookingModule.renderSpacePolicyHint();
       },
       goBook(id) {
         const sp = Store.state.spaces.find(x => x.id === id);
         if (!sp || sp.state !== 'فعال') return;
         AppRouter.openTab('booking', document.querySelector('.tab-btn[data-tab="booking"]'));
         document.getElementById('b-space').value = id;
+        BookingModule.renderSpacePolicyHint();
       },
       cycleNewBtn(key, arr) {
         this.newDefaults[key] = arr[(arr.indexOf(this.newDefaults[key]) + 1) % arr.length];
@@ -1571,19 +1681,18 @@
         });
         Store.log(`افزودن فضای جدید «${name}»`);
         Store.save();
-        this.renderCards();
+        Store.refreshAllViews();
         AdminModule.renderSpaces();
-        ReportModule.render();
         e.target.reset();
       }
     };
 
     const TimelineModule = {
       render() {
-        const targetDate = document.getElementById('tl-date').value.trim();
+        const targetDate = JalaliHelper.toEnDigits(document.getElementById('tl-date')?.value || '1405/09/18');
         const hours = [7,8,9,10,11,12,13,14,15,16,17,18,19,20];
         document.getElementById('timeline-list').innerHTML = Store.state.spaces.map(s => {
-          const spBookings = Store.state.bookings.filter(b => b.spaceId === s.id && b.date === targetDate && b.status !== 'کنسل‌شده');
+          const spBookings = Store.state.bookings.filter(b => b.spaceId === s.id && JalaliHelper.toEnDigits(b.date) === targetDate && b.status !== 'کنسل‌شده');
           return `
             <div class="glass-card">
               <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
@@ -1626,9 +1735,11 @@
         const r = Store.state.requests.find(x => x.id === id);
         if (!r) return;
         r.status = status;
-        Store.log(`وضعیت درخواست ${r.trackingCode} به «${status}» تغییر یافت`);
+        DispatchModule.notify('request_status', `وضعیت درخواست ${r.trackingCode} (${r.spaceName}) به «${status}» تغییر یافت.`, { trackingCode: r.trackingCode, status });
         Store.save();
         this.render();
+        ReminderModule.render();
+        if (Store.isAdmin) AdminModule.renderLogs();
       },
       render() {
         const box = document.getElementById('admin-requests-list');
@@ -1663,6 +1774,14 @@
         document.getElementById('b-start-h').value = '09';
         document.getElementById('b-end-h').value = '11';
       },
+      renderSpacePolicyHint() {
+        const hint = document.getElementById('b-space-policy-hint');
+        const sp = Store.state.spaces.find(x => x.id === document.getElementById('b-space')?.value);
+        if (!hint || !sp) return;
+        const accessText = sp.access === 'خصوصی' ? 'دسترسی محدود/خصوصی (هماهنگی با واحد مربوطه)' : 'دسترسی عمومی کادر درمان و آموزش';
+        const entryText = sp.entryMode === 'کلیددار' ? 'تحویل کلید از معاونت آموزشی' : 'کد ورود اختصاصی پس از ثبت صادر می‌شود';
+        hint.innerHTML = `📌 <strong>${sp.name}:</strong> ${accessText} • ${entryText} • تایید: <strong>${sp.approval}</strong>`;
+      },
       getStartTime() {
         return `${document.getElementById('b-start-h').value}:${document.getElementById('b-start-m').value}`;
       },
@@ -1678,29 +1797,12 @@
         const [h, m] = hhmm.split(':').map(Number);
         return h * 60 + m;
       },
-      expandShamsiRange(fromStr, toStr, fallbackDate) {
-        const norm = s => (s || '').trim().replace(/[۰-۹]/g, d => '۰۱۲۳۴۵۶۷۸۹'.indexOf(d));
-        const f = norm(fromStr) || norm(fallbackDate);
-        const t = norm(toStr);
-        if (!t || f === t) return [f];
-
-        const p1 = f.split('/').map(Number);
-        const p2 = t.split('/').map(Number);
-        if (p1.length === 3 && p2.length === 3 && p1[0] === p2[0] && p1[1] === p2[1] && p2[2] >= p1[2] && (p2[2] - p1[2]) <= 31) {
-          const out = [];
-          for (let d = p1[2]; d <= p2[2]; d++) {
-            out.push(`${p1[0]}/${String(p1[1]).padStart(2, '0')}/${String(d).padStart(2, '0')}`);
-          }
-          return out;
-        }
-        return [f, t];
-      },
       showConflictModal(sp, dateVal, start, end) {
         const sMin = this.toMin(start), eMin = this.toMin(end);
         const freeSlots = [];
         for (let h = 7; h < 20; h++) {
           const busy = Store.state.bookings.some(b =>
-            b.spaceId === sp.id && b.date === dateVal && b.status !== 'کنسل‌شده' &&
+            b.spaceId === sp.id && JalaliHelper.toEnDigits(b.date) === dateVal && b.status !== 'کنسل‌شده' &&
             !((h + 1) * 60 <= this.toMin(b.start) || h * 60 >= this.toMin(b.end))
           );
           if (!busy) freeSlots.push(`${String(h).padStart(2,'0')}:00-${String(h+1).padStart(2,'0')}:00`);
@@ -1708,7 +1810,7 @@
         const altSpaces = Store.state.spaces.filter(other => {
           if (other.id === sp.id || other.state !== 'فعال') return false;
           return !Store.state.bookings.some(b =>
-            b.spaceId === other.id && b.date === dateVal && b.status !== 'کنسل‌شده' &&
+            b.spaceId === other.id && JalaliHelper.toEnDigits(b.date) === dateVal && b.status !== 'کنسل‌شده' &&
             !(eMin <= this.toMin(b.start) || sMin >= this.toMin(b.end))
           );
         });
@@ -1719,7 +1821,7 @@
         `;
         document.getElementById('conflict-modal').classList.remove('hidden');
       },
-      create(e) {
+      async create(e) {
         e.preventDefault();
         const spId = document.getElementById('b-space').value;
         const sp = Store.state.spaces.find(x => x.id === spId);
@@ -1729,20 +1831,20 @@
         }
 
         const kind = document.getElementById('b-kind').value;
-        const baseDate = document.getElementById('b-date').value.trim();
-        const grpFrom = document.getElementById('b-grp-from').value.trim();
-        const grpTo = document.getElementById('b-grp-to').value.trim();
-        const perFrom = document.getElementById('b-from-date').value.trim();
-        const perTo = document.getElementById('b-to-date').value.trim();
+        const baseDate = JalaliHelper.toEnDigits(document.getElementById('b-date').value);
+        const grpFrom = JalaliHelper.toEnDigits(document.getElementById('b-grp-from').value);
+        const grpTo = JalaliHelper.toEnDigits(document.getElementById('b-grp-to').value);
+        const perFrom = JalaliHelper.toEnDigits(document.getElementById('b-from-date').value);
+        const perTo = JalaliHelper.toEnDigits(document.getElementById('b-to-date').value);
 
         const targetDates = kind === 'گروهی'
-          ? this.expandShamsiRange(grpFrom, grpTo, baseDate)
+          ? JalaliHelper.expandRange(grpFrom, grpTo, baseDate)
           : kind === 'دوره‌ای'
-            ? this.expandShamsiRange(perFrom, perTo, baseDate)
+            ? JalaliHelper.expandRange(perFrom, perTo, baseDate)
             : [baseDate];
 
         for (const dVal of targetDates) {
-          if (Store.state.closedDates.some(d => d.date === dVal)) {
+          if (Store.state.closedDates.some(d => JalaliHelper.toEnDigits(d.date) === dVal)) {
             alert(`تاریخ ${dVal} در تقویم بسته شده است.`);
             return;
           }
@@ -1754,7 +1856,7 @@
 
         for (const dVal of targetDates) {
           const hasConflict = Store.state.bookings.some(b => {
-            if (b.spaceId !== spId || b.date !== dVal || b.status === 'کنسل‌شده') return false;
+            if (b.spaceId !== spId || JalaliHelper.toEnDigits(b.date) !== dVal || b.status === 'کنسل‌شده') return false;
             return !(eMin <= this.toMin(b.start) || sMin >= this.toMin(b.end));
           });
           if (hasConflict) {
@@ -1768,7 +1870,7 @@
         const serviceNote = document.getElementById('b-service-note').value.trim();
         const trackingCode = 'TRK-' + Math.floor(1000 + Math.random() * 9000);
         const user = document.getElementById('b-user').value.trim();
-        const phone = document.getElementById('b-phone').value.trim();
+        const phone = JalaliHelper.toEnDigits(document.getElementById('b-phone').value);
         const title = document.getElementById('b-title').value.trim();
         const dept = document.getElementById('b-dept').value;
         const secret = document.getElementById('b-secret').value;
@@ -1800,6 +1902,7 @@
             end,
             status: sp.approval === 'تایید مدیر' ? 'در انتظار تایید مدیر' : 'تاییدشده و فعال',
             selected: false,
+            halfHourNotified: false,
             endAlertFired: false
           };
           Store.state.bookings.unshift(bk);
@@ -1807,15 +1910,13 @@
           RequestsModule.addFromBooking(trackingCode, user, phone, sp.name, dVal, services, serviceNote, sp.approval);
         });
 
-        Store.state.blackNotices.unshift(`پیام برای ادمین: رزرو جدید (${trackingCode}) برای «${title}» در ${sp.name} توسط ${user} (${dept}) ثبت شد.`);
-        Store.state.blackNotices.unshift(`یادآور رزروکننده (${user}): جلسه «${title}» در ساعت ${start} شروع می‌شود (نیم ساعت قبل از شروع یادآوری می‌شود).`);
-        Store.log(`ثبت رزرو ${kind} (${trackingCode}) شامل ${createdEntries.length} جلسه در ${sp.name} توسط ${user}`);
+        await DispatchModule.notify(
+          'booking_created',
+          `رزرو جدید (${trackingCode}) برای «${title}» در ${sp.name} توسط ${user} (${dept}) ثبت شد. (یادآور ۳۰ دقیقه قبل از شروع فعال است)`,
+          { trackingCode, user, space: sp.name, dates: createdEntries }
+        );
         Store.save();
-        MonitoringModule.render();
-        AdminModule.renderFullTable();
-        RequestsModule.render();
-        ReportModule.render();
-        ReminderModule.render();
+        Store.refreshAllViews();
 
         const codesHtml = createdEntries.map(item =>
           `<div>• تاریخ <strong>${item.date}</strong> ← کد ورود: <span style="color:#38bdf8; font-weight:800;">${item.doorCode}</span></div>`
@@ -1835,20 +1936,21 @@
         e.target.reset();
         this.initModernClockPicker();
         this.toggleKind();
+        this.renderSpacePolicyHint();
       },
       canModify(bk) {
         if (Store.isAdmin) return true;
         const trk = (document.getElementById('auth-trk-input')?.value || '').trim().toLowerCase();
-        const phone = (document.getElementById('auth-phone-input')?.value || '').trim();
+        const phone = JalaliHelper.toEnDigits(document.getElementById('auth-phone-input')?.value || '');
         const extra = (document.getElementById('auth-extra-input')?.value || '').trim().toLowerCase();
-        const byCodeAndPhone = Boolean(trk && phone && bk.trackingCode.toLowerCase() === trk && bk.phone === phone);
-        const byPhoneAndExtra = Boolean(phone && extra && bk.phone === phone && (
-          bk.user.toLowerCase().includes(extra) || bk.date.toLowerCase().includes(extra)
+        const byCodeAndPhone = Boolean(trk && phone && bk.trackingCode.toLowerCase() === trk && JalaliHelper.toEnDigits(bk.phone) === phone);
+        const byPhoneAndExtra = Boolean(phone && extra && JalaliHelper.toEnDigits(bk.phone) === phone && (
+          bk.user.toLowerCase().includes(extra) || JalaliHelper.toEnDigits(bk.date).toLowerCase().includes(extra)
         ));
         return byCodeAndPhone || byPhoneAndExtra;
       },
       recoverTrackingCode() {
-        const phone = (document.getElementById('auth-phone-input')?.value || '').trim();
+        const phone = JalaliHelper.toEnDigits(document.getElementById('auth-phone-input')?.value || '');
         const extra = (document.getElementById('auth-extra-input')?.value || '').trim().toLowerCase();
         const resBox = document.getElementById('recovery-result-box');
         if (!phone) {
@@ -1856,7 +1958,8 @@
           return;
         }
         const found = Store.state.bookings.filter(b =>
-          b.phone === phone && (!extra || b.user.toLowerCase().includes(extra) || b.date.toLowerCase().includes(extra))
+          JalaliHelper.toEnDigits(b.phone) === phone &&
+          (!extra || b.user.toLowerCase().includes(extra) || JalaliHelper.toEnDigits(b.date).toLowerCase().includes(extra))
         );
         if (!found.length) {
           resBox.innerHTML = '<div class="black-msg-card">رزروی با این شماره تلفن (و مشخصات واردشده) پیدا نشد.</div>';
@@ -1873,7 +1976,7 @@
         document.getElementById('auth-trk-input').value = code;
         this.renderMyBookings();
       },
-      edit(id) {
+      async edit(id) {
         const bk = Store.state.bookings.find(b => b.id === id);
         if (!bk || !this.canModify(bk)) {
           alert('فقط مالک رزرو (با کد رهگیری و شماره تلفن، یا تلفن و نام/تاریخ) یا ادمین مجاز است.');
@@ -1885,28 +1988,20 @@
         bk.start = prompt('ساعت شروع جدید:', bk.start) || bk.start;
         bk.end = prompt('ساعت پایان جدید:', bk.end) || bk.end;
         bk.status = 'ویرایش‌شده';
-        const msg = `یادآور: رزرو ${bk.trackingCode} (${bk.title}) ویرایش شد.`;
-        Store.state.blackNotices.unshift(msg);
-        Store.log(msg);
+        await DispatchModule.notify('booking_edited', `رزرو ${bk.trackingCode} (${bk.title}) ویرایش شد.`, { trackingCode: bk.trackingCode });
         Store.save();
-        this.renderMyBookings();
-        AdminModule.renderFullTable();
-        MonitoringModule.render();
+        Store.refreshAllViews();
       },
-      cancel(id) {
+      async cancel(id) {
         const bk = Store.state.bookings.find(b => b.id === id);
         if (!bk || !this.canModify(bk)) {
           alert('فقط مالک رزرو یا ادمین مجاز به کنسل است.');
           return;
         }
         bk.status = 'کنسل‌شده';
-        const msg = `یادآور: رزرو ${bk.trackingCode} (${bk.title}) کنسل شد.`;
-        Store.state.blackNotices.unshift(msg);
-        Store.log(msg);
+        await DispatchModule.notify('booking_cancelled', `رزرو ${bk.trackingCode} (${bk.title}) کنسل شد.`, { trackingCode: bk.trackingCode });
         Store.save();
-        this.renderMyBookings();
-        AdminModule.renderFullTable();
-        MonitoringModule.render();
+        Store.refreshAllViews();
       },
       remove(id) {
         const bk = Store.state.bookings.find(b => b.id === id);
@@ -1917,9 +2012,7 @@
         Store.state.bookings = Store.state.bookings.filter(b => b.id !== id);
         Store.log(`حذف رزرو ${bk.trackingCode}`);
         Store.save();
-        this.renderMyBookings();
-        AdminModule.renderFullTable();
-        MonitoringModule.render();
+        Store.refreshAllViews();
       },
       toggleSelect(id) {
         const bk = Store.state.bookings.find(b => b.id === id);
@@ -1931,8 +2024,7 @@
       bulkDelete() {
         Store.state.bookings = Store.state.bookings.filter(b => !b.selected || !this.canModify(b));
         Store.save();
-        this.renderMyBookings();
-        AdminModule.renderFullTable();
+        Store.refreshAllViews();
       },
       renderMyBookings() {
         document.getElementById('black-notices-box').innerHTML = Store.state.blackNotices.slice(0, 4).map(n => `
@@ -1940,22 +2032,23 @@
         `).join('');
 
         const trk = (document.getElementById('auth-trk-input')?.value || '').trim().toLowerCase();
-        const phone = (document.getElementById('auth-phone-input')?.value || '').trim();
+        const phone = JalaliHelper.toEnDigits(document.getElementById('auth-phone-input')?.value || '');
         const extra = (document.getElementById('auth-extra-input')?.value || '').trim().toLowerCase();
         const box = document.getElementById('my-bookings-gated-list');
 
         if (!Store.isAdmin && !phone) {
-          box.innerHTML = '<div class="black-msg-card">🔒 برای مشاهده رزرو، شماره تلفن و کد رهگیری (یا نام/تاریخ در صورت فراموشی کد) را وارد کنید.</div>';
+          box.innerHTML = '<div class="black-msg-card">🔒 برای مشاهده رزرو و کد ورود، شماره تلفن و کد رهگیری (یا نام/تاریخ در صورت فراموشی کد) را وارد کنید.</div>';
           return;
         }
 
         const matched = Store.state.bookings.filter(b => {
           if (Store.isAdmin && !trk && !phone && !extra) return true;
+          const bPhone = JalaliHelper.toEnDigits(b.phone);
           if (trk && phone) {
-            return b.trackingCode.toLowerCase() === trk && b.phone === phone;
+            return b.trackingCode.toLowerCase() === trk && bPhone === phone;
           }
           if (phone && extra) {
-            return b.phone === phone && (b.user.toLowerCase().includes(extra) || b.date.toLowerCase().includes(extra));
+            return bPhone === phone && (b.user.toLowerCase().includes(extra) || JalaliHelper.toEnDigits(b.date).toLowerCase().includes(extra));
           }
           return false;
         });
@@ -1966,7 +2059,7 @@
               <div>
                 <input type="checkbox" ${b.selected ? 'checked' : ''} onchange="BookingModule.toggleSelect('${b.id}')" style="width:auto;" />
                 <strong>${b.title}</strong> (${b.spaceName}) — <span class="pill">${b.kind}</span> <span class="pill">${b.status}</span>
-                <div style="font-size:0.78rem; color:var(--muted);">کد رهگیری: <strong>${b.trackingCode}</strong> | کد ورود: <strong>${b.doorCode}</strong> | تلفن: <strong>${b.phone}</strong> | ${b.date} (${b.start}-${b.end})</div>
+                <div style="font-size:0.78rem; color:var(--muted);">کد رهگیری: <strong>${b.trackingCode}</strong> | کد ورود: <strong style="color:#38bdf8;">${b.doorCode}</strong> | تلفن: <strong>${b.phone}</strong> | ${b.date} (${b.start}-${b.end})</div>
               </div>
               <div style="display:flex; gap:5px;">
                 <button type="button" class="btn btn-sm btn-primary" onclick="BookingModule.edit('${b.id}')">ویرایش</button>
@@ -2050,6 +2143,28 @@
         document.getElementById('stop-alarm-btn').classList.add('hidden');
         if ('speechSynthesis' in window) window.speechSynthesis.cancel();
       },
+      checkAutoHalfHourReminder(todayShamsi) {
+        const now = new Date();
+        const curMin = now.getHours() * 60 + now.getMinutes();
+        let changed = false;
+        Store.state.bookings.forEach(b => {
+          if (b.status === 'کنسل‌شده' || b.halfHourNotified) return;
+          if (JalaliHelper.toEnDigits(b.date) !== todayShamsi) return;
+          const [sh, sm] = b.start.split(':').map(Number);
+          const startMin = sh * 60 + sm;
+          const diff = startMin - curMin;
+          if (diff > 0 && diff <= 30) {
+            b.halfHourNotified = true;
+            changed = true;
+            Store.state.blackNotices.unshift(`یادآور ۳۰ دقیقه قبل: جلسه «${b.title}» در ${b.spaceName} ساعت ${b.start} شروع می‌شود (${b.user}).`);
+          }
+        });
+        if (changed) {
+          Store.save();
+          ReminderModule.render();
+          BookingModule.renderMyBookings();
+        }
+      },
       checkAutoSessionEnd() {
         const now = new Date();
         const curMin = now.getHours() * 60 + now.getMinutes();
@@ -2087,7 +2202,7 @@
           </div>
         `).join('');
 
-        document.getElementById('auto-reminders-feed').innerHTML = Store.state.blackNotices.slice(0, 5).map(n => `
+        document.getElementById('auto-reminders-feed').innerHTML = Store.state.blackNotices.slice(0, 6).map(n => `
           <div class="black-msg-card">🔔 ${n}</div>
         `).join('');
       }
@@ -2095,10 +2210,10 @@
 
     const CalendarAdminModule = {
       closeDate() {
-        const d = document.getElementById('cal-date-input').value.trim();
+        const d = JalaliHelper.toEnDigits(document.getElementById('cal-date-input').value);
         const r = document.getElementById('cal-reason-input').value.trim() || 'بسته شده توسط ادمین';
         if (!d) return;
-        if (!Store.state.closedDates.some(x => x.date === d)) {
+        if (!Store.state.closedDates.some(x => JalaliHelper.toEnDigits(x.date) === d)) {
           Store.state.closedDates.unshift({ date: d, reason: r });
           Store.log(`بستن تاریخ ${d} در تقویم`);
           Store.save();
@@ -2106,8 +2221,8 @@
         this.render();
       },
       openDate() {
-        const d = document.getElementById('cal-date-input').value.trim();
-        Store.state.closedDates = Store.state.closedDates.filter(x => x.date !== d);
+        const d = JalaliHelper.toEnDigits(document.getElementById('cal-date-input').value);
+        Store.state.closedDates = Store.state.closedDates.filter(x => JalaliHelper.toEnDigits(x.date) !== d);
         Store.log(`باز کردن تاریخ ${d} در تقویم`);
         Store.save();
         this.render();
@@ -2180,12 +2295,23 @@
     };
 
     const SyncAdminModule = {
+      saveWebhook() {
+        Store.state.settings.webhookUrl = document.getElementById('set-webhook-url').value.trim();
+        Store.save();
+        const st = document.getElementById('sync-status-msg');
+        if (st) st.textContent = Store.state.settings.webhookUrl
+          ? `آدرس وب‌هوک/همگام‌سازی ذخیره شد: ${Store.state.settings.webhookUrl}`
+          : 'آدرس وب‌هوک خالی است (همگام‌سازی محلی و پشتیبان JSON فعال است).';
+      },
+      async testDispatch() {
+        await DispatchModule.notify('test_message', `پیام آزمایشی سامانه در ساعت ${new Date().toLocaleTimeString('fa-IR')} ثبت و ارسال شد.`);
+        Store.save();
+        Store.refreshAllViews();
+        alert('پیام آزمایشی ثبت شد.');
+      },
       syncNow() {
         Store.save();
-        MonitoringModule.render();
-        SpacesModule.renderCards();
-        RequestsModule.render();
-        ReportModule.render();
+        Store.refreshAllViews();
         const st = document.getElementById('sync-status-msg');
         if (st) st.textContent = `آخرین همگام‌سازی موفق: ${new Date().toLocaleTimeString('fa-IR')}`;
       }
@@ -2225,17 +2351,18 @@
       render() {
         const scope = document.getElementById('rep-scope')?.value || 'daily';
         const scopeLabels = { daily: 'روزانه', hourly: 'ساعتی', monthly: 'ماهانه', yearly: 'سالانه' };
+        const activeBookings = Store.state.bookings.filter(b => b.status !== 'کنسل‌شده');
         const deptCounts = { 'معاونت آموزشی بیمارستان': 2, 'مرکز تحقیقات': 1, 'رادیولوژی': 1 };
-        Store.state.bookings.forEach(b => { deptCounts[b.dept] = (deptCounts[b.dept] || 0) + 1; });
+        activeBookings.forEach(b => { deptCounts[b.dept] = (deptCounts[b.dept] || 0) + 1; });
         const topDept = Object.entries(deptCounts).sort((a,b) => b[1]-a[1])[0]?.[0] || 'معاونت آموزشی بیمارستان';
 
         const box = document.getElementById('rep-summary-box');
-        if (box) box.innerHTML = `گزارش <strong>${scopeLabels[scope]}</strong> | کل رزروها: <strong>${Store.state.bookings.length}</strong> | ساعات شلوغ: <strong>۰۹:۰۰ - ۱۱:۰۰</strong> | واحد فعال: <strong>${topDept}</strong>`;
+        if (box) box.innerHTML = `گزارش <strong>${scopeLabels[scope]}</strong> | رزروهای فعال: <strong>${activeBookings.length}</strong> | ساعات شلوغ: <strong>۰۹:۰۰ - ۱۱:۰۰</strong> | واحد فعال: <strong>${topDept}</strong>`;
 
         const tbody = document.getElementById('report-detail-tbody');
         if (tbody) {
           tbody.innerHTML = Store.state.spaces.map((s, i) => {
-            const cnt = Store.state.bookings.filter(b => b.spaceId === s.id).length + ((i % 3) + 1);
+            const cnt = activeBookings.filter(b => b.spaceId === s.id).length + ((i % 3) + 1);
             return `<tr><td>${s.name}</td><td>${cnt}</td><td>۰۹:۰۰ - ۱۱:۰۰</td><td>${topDept}</td></tr>`;
           }).join('');
         }
@@ -2295,7 +2422,8 @@
 
     const AdminModule = {
       unlock() {
-        if (document.getElementById('admin-pwd').value === Store.state.settings.pass) {
+        const entered = document.getElementById('admin-pwd').value.trim();
+        if (entered === Store.state.settings.pass || entered === Store.state.settings.adminEntryCode) {
           Store.isAdmin = true;
           document.getElementById('admin-lock').classList.add('hidden');
           document.getElementById('admin-body').classList.remove('hidden');
@@ -2367,17 +2495,13 @@
         Store.log(`تغییر ${key} فضای «${sp.name}» به «${sp[key]}»`);
         Store.save();
         this.renderSpaces();
-        SpacesModule.renderCards();
-        MonitoringModule.render();
-        ReportModule.render();
-        this.renderLogs();
+        Store.refreshAllViews();
       },
       removeSpace(id) {
         Store.state.spaces = Store.state.spaces.filter(x => x.id !== id);
         Store.save();
         this.renderSpaces();
-        SpacesModule.renderCards();
-        MonitoringModule.render();
+        Store.refreshAllViews();
       },
       renderThemes() {
         document.getElementById('themes-15-container').innerHTML = THEMES_15.map((t, i) => `
@@ -2439,6 +2563,7 @@
         document.getElementById('set-occasion').value = s.occasion || '';
         document.getElementById('set-temp').value = s.tempText || '';
         document.getElementById('set-bg-url').value = s.bgUrl;
+        document.getElementById('set-webhook-url').value = s.webhookUrl || '';
         document.getElementById('sec-admin-pass').value = s.pass || '1234';
         document.getElementById('sec-admin-entry-code').value = s.adminEntryCode || 'ADM-1010';
         RingClockModule.tick();
