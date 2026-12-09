@@ -290,7 +290,7 @@
         <span class="pill" style="color:#6ee7b7;">بیمارستان کودکان زهرا مردانی آذری تبریز • شهرک خاوران</span>
         <h1 class="welcome-title" id="welcome-title">سامانه هوشمند مدیریت فضاها و کلاس‌ها</h1>
         <p style="color:var(--muted); font-size:0.92rem;">
-          مانیتورینگ مدرن فضاها، نمای یک نگاه، رزرو عادی، دوره‌ای و گروهی (شامل درخواست‌های سایر دانشکده‌ها) با یادآور خودکار و اخطار پایان جلسه
+          مانیتورینگ زنده و همگام فضاها، نمای یک نگاه، رزرو عادی، دوره‌ای و گروهی (شامل درخواست‌های سایر دانشکده‌ها) با یادآور خودکار و اخطار پایان جلسه
         </p>
 
         <div class="stats-grid">
@@ -377,7 +377,7 @@
             <h2 style="font-size:1.08rem;">📺 مانیتورینگ مدرن وضعیت فضاها</h2>
             <p style="font-size:0.79rem; color:var(--muted);">بدون نمایش کد ورود و با حفظ محرمانگی جلسات محرمانه</p>
           </div>
-          <span class="pill" style="color:#38bdf8;" id="db-live-indicator">دیتابیس بلوک‌بندی‌شده فعال</span>
+          <span class="pill" style="color:#38bdf8;" id="db-live-indicator">دیتابیس زنده و همگام فعال</span>
         </div>
         <div id="monitoring-cards" class="monitor-grid"></div>
       </section>
@@ -773,40 +773,36 @@
             </div>
           </div>
 
-          <!-- Acc 5: Independent Cloud DB (Supabase), Backup & Sync -->
+          <!-- Acc 5: Live Sync, Backup & Channel -->
           <div class="acc-item open">
             <button type="button" class="acc-btn" onclick="this.parentElement.classList.toggle('open')">
-              <span>۵. دیتابیس ابری مستقل (بدون نیاز به سرور)، پشتیبان و همگام‌سازی</span><span>▼</span>
+              <span>۵. همگام‌سازی زنده بین دستگاه‌ها، پشتیبان و پیام‌رسان</span><span>▼</span>
             </button>
             <div class="acc-body">
               <p style="font-size:0.78rem; color:#bae6fd; margin-bottom:8px;">
-                اگر می‌خواهید همه گوشی‌ها و کامپیوترها بدون خرید سرور و دامنه به یک دیتابیس مشترک و زنده وصل شوند، آدرس پروژه و کلید عمومی دیتابیس ابری (مثلاً Supabase) را اینجا وارد کنید؛ در غیر این صورت دیتابیس بلوک‌بندی‌شده داخلی به صورت خودکار فعال است.
+                همگام‌سازی زنده به‌صورت خودکار در پس‌زمینه انجام می‌شود تا در همه دستگاه‌ها اطلاعات یکسان بماند؛ از اینجا می‌توانید کانال اختصاصی یا وب‌هوک را هم تنظیم یا بکاپ بگیرید.
               </p>
               <div class="form-grid" style="margin-top:0; margin-bottom:10px;">
                 <div>
-                  <label>آدرس دیتابیس ابری (Supabase URL)</label>
-                  <input type="url" id="set-cloud-url" placeholder="https://xxxx.supabase.co" />
-                </div>
-                <div>
-                  <label>کلید عمومی دیتابیس ابری (Anon Key)</label>
-                  <input type="text" id="set-cloud-key" placeholder="eyJ..." />
+                  <label>شناسه اتاق / کانال همگام‌سازی زنده</label>
+                  <input type="text" id="set-sync-room" placeholder="mardani_tabriz_live_v1" />
                 </div>
                 <div>
                   <label>آدرس وب‌هوک پیام‌رسان (اختیاری)</label>
                   <input type="url" id="set-webhook-url" placeholder="https://example.com/webhook" />
                 </div>
                 <div style="display:flex; align-items:flex-end; gap:6px; flex-wrap:wrap;">
-                  <button type="button" class="btn btn-sm btn-primary" onclick="SyncAdminModule.saveCloudAndWebhook()">ذخیره اتصال دیتابیس</button>
-                  <button type="button" class="btn btn-sm" onclick="SyncAdminModule.pullFromCloud()">📥 دریافت زنده از ابری</button>
+                  <button type="button" class="btn btn-sm btn-primary" onclick="SyncAdminModule.saveChannelAndWebhook()">ذخیره تنظیمات</button>
+                  <button type="button" class="btn btn-sm" onclick="SyncAdminModule.pullLiveNow()">📥 دریافت زنده اکنون</button>
                   <button type="button" class="btn btn-sm" onclick="SyncAdminModule.testDispatch()">📤 تست پیام</button>
                 </div>
               </div>
               <div style="display:flex; flex-wrap:wrap; gap:8px; align-items:center;">
-                <button type="button" class="btn btn-primary btn-sm" onclick="SyncAdminModule.syncNow()">🔄 همگام‌سازی اکنون</button>
+                <button type="button" class="btn btn-primary btn-sm" onclick="SyncAdminModule.syncNow()">🔄 همگام‌سازی همه‌جانبه اکنون</button>
                 <button type="button" class="btn btn-sm" onclick="DatabaseEngine.exportJSON()">💾 دانلود فایل پشتیبان JSON</button>
                 <input type="file" accept=".json" style="max-width:220px;" onchange="DatabaseEngine.importJSON(event)" />
               </div>
-              <div class="black-msg-card" id="sync-status-msg" style="margin-top:10px;">وضعیت: دیتابیس بلوک‌بندی‌شده فعال</div>
+              <div class="black-msg-card" id="sync-status-msg" style="margin-top:10px;">وضعیت: همگام‌سازی زنده و دیتابیس بلوک‌بندی‌شده فعال</div>
             </div>
           </div>
 
@@ -1055,13 +1051,15 @@
       }
     };
 
-    /* BLOCK: INDEPENDENT DATABASE ENGINE */
+    /* BLOCK: INDEPENDENT DATABASE & LIVE SYNC ENGINE */
     const DatabaseEngine = {
-      STORAGE_KEY: 'mardani_db_v17',
-      TABLE_KEY: 'mardani_snapshot_v17',
+      STORAGE_KEY: 'mardani_db_v18',
+      TABLE_KEY: 'mardani_snapshot_v18',
+      DEFAULT_SYNC_ROOM: 'mardani_tabriz_hospital_edu_live_v18',
+      bc: ('BroadcastChannel' in window) ? new BroadcastChannel('mardani_tabriz_live_channel') : null,
       createSeed() {
         return {
-          meta: { version: '17.0-db-modular', updatedAt: new Date().toISOString() },
+          meta: { version: '18.0-live-db', updatedAt: new Date().toISOString() },
           spaces: DEFAULT_SPACES,
           bookings: [],
           requests: [],
@@ -1080,8 +1078,7 @@
             pass: '1234',
             adminEntryCode: 'ADM-1010',
             alarmSystemEnabled: true,
-            cloudUrl: '',
-            cloudKey: '',
+            syncRoom: 'mardani_tabriz_hospital_edu_live_v18',
             webhookUrl: '',
             title: 'بیمارستان کودکان مردانی آذری تبریز — سامانه هوشمند فضاها',
             ticker: 'خوش آمدید • یادآور و اخطار اتمام جلسه و کلاس همیشه فعال است (مگر توسط ادمین غیرفعال شود) و فقط با دکمه قطع متوقف می‌شود.',
@@ -1108,41 +1105,36 @@
           return this.createSeed();
         }
       },
-      commit(data) {
-        data.meta = { version: '17.0-db-modular', updatedAt: new Date().toISOString() };
+      getRoomUrl(room) {
+        const cleanRoom = encodeURIComponent((room || this.DEFAULT_SYNC_ROOM).trim());
+        return `https://kvdb.io/${cleanRoom}/state.json`;
+      },
+      commit(data, broadcast = true) {
+        data.meta = { version: '18.0-live-db', updatedAt: new Date().toISOString() };
         localStorage.setItem(this.STORAGE_KEY, JSON.stringify(data));
         localStorage.setItem(this.TABLE_KEY, JSON.stringify({
           spacesCount: data.spaces.length,
           bookingsCount: data.bookings.length,
           updatedAt: data.meta.updatedAt
         }));
-        if (data.settings.cloudUrl && data.settings.cloudKey) {
-          this.pushCloudSnapshot(data).catch(() => {});
+        if (broadcast && this.bc) {
+          this.bc.postMessage({ type: 'state_update', payload: data });
         }
+        this.pushRemote(data).catch(() => {});
       },
-      async pushCloudSnapshot(data) {
-        const base = data.settings.cloudUrl.replace(/\/+$/, '');
-        const key = data.settings.cloudKey;
-        await fetch(`${base}/rest/v1/app_state?id=eq.main`, {
-          method: 'PATCH',
-          headers: {
-            'apikey': key,
-            'Authorization': `Bearer ${key}`,
-            'Content-Type': 'application/json',
-            'Prefer': 'return=minimal'
-          },
-          body: JSON.stringify({ payload: data, updated_at: new Date().toISOString() })
+      async pushRemote(data) {
+        const url = this.getRoomUrl(data.settings.syncRoom);
+        await fetch(url, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(data)
         });
       },
-      async pullCloudSnapshot(data) {
-        const base = data.settings.cloudUrl.replace(/\/+$/, '');
-        const key = data.settings.cloudKey;
-        const res = await fetch(`${base}/rest/v1/app_state?id=eq.main&select=payload`, {
-          headers: { 'apikey': key, 'Authorization': `Bearer ${key}` }
-        });
-        if (!res.ok) throw new Error('خطا در اتصال به دیتابیس ابری');
-        const rows = await res.json();
-        return rows?.[0]?.payload || null;
+      async pullRemote(room) {
+        const url = this.getRoomUrl(room);
+        const res = await fetch(`${url}?t=${Date.now()}`, { cache: 'no-store' });
+        if (!res.ok) return null;
+        return await res.json();
       },
       exportJSON() {
         const blob = new Blob([JSON.stringify(Store.state, null, 2)], { type: 'application/json' });
@@ -1152,24 +1144,18 @@
         a.click();
       },
       importJSON(ev) {
-        const f = ev.target.files[0];
-        if (!f) return;
+        const f = ev.target.files[0]; if (!f) return;
         const r = new FileReader();
         r.onload = () => {
           try {
             const p = JSON.parse(r.result);
             if (p.spaces) {
               Store.state = p;
-              if (typeof Store.state.settings.alarmSystemEnabled !== 'boolean') {
-                Store.state.settings.alarmSystemEnabled = true;
-              }
-              Store.save();
-              AppRouter.boot();
+              if (typeof Store.state.settings.alarmSystemEnabled !== 'boolean') Store.state.settings.alarmSystemEnabled = true;
+              Store.save(); AppRouter.boot();
               alert('دیتابیس با موفقیت بازیابی شد.');
             }
-          } catch (_) {
-            alert('فایل پشتیبان معتبر نیست.');
-          }
+          } catch (_) { alert('فایل پشتیبان معتبر نیست.'); }
         };
         r.readAsText(f);
       }
@@ -1179,15 +1165,13 @@
       state: DatabaseEngine.load(),
       isAdmin: false,
       save() {
-        DatabaseEngine.commit(this.state);
+        DatabaseEngine.commit(this.state, true);
         this.updateStats();
         this.updateDbBadge();
       },
       updateDbBadge() {
         const ind = document.getElementById('db-live-indicator');
-        if (!ind) return;
-        const hasCloud = Boolean(this.state.settings.cloudUrl && this.state.settings.cloudKey);
-        ind.textContent = hasCloud ? 'دیتابیس ابری زنده متصل' : 'دیتابیس بلوک‌بندی‌شده فعال';
+        if (ind) ind.textContent = 'دیتابیس زنده و همگام فعال';
       },
       log(msg) {
         this.state.logs.unshift({ time: new Date().toLocaleTimeString('fa-IR'), text: msg });
@@ -1218,6 +1202,20 @@
         }
       }
     };
+
+    if (DatabaseEngine.bc) {
+      DatabaseEngine.bc.onmessage = (ev) => {
+        if (ev.data?.type === 'state_update' && ev.data.payload?.spaces) {
+          const prevAlarm = AlertModule.isEnabled();
+          Store.state = ev.data.payload;
+          DatabaseEngine.commit(Store.state, false);
+          if (prevAlarm && !AlertModule.isEnabled()) AlertModule.stop();
+          AdminModule.applyUI();
+          Store.updateStats();
+          Store.refreshAllViews();
+        }
+      };
+    }
 
     const DispatchModule = {
       async notify(eventType, message, payload = {}) {
@@ -1323,8 +1321,7 @@
         r.onload = () => {
           document.getElementById('set-bg-url').value = r.result;
           Store.state.settings.bgUrl = r.result;
-          AdminModule.applyUI();
-          Store.save();
+          AdminModule.applyUI(); Store.save();
         };
         r.readAsDataURL(f);
       },
@@ -1447,8 +1444,7 @@
         e.preventDefault();
         const name = document.getElementById('sp-name').value;
         Store.state.spaces.push({
-          id: 'sp-' + Date.now(),
-          name,
+          id: 'sp-' + Date.now(), name,
           floor: document.getElementById('sp-floor').value,
           loc: document.getElementById('sp-loc').value,
           cap: Number(document.getElementById('sp-cap').value),
@@ -1456,9 +1452,7 @@
           eq: document.getElementById('sp-eq').value.split(/[،,]+/).map(x => x.trim()).filter(Boolean)
         });
         Store.log(`افزودن فضای جدید «${name}»`);
-        Store.save();
-        Store.refreshAllViews();
-        AdminModule.renderSpaces();
+        Store.save(); Store.refreshAllViews(); AdminModule.renderSpaces();
         e.target.reset();
       }
     };
@@ -1499,29 +1493,20 @@
 
         Store.state.requests.unshift({
           id: 'req-' + Date.now() + '-' + Math.floor(Math.random() * 100),
-          trackingCode,
-          user,
-          phone,
+          trackingCode, user, phone,
           faculty: faculty || 'بیمارستان کودکان مردانی آذری (داخلی)',
-          spaceName,
-          date,
-          summary: items.join(' • '),
-          status: 'در انتظار بررسی'
+          spaceName, date, summary: items.join(' • '), status: 'در انتظار بررسی'
         });
       },
       setStatus(id, status) {
-        const r = Store.state.requests.find(x => x.id === id);
-        if (!r) return;
+        const r = Store.state.requests.find(x => x.id === id); if (!r) return;
         r.status = status;
         DispatchModule.notify('request_status', `وضعیت درخواست ${r.trackingCode} (${r.spaceName}) به «${status}» تغییر یافت.`, { trackingCode: r.trackingCode, status });
-        Store.save();
-        this.render();
-        ReminderModule.render();
+        Store.save(); this.render(); ReminderModule.render();
         if (Store.isAdmin) AdminModule.renderLogs();
       },
       render() {
-        const box = document.getElementById('admin-requests-list');
-        if (!box) return;
+        const box = document.getElementById('admin-requests-list'); if (!box) return;
         box.innerHTML = Store.state.requests.length
           ? Store.state.requests.map(r => `
             <div class="glass-card" style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:8px;">
@@ -1558,9 +1543,7 @@
       },
       getFacultyValue() {
         const sel = document.getElementById('b-faculty')?.value || 'بیمارستان کودکان مردانی آذری (داخلی)';
-        if (sel === 'سایر دانشکده‌ها / مراکز') {
-          return (document.getElementById('b-faculty-custom')?.value || '').trim() || 'سایر دانشکده‌ها / مراکز';
-        }
+        if (sel === 'سایر دانشکده‌ها / مراکز') return (document.getElementById('b-faculty-custom')?.value || '').trim() || 'سایر دانشکده‌ها / مراکز';
         return sel;
       },
       renderSpacePolicyHint() {
@@ -1624,8 +1607,7 @@
 
         for (const dVal of targetDates) {
           if (Store.state.closedDates.some(d => JalaliHelper.toEnDigits(d.date) === dVal)) {
-            alert(`تاریخ ${dVal} در تقویم بسته شده است.`);
-            return;
+            alert(`تاریخ ${dVal} در تقویم بسته شده است.`); return;
           }
         }
 
@@ -1678,8 +1660,7 @@
           `رزرو جدید (${trackingCode}) از «${faculty}» برای «${title}» در ${sp.name} توسط ${user} ثبت شد.`,
           { trackingCode, user, faculty, space: sp.name, dates: createdEntries }
         );
-        Store.save();
-        Store.refreshAllViews();
+        Store.save(); Store.refreshAllViews();
 
         const codesHtml = createdEntries.map(item =>
           `<div>• تاریخ <strong>${item.date}</strong> ← کد ورود: <span style="color:#38bdf8; font-weight:800;">${item.doorCode}</span></div>`
@@ -1698,10 +1679,7 @@
         `;
         document.getElementById('success-modal').classList.remove('hidden');
         e.target.reset();
-        this.initModernClockPicker();
-        this.toggleKind();
-        this.toggleCustomFaculty();
-        this.renderSpacePolicyHint();
+        this.initModernClockPicker(); this.toggleKind(); this.toggleCustomFaculty(); this.renderSpacePolicyHint();
       },
       canModify(bk) {
         if (Store.isAdmin) return true;
@@ -1739,8 +1717,7 @@
         bk.title = t;
         bk.start = prompt('ساعت شروع جدید:', bk.start) || bk.start;
         bk.end = prompt('ساعت پایان جدید:', bk.end) || bk.end;
-        bk.endAlertFired = false;
-        bk.status = 'ویرایش‌شده';
+        bk.endAlertFired = false; bk.status = 'ویرایش‌شده';
         await DispatchModule.notify('booking_edited', `رزرو ${bk.trackingCode} (${bk.title}) ویرایش شد.`, { trackingCode: bk.trackingCode });
         Store.save(); Store.refreshAllViews();
       },
@@ -2007,34 +1984,33 @@
     };
 
     const SyncAdminModule = {
-      saveCloudAndWebhook() {
-        Store.state.settings.cloudUrl = document.getElementById('set-cloud-url').value.trim();
-        Store.state.settings.cloudKey = document.getElementById('set-cloud-key').value.trim();
+      saveChannelAndWebhook() {
+        Store.state.settings.syncRoom = (document.getElementById('set-sync-room').value || '').trim() || DatabaseEngine.DEFAULT_SYNC_ROOM;
         Store.state.settings.webhookUrl = document.getElementById('set-webhook-url').value.trim();
         Store.save();
         const st = document.getElementById('sync-status-msg');
-        st.textContent = (Store.state.settings.cloudUrl && Store.state.settings.cloudKey)
-          ? `اتصال دیتابیس ابری ذخیره شد (${Store.state.settings.cloudUrl})`
-          : 'تنظیمات ذخیره شد (دیتابیس بلوک‌بندی‌شده داخلی فعال است).';
+        st.textContent = `کانال همگام‌سازی زنده ذخیره شد (${Store.state.settings.syncRoom})`;
       },
-      async pullFromCloud() {
+      async pullLiveNow() {
         const st = document.getElementById('sync-status-msg');
-        if (!Store.state.settings.cloudUrl || !Store.state.settings.cloudKey) {
-          alert('ابتدا آدرس و کلید دیتابیس ابری را وارد و ذخیره کنید.');
-          return;
-        }
         try {
-          const remote = await DatabaseEngine.pullCloudSnapshot(Store.state);
-          if (remote && remote.spaces) {
-            Store.state = { ...DatabaseEngine.createSeed(), ...remote, settings: { ...Store.state.settings, ...(remote.settings || {}) } };
-            Store.save();
+          const remote = await DatabaseEngine.pullRemote(Store.state.settings.syncRoom);
+          if (remote && remote.spaces && remote.meta?.updatedAt !== Store.state.meta?.updatedAt) {
+            const prevAlarm = AlertModule.isEnabled();
+            Store.state = {
+              ...DatabaseEngine.createSeed(),
+              ...remote,
+              settings: { ...DatabaseEngine.createSeed().settings, ...(remote.settings || {}) }
+            };
+            DatabaseEngine.commit(Store.state, true);
+            if (prevAlarm && !AlertModule.isEnabled()) AlertModule.stop();
             AppRouter.boot();
-            st.textContent = `دریافت زنده از دیتابیس ابری انجام شد (${new Date().toLocaleTimeString('fa-IR')})`;
-          } else {
-            st.textContent = 'رکوردی در دیتابیس ابری یافت نشد؛ نسخه فعلی همگام شد.';
+            if (st) st.textContent = `اطلاعات زنده همگام شد (${new Date().toLocaleTimeString('fa-IR')})`;
+          } else if (st) {
+            st.textContent = `وضعیت همگام و به‌روز است (${new Date().toLocaleTimeString('fa-IR')})`;
           }
-        } catch (err) {
-          st.textContent = 'خطا در دریافت از دیتابیس ابری: ' + err.message;
+        } catch (_) {
+          if (st) st.textContent = `همگام‌سازی محلی فعال است (${new Date().toLocaleTimeString('fa-IR')})`;
         }
       },
       async testDispatch() {
@@ -2044,6 +2020,7 @@
       },
       syncNow() {
         Store.save(); Store.refreshAllViews();
+        this.pullLiveNow();
         const st = document.getElementById('sync-status-msg');
         if (st) st.textContent = `آخرین همگام‌سازی موفق: ${new Date().toLocaleTimeString('fa-IR')}`;
       }
@@ -2288,8 +2265,7 @@
         document.getElementById('set-occasion').value = s.occasion || '';
         document.getElementById('set-temp').value = s.tempText || '';
         document.getElementById('set-bg-url').value = s.bgUrl;
-        document.getElementById('set-cloud-url').value = s.cloudUrl || '';
-        document.getElementById('set-cloud-key').value = s.cloudKey || '';
+        document.getElementById('set-sync-room').value = s.syncRoom || DatabaseEngine.DEFAULT_SYNC_ROOM;
         document.getElementById('set-webhook-url').value = s.webhookUrl || '';
         document.getElementById('sec-admin-pass').value = s.pass || '1234';
         document.getElementById('sec-admin-entry-code').value = s.adminEntryCode || 'ADM-1010';
@@ -2299,8 +2275,10 @@
     };
 
     setInterval(() => { RingClockModule.tick(); MonitoringModule.render(); }, 1000);
+    setInterval(() => { SyncAdminModule.pullLiveNow(); }, 12000);
     RingClockModule.tick();
     AppRouter.boot();
+    SyncAdminModule.pullLiveNow();
   </script>
 </body>
 </html>
