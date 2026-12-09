@@ -39,13 +39,11 @@
       transition: background 0.35s ease;
     }
 
-    body.app-closed-black {
-      background: #05070a !important;
-      padding: 0;
-    }
-
-    body.screen-flashing {
-      animation: borderFlash 0.55s infinite alternate;
+    body.app-closed-black { background: #05070a !important; padding: 0; }
+    body.screen-flashing { animation: borderFlash 0.55s infinite alternate; }
+    body.admin-master-active .admin-lamp {
+      box-shadow: 0 0 12px #34d399, 0 0 24px rgba(52, 211, 153, 0.7);
+      border-color: #6ee7b7 !important;
     }
 
     @keyframes borderFlash {
@@ -116,6 +114,10 @@
     }
 
     .btn-primary { background: linear-gradient(135deg, var(--acc), var(--h2)); }
+    .btn-admin-master {
+      background: linear-gradient(135deg, #f59e0b, #be185d);
+      border: 1px solid rgba(254, 240, 138, 0.7);
+    }
     .btn-enter-hero {
       padding: 14px 32px;
       font-size: 1.05rem;
@@ -147,17 +149,23 @@
       white-space: nowrap;
     }
 
-    .ring-clock-widget {
-      display: inline-flex;
-      flex-wrap: wrap;
-      align-items: center;
-      gap: 10px;
-      background: rgba(9, 13, 22, 0.82);
-      border: 1px solid rgba(56, 189, 248, 0.35);
-      border-radius: 18px;
-      padding: 6px 12px;
+    .status-lamp {
+      display: inline-block;
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      background: #64748b;
+    }
+    .status-lamp.on {
+      background: #34d399;
+      box-shadow: 0 0 10px #34d399;
     }
 
+    .ring-clock-widget {
+      display: inline-flex; flex-wrap: wrap; align-items: center; gap: 10px;
+      background: rgba(9, 13, 22, 0.82); border: 1px solid rgba(56, 189, 248, 0.35);
+      border-radius: 18px; padding: 6px 12px;
+    }
     .clock-ring-wrap { position: relative; width: 44px; height: 44px; display: grid; place-items: center; }
     .clock-ring-svg { transform: rotate(-90deg); width: 44px; height: 44px; }
     .clock-ring-bg { fill: none; stroke: rgba(255, 255, 255, 0.14); stroke-width: 3.5; }
@@ -190,7 +198,7 @@
       position: absolute; inset: 0; background-size: cover; background-position: center;
       opacity: 0.32; z-index: 0; display: none;
     }
-    .welcome-inner { position: relative; z-index: 1; max-width: 820px; width: 100%; }
+    .welcome-inner { position: relative; z-index: 1; max-width: 840px; width: 100%; }
     .welcome-title {
       font-size: clamp(1.4rem, 3.3vw, 2.15rem); font-weight: 800;
       background: linear-gradient(90deg, #fff, #a7f3d0, #bae6fd);
@@ -206,7 +214,7 @@
     .inapp-topbar { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px; padding: 8px 12px; border-radius: 16px; margin-bottom: 10px; }
     .app-header { background: linear-gradient(135deg, var(--h1), var(--h2)); border: 1px solid rgba(255, 255, 255, 0.25); border-radius: 20px; padding: 14px 16px; margin-bottom: 12px; }
     .header-top { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px; }
-    .icon-bar { display: flex; align-items: center; gap: 7px; }
+    .icon-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 7px; }
     .icon-btn { width: 38px; height: 38px; border-radius: 12px; padding: 0; font-size: 1.08rem; }
 
     .ticker-wrap { overflow: hidden; background: rgba(0, 0, 0, 0.3); border-radius: 12px; padding: 6px 12px; margin-top: 10px; white-space: nowrap; }
@@ -287,7 +295,11 @@
     <section id="welcome-screen" class="glass">
       <div id="welcome-bg-image"></div>
       <div class="welcome-inner">
-        <span class="pill" style="color:#6ee7b7;">بیمارستان کودکان زهرا مردانی آذری تبریز • شهرک خاوران</span>
+        <div style="display:flex; flex-wrap:wrap; justify-content:center; gap:8px; margin-bottom:8px;">
+          <span class="pill" style="color:#6ee7b7;">بیمارستان کودکان زهرا مردانی آذری تبریز • شهرک خاوران</span>
+          <span class="pill admin-lamp" id="welcome-admin-lamp"><span class="status-lamp" id="lamp-dot-welcome"></span> حالت ادمین: غیرفعال</span>
+        </div>
+
         <h1 class="welcome-title" id="welcome-title">سامانه هوشمند مدیریت فضاها و کلاس‌ها</h1>
         <p style="color:var(--muted); font-size:0.92rem;">
           مانیتورینگ زنده و همگام فضاها، نمای یک نگاه، رزرو عادی، دوره‌ای و گروهی (شامل درخواست‌های سایر دانشکده‌ها) با یادآور خودکار و اخطار پایان جلسه
@@ -300,15 +312,12 @@
           <div class="stat-box"><div class="stat-num" id="w-bookings">0</div><div class="stat-label">رزرو ثبت‌شده</div></div>
         </div>
 
-        <div style="margin-bottom:14px;">
+        <div style="display:flex; flex-wrap:wrap; gap:10px; justify-content:center; margin-bottom:14px;">
           <button type="button" class="btn btn-enter-hero" id="btn-hero-enter">🚀 ورود به برنامه</button>
+          <button type="button" class="btn btn-admin-master admin-lamp" onclick="AdminMasterModule.toggleMaster()">🔑 کلید مرکزی ادمین</button>
         </div>
 
-        <div style="display:flex; flex-wrap:wrap; gap:8px; justify-content:center;">
-          <button type="button" class="btn btn-sm" onclick="AppRouter.enter('monitoring')">📺 مانیتورینگ زنده</button>
-          <button type="button" class="btn btn-sm" onclick="AppRouter.enter('booking')">➕ ثبت رزرو</button>
-          <button type="button" class="btn btn-sm" onclick="AppRouter.enter('my-bookings')">🔐 رزروهای من</button>
-        </div>
+        <div id="welcome-quick-keys" style="display:flex; flex-wrap:wrap; gap:8px; justify-content:center;"></div>
       </div>
     </section>
 
@@ -334,7 +343,9 @@
           </div>
         </div>
 
-        <div style="display:flex; align-items:center; gap:6px;">
+        <div style="display:flex; flex-wrap:wrap; align-items:center; gap:6px;">
+          <span class="pill admin-lamp" id="topbar-admin-lamp"><span class="status-lamp" id="lamp-dot-topbar"></span> ادمین خاموش</span>
+          <button type="button" class="btn btn-admin-master btn-sm admin-lamp" onclick="AdminMasterModule.toggleMaster()">🔑 کلید مرکزی ادمین</button>
           <button type="button" class="btn btn-sm" id="btn-toggle-music" onclick="MediaModule.toggleMusic()">🎵 پخش/توقف آهنگ</button>
           <button type="button" class="btn btn-danger btn-sm" id="btn-open-exit">🚪 خروج</button>
         </div>
@@ -346,10 +357,10 @@
             <div style="font-size:1.12rem; font-weight:800;" id="header-title">بیمارستان کودکان مردانی آذری تبریز — سامانه هوشمند فضاها</div>
             <div style="font-size:0.78rem; color:#e2e8f0;">تبریز، شهرک خاوران، خیابان مردانی آذری</div>
           </div>
-          <div class="icon-bar">
-            <button type="button" class="btn icon-btn" title="تست زنگ هشدار" onclick="AlertModule.trigger('جلسه یا کلاس شما', true)">🔔</button>
+          <div class="icon-bar" id="header-dynamic-keys">
+            <button type="button" class="btn icon-btn" data-key-id="key_test_alarm" title="تست زنگ هشدار" onclick="AlertModule.trigger('جلسه یا کلاس شما', true)">🔔</button>
             <button type="button" class="btn icon-btn btn-danger hidden" id="stop-alarm-btn" title="توقف اخطار" onclick="AlertModule.stop()">🔕</button>
-            <button type="button" class="btn icon-btn" title="صفحه ورود" onclick="AppRouter.backToWelcome()">🏠</button>
+            <button type="button" class="btn icon-btn" data-key-id="key_home" title="صفحه ورود" onclick="AppRouter.backToWelcome()">🏠</button>
           </div>
         </div>
         <div class="ticker-wrap">
@@ -359,16 +370,7 @@
         </div>
       </header>
 
-      <nav class="nav-grid">
-        <button type="button" class="tab-btn active" data-tab="monitoring" onclick="AppRouter.openTab('monitoring', this)">📺 مانیتورینگ مدرن</button>
-        <button type="button" class="tab-btn" data-tab="overview" onclick="AppRouter.openTab('overview', this)">👁️ یک نگاه</button>
-        <button type="button" class="tab-btn" data-tab="timeline" onclick="AppRouter.openTab('timeline', this)">🕒 تایم‌لاین</button>
-        <button type="button" class="tab-btn" data-tab="booking" onclick="AppRouter.openTab('booking', this)">➕ ثبت رزرو</button>
-        <button type="button" class="tab-btn" data-tab="my-bookings" onclick="AppRouter.openTab('my-bookings', this)">🔐 رزروهای من</button>
-        <button type="button" class="tab-btn" data-tab="reminders" onclick="AppRouter.openTab('reminders', this)">⏰ یادآور جلسه</button>
-        <button type="button" class="tab-btn" data-tab="map" onclick="AppRouter.openTab('map', this)">🗺️ نقشه و طبقات</button>
-        <button type="button" class="tab-btn" data-tab="admin" onclick="AppRouter.openTab('admin', this)">⚙️ تنظیمات</button>
-      </nav>
+      <nav class="nav-grid" id="main-nav-grid"></nav>
 
       <!-- TAB 1: MONITORING -->
       <section id="tab-monitoring" class="section glass active">
@@ -416,7 +418,7 @@
       <section id="tab-booking" class="section glass">
         <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:8px;">
           <h2 style="font-size:1.08rem;">ثبت رزرو جدید (عادی، دوره‌ای، گروهی و صوتی)</h2>
-          <button type="button" class="btn btn-sm" onclick="BookingModule.startVoice()">🎤 رزرو صوتی</button>
+          <button type="button" class="btn btn-sm" data-key-id="key_voice" onclick="BookingModule.startVoice()">🎤 رزرو صوتی</button>
         </div>
         <p id="voice-status" style="font-size:0.8rem; color:#6ee7b7; margin-top:4px;"></p>
 
@@ -428,7 +430,7 @@
             </div>
             <div><label>نام رزروکننده / تماس‌گیرنده</label><input type="text" id="b-user" placeholder="نام و نام خانوادگی" required /></div>
             <div><label>شماره تلفن همراه / داخلی</label><input type="tel" id="b-phone" placeholder="0914... یا داخلی" required /></div>
-            <div>
+            <div id="faculty-field-wrap">
               <label>دانشکده / مرکز درخواست‌کننده</label>
               <select id="b-faculty" onchange="BookingModule.toggleCustomFaculty()">
                 <option value="بیمارستان کودکان مردانی آذری (داخلی)">بیمارستان کودکان مردانی آذری (داخلی)</option>
@@ -604,6 +606,9 @@
         <div id="floor-map-cards" style="display:grid; grid-template-columns:repeat(auto-fit, minmax(220px, 1fr)); gap:10px; margin-top:14px;"></div>
       </section>
 
+      <!-- CUSTOM SECTIONS CONTAINER -->
+      <div id="custom-sections-container"></div>
+
       <!-- TAB 8: ADMIN & SETTINGS -->
       <section id="tab-admin" class="section glass">
         <div id="admin-lock" style="max-width:380px; margin:16px auto; text-align:center;">
@@ -613,9 +618,106 @@
         </div>
 
         <div id="admin-body" class="hidden">
-          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
+          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px; flex-wrap:wrap; gap:8px;">
             <h2 style="font-size:1.08rem;">⚙️ تنظیمات و پنل مدیریت ادمین</h2>
-            <button type="button" class="btn btn-danger btn-sm" onclick="AdminModule.lock()">قفل کردن</button>
+            <div style="display:flex; gap:6px; flex-wrap:wrap;">
+              <button type="button" class="btn btn-admin-master btn-sm admin-lamp" onclick="AdminMasterModule.toggleMaster()">🔑 کلید مرکزی ادمین</button>
+              <button type="button" class="btn btn-danger btn-sm" onclick="AdminModule.lock()">قفل کردن</button>
+            </div>
+          </div>
+
+          <!-- Acc 0: Master Behavior & Policy Control -->
+          <div class="acc-item open">
+            <button type="button" class="acc-btn" onclick="this.parentElement.classList.toggle('open')">
+              <span>۰. کنترل مرکزی رفتار برنامه (تعیین نحوه کارکرد برنامه توسط ادمین)</span><span>▼</span>
+            </button>
+            <div class="acc-body">
+              <div class="form-grid" style="margin-top:0;">
+                <div>
+                  <label>رزرو از سایر دانشکده‌ها و مراکز</label>
+                  <select id="pol-allow-faculty" onchange="BehaviorPolicyModule.save()">
+                    <option value="yes">فعال (نمایش انتخاب و ثبت نام دانشکده)</option>
+                    <option value="no">محدود به بیمارستان داخلی</option>
+                  </select>
+                </div>
+                <div>
+                  <label>نمایش کلیدهای سریع در صفحه ورود</label>
+                  <select id="pol-show-welcome-keys" onchange="BehaviorPolicyModule.save()">
+                    <option value="yes">نمایش کلیدهای سریع</option>
+                    <option value="no">مخفی کردن کلیدهای سریع صفحه ورود</option>
+                  </select>
+                </div>
+                <div>
+                  <label>بازه همگام‌سازی زنده بین دستگاه‌ها</label>
+                  <select id="pol-sync-interval" onchange="BehaviorPolicyModule.save()">
+                    <option value="8000">هر ۸ ثانیه (سریع)</option>
+                    <option value="12000">هر ۱۲ ثانیه (عادی)</option>
+                    <option value="30000">هر ۳۰ ثانیه (کم‌مصرف)</option>
+                  </select>
+                </div>
+                <div>
+                  <label>فلاش دور صفحه هنگام اخطار پایان جلسه</label>
+                  <select id="pol-alert-flash" onchange="BehaviorPolicyModule.save()">
+                    <option value="on">روشن</option>
+                    <option value="off">خاموش</option>
+                  </select>
+                </div>
+              </div>
+              <div class="black-msg-card" id="behavior-policy-summary" style="margin-top:10px;"></div>
+            </div>
+          </div>
+
+          <!-- Acc 0.5: Keys & Sections Manager (Add / Remove / Hide / Show Only For Admin) -->
+          <div class="acc-item open">
+            <button type="button" class="acc-btn" onclick="this.parentElement.classList.toggle('open')">
+              <span>۰-ب. مدیریت کلیدها (قدیم و جدید) و بخش‌ها (افزودن، حذف و مخفی/آشکار فقط برای ادمین)</span><span>▼</span>
+            </button>
+            <div class="acc-body">
+              <strong style="color:#6ee7b7; font-size:0.88rem;">۱) افزودن کلید سفارشی جدید:</strong>
+              <div class="form-grid" style="margin-top:6px;">
+                <div><label>عنوان کلید جدید</label><input type="text" id="new-key-label" placeholder="مثلاً: 🩺 هماهنگی کلید" /></div>
+                <div>
+                  <label>عملیات کلید</label>
+                  <select id="new-key-action">
+                    <option value="tab:booking">رفتن به ثبت رزرو</option>
+                    <option value="tab:monitoring">رفتن به مانیتورینگ</option>
+                    <option value="tab:my-bookings">رفتن به رزروهای من</option>
+                    <option value="tab:reminders">رفتن به یادآور جلسه</option>
+                    <option value="alarm_test">تست زنگ اخطار</option>
+                  </select>
+                </div>
+                <div>
+                  <label>دسترسی کلید</label>
+                  <select id="new-key-admin-only">
+                    <option value="no">نمایش برای همه</option>
+                    <option value="yes">مخفی برای کاربران (فقط ادمین ببیند)</option>
+                  </select>
+                </div>
+                <div style="display:flex; align-items:flex-end;">
+                  <button type="button" class="btn btn-primary btn-sm" style="width:100%;" onclick="KeysSectionsModule.addKey()">➕ افزودن کلید</button>
+                </div>
+              </div>
+              <div id="admin-keys-manager-list" style="margin-top:10px; display:grid; gap:6px;"></div>
+
+              <hr style="border:none; border-top:1px solid rgba(255,255,255,0.14); margin:14px 0;" />
+
+              <strong style="color:#38bdf8; font-size:0.88rem;">۲) افزودن بخش/تب جدید یا مدیریت بخش‌های موجود (مخفی/آشکار برای ادمین یا حذف):</strong>
+              <div class="form-grid" style="margin-top:6px;">
+                <div><label>نام بخش / تب جدید</label><input type="text" id="new-sec-title" placeholder="مثلاً: 📋 تحویل کلیدها" /></div>
+                <div><label>توضیح یا محتوای بخش</label><input type="text" id="new-sec-content" placeholder="متن یا یادداشت راهنمای این بخش..." /></div>
+                <div>
+                  <label>دسترسی بخش جدید</label>
+                  <select id="new-sec-admin-only">
+                    <option value="no">نمایش برای همه</option>
+                    <option value="yes">مخفی برای کاربران (فقط ادمین ببیند)</option>
+                  </select>
+                </div>
+                <div style="display:flex; align-items:flex-end;">
+                  <button type="button" class="btn btn-primary btn-sm" style="width:100%;" onclick="KeysSectionsModule.addSection()">➕ افزودن بخش</button>
+                </div>
+              </div>
+              <div id="admin-sections-manager-list" style="margin-top:10px; display:grid; gap:6px;"></div>
+            </div>
           </div>
 
           <!-- Acc 1A: Group Bookings -->
@@ -779,9 +881,6 @@
               <span>۵. همگام‌سازی زنده بین دستگاه‌ها، پشتیبان و پیام‌رسان</span><span>▼</span>
             </button>
             <div class="acc-body">
-              <p style="font-size:0.78rem; color:#bae6fd; margin-bottom:8px;">
-                همگام‌سازی زنده به‌صورت خودکار در پس‌زمینه انجام می‌شود تا در همه دستگاه‌ها اطلاعات یکسان بماند؛ از اینجا می‌توانید کانال اختصاصی یا وب‌هوک را هم تنظیم یا بکاپ بگیرید.
-              </p>
               <div class="form-grid" style="margin-top:0; margin-bottom:10px;">
                 <div>
                   <label>شناسه اتاق / کانال همگام‌سازی زنده</label>
@@ -994,6 +1093,26 @@
       { id: 's8', name: 'کلاس ۲', floor: 'طبقه اول', loc: 'ضلع شمالی', cap: 21, state: 'فعال', access: 'عمومی', entryMode: 'کد ورود', approval: 'رزرو مستقیم', eq: ['ویدئو پروژکتور (1 عدد)', 'سیستم صوتی (1 عدد)', 'کامپیوتر (1 عدد)', 'اینترنت (1 عدد)'] }
     ];
 
+    const DEFAULT_TABS = [
+      { id: 'monitoring', label: '📺 مانیتورینگ مدرن', adminOnly: false, deleted: false },
+      { id: 'overview', label: '👁️ یک نگاه', adminOnly: false, deleted: false },
+      { id: 'timeline', label: '🕒 تایم‌لاین', adminOnly: false, deleted: false },
+      { id: 'booking', label: '➕ ثبت رزرو', adminOnly: false, deleted: false },
+      { id: 'my-bookings', label: '🔐 رزروهای من', adminOnly: false, deleted: false },
+      { id: 'reminders', label: '⏰ یادآور جلسه', adminOnly: false, deleted: false },
+      { id: 'map', label: '🗺️ نقشه و طبقات', adminOnly: false, deleted: false },
+      { id: 'admin', label: '⚙️ تنظیمات', adminOnly: false, deleted: false }
+    ];
+
+    const DEFAULT_KEYS = [
+      { id: 'key_w_mon', label: '📺 مانیتورینگ زنده', action: 'tab:monitoring', placement: 'welcome', adminOnly: false, isCustom: false },
+      { id: 'key_w_book', label: '➕ ثبت رزرو', action: 'tab:booking', placement: 'welcome', adminOnly: false, isCustom: false },
+      { id: 'key_w_my', label: '🔐 رزروهای من', action: 'tab:my-bookings', placement: 'welcome', adminOnly: false, isCustom: false },
+      { id: 'key_test_alarm', label: '🔔', action: 'alarm_test', placement: 'header', adminOnly: false, isCustom: false },
+      { id: 'key_home', label: '🏠', action: 'home', placement: 'header', adminOnly: false, isCustom: false },
+      { id: 'key_voice', label: '🎤 رزرو صوتی', action: 'voice', placement: 'booking', adminOnly: false, isCustom: false }
+    ];
+
     const SHAMSI_HOLIDAYS = {
       '01/01': 'عید نوروز', '01/12': 'روز جمهوری اسلامی', '01/13': 'روز طبیعت',
       '03/14': 'رحلت امام خمینی (ره)', '06/01': 'روز پزشک', '06/05': 'روز داروساز',
@@ -1004,12 +1123,8 @@
       toEnDigits(s) {
         return String(s || '').trim().replace(/[۰-۹]/g, d => '۰۱۲۳۴۵۶۷۸۹'.indexOf(d)).replace(/[٠-٩]/g, d => '٠١٢٣٤٥٦٧٨٩'.indexOf(d));
       },
-      toFaDigits(s) {
-        return String(s).replace(/\d/g, d => '۰۱۲۳۴۵۶۷۸۹'[Number(d)]);
-      },
-      isLeap(year) {
-        return [1, 5, 9, 13, 17, 22, 26, 30].includes(year % 33);
-      },
+      toFaDigits(s) { return String(s).replace(/\d/g, d => '۰۱۲۳۴۵۶۷۸۹'[Number(d)]); },
+      isLeap(year) { return [1, 5, 9, 13, 17, 22, 26, 30].includes(year % 33); },
       daysInMonth(year, month) {
         if (month >= 1 && month <= 6) return 31;
         if (month >= 7 && month <= 11) return 30;
@@ -1021,9 +1136,7 @@
         if (parts.length !== 3 || parts.some(isNaN)) return null;
         return { y: parts[0], m: parts[1], d: parts[2] };
       },
-      format({ y, m, d }) {
-        return `${y}/${String(m).padStart(2, '0')}/${String(d).padStart(2, '0')}`;
-      },
+      format({ y, m, d }) { return `${y}/${String(m).padStart(2, '0')}/${String(d).padStart(2, '0')}`; },
       compare(a, b) {
         if (a.y !== b.y) return a.y - b.y;
         if (a.m !== b.m) return a.m - b.m;
@@ -1043,9 +1156,7 @@
         const out = [];
         let cur = { ...start }, guard = 0;
         while (this.compare(cur, end) <= 0 && guard < 180) {
-          out.push(this.format(cur));
-          cur = this.nextDay(cur);
-          guard += 1;
+          out.push(this.format(cur)); cur = this.nextDay(cur); guard += 1;
         }
         return out;
       }
@@ -1053,13 +1164,13 @@
 
     /* BLOCK: INDEPENDENT DATABASE & LIVE SYNC ENGINE */
     const DatabaseEngine = {
-      STORAGE_KEY: 'mardani_db_v18',
-      TABLE_KEY: 'mardani_snapshot_v18',
-      DEFAULT_SYNC_ROOM: 'mardani_tabriz_hospital_edu_live_v18',
-      bc: ('BroadcastChannel' in window) ? new BroadcastChannel('mardani_tabriz_live_channel') : null,
+      STORAGE_KEY: 'mardani_db_v19',
+      TABLE_KEY: 'mardani_snapshot_v19',
+      DEFAULT_SYNC_ROOM: 'mardani_tabriz_hospital_edu_live_v19',
+      bc: ('BroadcastChannel' in window) ? new BroadcastChannel('mardani_tabriz_live_channel_v19') : null,
       createSeed() {
         return {
-          meta: { version: '18.0-live-db', updatedAt: new Date().toISOString() },
+          meta: { version: '19.0-admin-master', updatedAt: new Date().toISOString() },
           spaces: DEFAULT_SPACES,
           bookings: [],
           requests: [],
@@ -1067,6 +1178,9 @@
           blackNotices: [],
           reminders: [],
           closedDates: [],
+          tabsConfig: DEFAULT_TABS,
+          customSections: [],
+          keysConfig: DEFAULT_KEYS,
           colleagues: [
             { name: 'دکتر محمدی', role: 'معاون آموزشی بیمارستان' },
             { name: 'مهندس کریمی', role: 'مسئول مرکز تحقیقات' },
@@ -1078,7 +1192,10 @@
             pass: '1234',
             adminEntryCode: 'ADM-1010',
             alarmSystemEnabled: true,
-            syncRoom: 'mardani_tabriz_hospital_edu_live_v18',
+            allowExternalFaculties: true,
+            showWelcomeQuickKeys: true,
+            syncIntervalMs: 12000,
+            syncRoom: 'mardani_tabriz_hospital_edu_live_v19',
             webhookUrl: '',
             title: 'بیمارستان کودکان مردانی آذری تبریز — سامانه هوشمند فضاها',
             ticker: 'خوش آمدید • یادآور و اخطار اتمام جلسه و کلاس همیشه فعال است (مگر توسط ادمین غیرفعال شود) و فقط با دکمه قطع متوقف می‌شود.',
@@ -1099,49 +1216,40 @@
           return {
             ...seed,
             ...parsed,
+            tabsConfig: Array.isArray(parsed.tabsConfig) && parsed.tabsConfig.length ? parsed.tabsConfig : seed.tabsConfig,
+            customSections: Array.isArray(parsed.customSections) ? parsed.customSections : [],
+            keysConfig: Array.isArray(parsed.keysConfig) && parsed.keysConfig.length ? parsed.keysConfig : seed.keysConfig,
             settings: { ...seed.settings, ...(parsed.settings || {}) }
           };
-        } catch (_) {
-          return this.createSeed();
-        }
+        } catch (_) { return this.createSeed(); }
       },
       getRoomUrl(room) {
-        const cleanRoom = encodeURIComponent((room || this.DEFAULT_SYNC_ROOM).trim());
-        return `https://kvdb.io/${cleanRoom}/state.json`;
+        return `https://kvdb.io/${encodeURIComponent((room || this.DEFAULT_SYNC_ROOM).trim())}/state.json`;
       },
       commit(data, broadcast = true) {
-        data.meta = { version: '18.0-live-db', updatedAt: new Date().toISOString() };
+        data.meta = { version: '19.0-admin-master', updatedAt: new Date().toISOString() };
         localStorage.setItem(this.STORAGE_KEY, JSON.stringify(data));
         localStorage.setItem(this.TABLE_KEY, JSON.stringify({
           spacesCount: data.spaces.length,
           bookingsCount: data.bookings.length,
           updatedAt: data.meta.updatedAt
         }));
-        if (broadcast && this.bc) {
-          this.bc.postMessage({ type: 'state_update', payload: data });
-        }
+        if (broadcast && this.bc) this.bc.postMessage({ type: 'state_update', payload: data });
         this.pushRemote(data).catch(() => {});
       },
       async pushRemote(data) {
-        const url = this.getRoomUrl(data.settings.syncRoom);
-        await fetch(url, {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify(data)
+        await fetch(this.getRoomUrl(data.settings.syncRoom), {
+          method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(data)
         });
       },
       async pullRemote(room) {
-        const url = this.getRoomUrl(room);
-        const res = await fetch(`${url}?t=${Date.now()}`, { cache: 'no-store' });
+        const res = await fetch(`${this.getRoomUrl(room)}?t=${Date.now()}`, { cache: 'no-store' });
         if (!res.ok) return null;
         return await res.json();
       },
       exportJSON() {
         const blob = new Blob([JSON.stringify(Store.state, null, 2)], { type: 'application/json' });
-        const a = document.createElement('a');
-        a.href = URL.createObjectURL(blob);
-        a.download = 'mardani_db_backup.json';
-        a.click();
+        const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'mardani_db_backup.json'; a.click();
       },
       importJSON(ev) {
         const f = ev.target.files[0]; if (!f) return;
@@ -1150,10 +1258,8 @@
           try {
             const p = JSON.parse(r.result);
             if (p.spaces) {
-              Store.state = p;
-              if (typeof Store.state.settings.alarmSystemEnabled !== 'boolean') Store.state.settings.alarmSystemEnabled = true;
-              Store.save(); AppRouter.boot();
-              alert('دیتابیس با موفقیت بازیابی شد.');
+              Store.state = { ...DatabaseEngine.createSeed(), ...p, settings: { ...DatabaseEngine.createSeed().settings, ...(p.settings || {}) } };
+              Store.save(); AppRouter.boot(); alert('دیتابیس با موفقیت بازیابی شد.');
             }
           } catch (_) { alert('فایل پشتیبان معتبر نیست.'); }
         };
@@ -1173,14 +1279,8 @@
         const ind = document.getElementById('db-live-indicator');
         if (ind) ind.textContent = 'دیتابیس زنده و همگام فعال';
       },
-      log(msg) {
-        this.state.logs.unshift({ time: new Date().toLocaleTimeString('fa-IR'), text: msg });
-      },
-      clearLogs() {
-        this.state.logs = [];
-        this.save();
-        AdminModule.renderLogs();
-      },
+      log(msg) { this.state.logs.unshift({ time: new Date().toLocaleTimeString('fa-IR'), text: msg }); },
+      clearLogs() { this.state.logs = []; this.save(); AdminModule.renderLogs(); },
       updateStats() {
         document.getElementById('w-total').textContent = this.state.spaces.length;
         document.getElementById('w-active').textContent = this.state.spaces.filter(s => s.state === 'فعال').length;
@@ -1188,6 +1288,8 @@
         document.getElementById('w-bookings').textContent = this.state.bookings.length;
       },
       refreshAllViews() {
+        AdminMasterModule.syncLampAndVisibility();
+        KeysSectionsModule.renderNavigationAndKeys();
         MonitoringModule.render();
         SpacesModule.renderCards();
         TimelineModule.render();
@@ -1197,9 +1299,241 @@
         ReportModule.render();
         this.updateDbBadge();
         if (this.isAdmin) {
+          KeysSectionsModule.renderManagers();
+          BehaviorPolicyModule.renderSummary();
           AdminModule.renderBookingTables();
           AdminModule.renderLogs();
         }
+      }
+    };
+
+    /* BLOCK: CENTRAL ADMIN KEY & VISIBILITY CONTROLLER */
+    const AdminMasterModule = {
+      toggleMaster() {
+        if (Store.isAdmin) {
+          AdminModule.lock();
+          return;
+        }
+        const pwd = prompt('رمز ادمین را برای فعال‌سازی کلید مرکزی و دسترسی کامل وارد کنید (پیش‌فرض: 1234):');
+        if (pwd === null) return;
+        if (pwd.trim() === Store.state.settings.pass || pwd.trim() === Store.state.settings.adminEntryCode) {
+          Store.isAdmin = true;
+          document.getElementById('admin-lock').classList.add('hidden');
+          document.getElementById('admin-body').classList.remove('hidden');
+          this.syncLampAndVisibility();
+          KeysSectionsModule.renderNavigationAndKeys();
+          KeysSectionsModule.renderManagers();
+          BehaviorPolicyModule.renderSummary();
+          AdminModule.renderBookingTables();
+          RequestsModule.render();
+          AdminModule.renderLogs();
+          AdminModule.renderSpaces();
+          AdminModule.renderThemes();
+          CalendarAdminModule.render();
+          SecurityAdminModule.renderStatus();
+          ColleaguesModule.render();
+          ReportModule.render();
+          BookingModule.renderMyBookings();
+          AppRouter.enter('admin');
+        } else {
+          alert('رمز اشتباه است.');
+        }
+      },
+      syncLampAndVisibility() {
+        const active = Boolean(Store.isAdmin);
+        document.body.classList.toggle('admin-master-active', active);
+        const wDot = document.getElementById('lamp-dot-welcome');
+        const wLabel = document.getElementById('welcome-admin-lamp');
+        if (wDot) wDot.classList.toggle('on', active);
+        if (wLabel) wLabel.innerHTML = `<span class="status-lamp ${active ? 'on' : ''}"></span> حالت ادمین: ${active ? 'فعال و آزاد' : 'غیرفعال'}`;
+
+        const tDot = document.getElementById('lamp-dot-topbar');
+        const tLabel = document.getElementById('topbar-admin-lamp');
+        if (tDot) tDot.classList.toggle('on', active);
+        if (tLabel) tLabel.innerHTML = `<span class="status-lamp ${active ? 'on' : ''}"></span> ${active ? 'ادمین فعال' : 'ادمین خاموش'}`;
+      }
+    };
+
+    /* BLOCK: KEYS & SECTIONS MANAGER */
+    const KeysSectionsModule = {
+      runKeyAction(action) {
+        if (!action) return;
+        if (action.startsWith('tab:')) {
+          const tabId = action.slice(4);
+          AppRouter.enter(tabId);
+        } else if (action === 'alarm_test') {
+          AlertModule.trigger('تست کلید ادمین', true);
+        } else if (action === 'home') {
+          AppRouter.backToWelcome();
+        } else if (action === 'voice') {
+          BookingModule.startVoice();
+        }
+      },
+      renderNavigationAndKeys() {
+        const nav = document.getElementById('main-nav-grid');
+        const visibleTabs = Store.state.tabsConfig.filter(t => !t.deleted && (!t.adminOnly || Store.isAdmin));
+        const customTabs = Store.state.customSections.filter(s => !s.adminOnly || Store.isAdmin);
+        const allTabs = [
+          ...visibleTabs.map(t => ({ id: t.id, label: t.label })),
+          ...customTabs.map(s => ({ id: s.id, label: s.title }))
+        ];
+        const curActive = document.querySelector('.section.active')?.id?.replace('tab-', '') || 'monitoring';
+        nav.innerHTML = allTabs.map(t =>
+          `<button type="button" class="tab-btn ${t.id === curActive ? 'active' : ''}" data-tab="${t.id}" onclick="AppRouter.openTab('${t.id}', this)">${t.label}</button>`
+        ).join('');
+
+        const secBox = document.getElementById('custom-sections-container');
+        secBox.innerHTML = customTabs.map(s =>
+          `<section id="tab-${s.id}" class="section glass ${s.id === curActive ? 'active' : ''}"><h2 style="font-size:1.08rem;">${s.title}</h2><div class="black-msg-card" style="margin-top:10px;">${s.content}</div></section>`
+        ).join('');
+
+        const showW = Store.state.settings.showWelcomeQuickKeys !== false;
+        const wKeys = Store.state.keysConfig.filter(k => k.placement === 'welcome' && (!k.adminOnly || Store.isAdmin));
+        document.getElementById('welcome-quick-keys').innerHTML = showW
+          ? wKeys.map(k => `<button type="button" class="btn btn-sm ${k.adminOnly ? 'admin-lamp' : ''}" onclick="KeysSectionsModule.runKeyAction('${k.action}')">${k.label}</button>`).join('')
+          : '';
+
+        document.querySelectorAll('[data-key-id]').forEach(el => {
+          const kid = el.getAttribute('data-key-id');
+          const cfg = Store.state.keysConfig.find(x => x.id === kid);
+          if (!cfg) return;
+          el.classList.toggle('hidden', Boolean(cfg.adminOnly && !Store.isAdmin));
+          el.classList.toggle('admin-lamp', Boolean(cfg.adminOnly && Store.isAdmin));
+        });
+
+        const hdrBox = document.getElementById('header-dynamic-keys');
+        hdrBox.querySelectorAll('.custom-hdr-key').forEach(n => n.remove());
+        Store.state.keysConfig
+          .filter(k => k.placement === 'header' && k.isCustom && (!k.adminOnly || Store.isAdmin))
+          .forEach(k => {
+            const b = document.createElement('button');
+            b.type = 'button';
+            b.className = `btn btn-sm custom-hdr-key ${k.adminOnly ? 'admin-lamp' : ''}`;
+            b.textContent = k.label;
+            b.onclick = () => this.runKeyAction(k.action);
+            hdrBox.appendChild(b);
+          });
+      },
+      addKey() {
+        const label = document.getElementById('new-key-label').value.trim();
+        const action = document.getElementById('new-key-action').value;
+        const adminOnly = document.getElementById('new-key-admin-only').value === 'yes';
+        if (!label) return;
+        Store.state.keysConfig.push({
+          id: 'key-' + Date.now(), label, action, placement: 'header', adminOnly, isCustom: true
+        });
+        document.getElementById('new-key-label').value = '';
+        Store.log(`افزودن کلید جدید «${label}»`);
+        Store.save(); this.renderNavigationAndKeys(); this.renderManagers();
+      },
+      toggleKeyAdminOnly(id) {
+        const k = Store.state.keysConfig.find(x => x.id === id);
+        if (!k) return;
+        k.adminOnly = !k.adminOnly;
+        Store.save(); this.renderNavigationAndKeys(); this.renderManagers();
+      },
+      removeKey(id) {
+        Store.state.keysConfig = Store.state.keysConfig.filter(x => x.id !== id);
+        Store.save(); this.renderNavigationAndKeys(); this.renderManagers();
+      },
+      addSection() {
+        const title = document.getElementById('new-sec-title').value.trim();
+        const content = document.getElementById('new-sec-content').value.trim() || 'بخش سفارشی تعریف‌شده توسط ادمین';
+        const adminOnly = document.getElementById('new-sec-admin-only').value === 'yes';
+        if (!title) return;
+        Store.state.customSections.push({ id: 'csec-' + Date.now(), title, content, adminOnly });
+        document.getElementById('new-sec-title').value = '';
+        document.getElementById('new-sec-content').value = '';
+        Store.log(`افزودن بخش جدید «${title}»`);
+        Store.save(); this.renderNavigationAndKeys(); this.renderManagers();
+      },
+      toggleTabAdminOnly(id) {
+        const t = Store.state.tabsConfig.find(x => x.id === id);
+        if (!t) return;
+        t.adminOnly = !t.adminOnly;
+        Store.save(); this.renderNavigationAndKeys(); this.renderManagers();
+      },
+      toggleTabDeleted(id) {
+        const t = Store.state.tabsConfig.find(x => x.id === id);
+        if (!t) return;
+        t.deleted = !t.deleted;
+        Store.save(); this.renderNavigationAndKeys(); this.renderManagers();
+      },
+      toggleCustomSecAdminOnly(id) {
+        const s = Store.state.customSections.find(x => x.id === id);
+        if (!s) return;
+        s.adminOnly = !s.adminOnly;
+        Store.save(); this.renderNavigationAndKeys(); this.renderManagers();
+      },
+      removeCustomSection(id) {
+        Store.state.customSections = Store.state.customSections.filter(x => x.id !== id);
+        Store.save(); this.renderNavigationAndKeys(); this.renderManagers();
+      },
+      renderManagers() {
+        const kBox = document.getElementById('admin-keys-manager-list');
+        if (kBox) {
+          kBox.innerHTML = Store.state.keysConfig.map(k => `
+            <div class="glass-card" style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:8px;">
+              <span><strong>${k.label}</strong> <span class="pill">${k.adminOnly ? 'فقط ادمین' : 'عمومی'}</span></span>
+              <div style="display:flex; gap:6px;">
+                <button type="button" class="btn btn-sm btn-warn" onclick="KeysSectionsModule.toggleKeyAdminOnly('${k.id}')">${k.adminOnly ? 'نمایش برای همه' : 'مخفی برای کاربران (فقط ادمین)'}</button>
+                ${k.isCustom ? `<button type="button" class="btn btn-sm btn-danger" onclick="KeysSectionsModule.removeKey('${k.id}')">حذف</button>` : ''}
+              </div>
+            </div>
+          `).join('');
+        }
+
+        const sBox = document.getElementById('admin-sections-manager-list');
+        if (sBox) {
+          const builtInHtml = Store.state.tabsConfig.map(t => `
+            <div class="glass-card" style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:8px;">
+              <span><strong>${t.label}</strong> <span class="pill">${t.deleted ? 'حذف/مخفی‌شده' : (t.adminOnly ? 'فقط ادمین' : 'فعال')}</span></span>
+              <div style="display:flex; gap:6px; flex-wrap:wrap;">
+                <button type="button" class="btn btn-sm btn-warn" onclick="KeysSectionsModule.toggleTabAdminOnly('${t.id}')">${t.adminOnly ? 'آزاد برای همه' : 'مخفی برای کاربران (فقط ادمین)'}</button>
+                <button type="button" class="btn btn-sm ${t.deleted ? 'btn-primary' : 'btn-danger'}" onclick="KeysSectionsModule.toggleTabDeleted('${t.id}')">${t.deleted ? 'بازگردانی بخش' : 'مخفی/حذف بخش'}</button>
+              </div>
+            </div>
+          `).join('');
+
+          const customHtml = Store.state.customSections.map(s => `
+            <div class="glass-card" style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:8px;">
+              <span><strong>${s.title}</strong> <span class="pill">${s.adminOnly ? 'فقط ادمین' : 'بخش سفارشی'}</span></span>
+              <div style="display:flex; gap:6px;">
+                <button type="button" class="btn btn-sm btn-warn" onclick="KeysSectionsModule.toggleCustomSecAdminOnly('${s.id}')">${s.adminOnly ? 'نمایش برای همه' : 'مخفی برای کاربران (فقط ادمین)'}</button>
+                <button type="button" class="btn btn-sm btn-danger" onclick="KeysSectionsModule.removeCustomSection('${s.id}')">حذف</button>
+              </div>
+            </div>
+          `).join('');
+
+          sBox.innerHTML = builtInHtml + customHtml;
+        }
+      }
+    };
+
+    const BehaviorPolicyModule = {
+      save() {
+        const s = Store.state.settings;
+        s.allowExternalFaculties = document.getElementById('pol-allow-faculty').value === 'yes';
+        s.showWelcomeQuickKeys = document.getElementById('pol-show-welcome-keys').value === 'yes';
+        s.syncIntervalMs = Number(document.getElementById('pol-sync-interval').value || 12000);
+        s.alertFlash = document.getElementById('pol-alert-flash').value;
+        Store.log('بروزرسانی سیاست‌های رفتاری برنامه توسط ادمین');
+        Store.save();
+        this.applyPolicy();
+        this.renderSummary();
+      },
+      applyPolicy() {
+        const s = Store.state.settings;
+        const facWrap = document.getElementById('faculty-field-wrap');
+        if (facWrap) facWrap.classList.toggle('hidden', s.allowExternalFaculties === false);
+        KeysSectionsModule.renderNavigationAndKeys();
+        SyncAdminModule.restartInterval();
+      },
+      renderSummary() {
+        const box = document.getElementById('behavior-policy-summary');
+        if (!box) return;
+        const s = Store.state.settings;
+        box.innerHTML = `دانشکده‌های خارجی: <strong>${s.allowExternalFaculties !== false ? 'فعال' : 'غیرفعال'}</strong> | کلیدهای صفحه ورود: <strong>${s.showWelcomeQuickKeys !== false ? 'نمایش' : 'مخفی'}</strong> | همگام‌سازی: <strong>هر ${(s.syncIntervalMs || 12000)/1000} ثانیه</strong> | فلاش اخطار: <strong>${s.alertFlash === 'on' ? 'روشن' : 'خاموش'}</strong>`;
       }
     };
 
@@ -1211,6 +1545,7 @@
           DatabaseEngine.commit(Store.state, false);
           if (prevAlarm && !AlertModule.isEnabled()) AlertModule.stop();
           AdminModule.applyUI();
+          BehaviorPolicyModule.applyPolicy();
           Store.updateStats();
           Store.refreshAllViews();
         }
@@ -1225,8 +1560,7 @@
         if (!url) return;
         try {
           await fetch(url, {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
+            method: 'POST', headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify({ eventType, message, timestamp: new Date().toISOString(), ...payload })
           });
         } catch (_) {}
@@ -1260,6 +1594,7 @@
         BookingModule.toggleCustomFaculty();
         ColleaguesModule.renderSelect();
         AdminModule.applyUI();
+        BehaviorPolicyModule.applyPolicy();
         Store.updateStats();
         Store.refreshAllViews();
         BookingModule.renderSpacePolicyHint();
@@ -1287,8 +1622,7 @@
 
     const RingClockModule = {
       tick() {
-        const now = new Date();
-        const sec = now.getSeconds();
+        const now = new Date(); const sec = now.getSeconds();
         document.getElementById('sc-hm').textContent = now.toLocaleTimeString('fa-IR', { hour: '2-digit', minute: '2-digit' });
         document.getElementById('sc-sec').textContent = sec.toLocaleString('fa-IR', { minimumIntegerDigits: 2 });
         const ringEl = document.getElementById('clock-ring-progress');
@@ -1301,13 +1635,8 @@
         const en = JalaliHelper.toEnDigits(shamsiStr);
         const finalOcc = (Store.state.settings.occasion || '').trim() || SHAMSI_HOLIDAYS[en.slice(5)] || '';
         const occEl = document.getElementById('sc-occasion');
-        if (finalOcc) {
-          occEl.textContent = '✨ ' + finalOcc;
-          occEl.classList.remove('hidden');
-        } else {
-          occEl.textContent = '';
-          occEl.classList.add('hidden');
-        }
+        if (finalOcc) { occEl.textContent = '✨ ' + finalOcc; occEl.classList.remove('hidden'); }
+        else { occEl.textContent = ''; occEl.classList.add('hidden'); }
 
         AlertModule.checkAutoHalfHourReminder(en);
         AlertModule.checkAutoSessionEnd(en);
@@ -1318,11 +1647,7 @@
       uploadImage(ev) {
         const f = ev.target.files[0]; if (!f) return;
         const r = new FileReader();
-        r.onload = () => {
-          document.getElementById('set-bg-url').value = r.result;
-          Store.state.settings.bgUrl = r.result;
-          AdminModule.applyUI(); Store.save();
-        };
+        r.onload = () => { document.getElementById('set-bg-url').value = r.result; Store.state.settings.bgUrl = r.result; AdminModule.applyUI(); Store.save(); };
         r.readAsDataURL(f);
       },
       uploadAudio(ev) {
@@ -1331,40 +1656,24 @@
         document.getElementById('bg-music-player').play().catch(() => {});
         alert(`آهنگ «${f.name}» بارگذاری شد.`);
       },
-      playMusic() {
-        const p = document.getElementById('bg-music-player');
-        if (!p.src) { alert('ابتدا یک فایل آهنگ انتخاب کنید.'); return; }
-        p.play().catch(() => {});
-      },
+      playMusic() { const p = document.getElementById('bg-music-player'); if (!p.src) { alert('ابتدا یک فایل آهنگ انتخاب کنید.'); return; } p.play().catch(() => {}); },
       stopMusic() { document.getElementById('bg-music-player').pause(); },
-      toggleMusic() {
-        const p = document.getElementById('bg-music-player');
-        if (!p.src) { alert('فایل آهنگی در تنظیمات انتخاب نشده است.'); return; }
-        if (p.paused) p.play().catch(() => {}); else p.pause();
-      }
+      toggleMusic() { const p = document.getElementById('bg-music-player'); if (!p.src) { alert('فایل آهنگی در تنظیمات انتخاب نشده است.'); return; } if (p.paused) p.play().catch(() => {}); else p.pause(); }
     };
 
     const MonitoringModule = {
       getStatus(spaceId) {
-        const now = new Date();
-        const curMin = now.getHours() * 60 + now.getMinutes();
+        const now = new Date(), curMin = now.getHours() * 60 + now.getMinutes();
         const active = Store.state.bookings.find(b => {
           if (b.spaceId !== spaceId || b.status === 'کنسل‌شده') return false;
-          const [sh, sm] = b.start.split(':').map(Number);
-          const [eh, em] = b.end.split(':').map(Number);
+          const [sh, sm] = b.start.split(':').map(Number); const [eh, em] = b.end.split(':').map(Number);
           return curMin >= (sh * 60 + sm) && curMin <= (eh * 60 + em);
         });
         if (!active) return { busy: false, badge: 'آزاد', title: 'آماده بهره‌برداری', time: 'هم‌اکنون آزاد' };
-        return {
-          busy: true,
-          badge: 'در حال برگزاری',
-          title: active.secret === 'yes' ? 'جلسه محرمانه (اطلاعات محفوظ)' : active.title,
-          time: `${active.start} تا ${active.end}`
-        };
+        return { busy: true, badge: 'در حال برگزاری', title: active.secret === 'yes' ? 'جلسه محرمانه (اطلاعات محفوظ)' : active.title, time: `${active.start} تا ${active.end}` };
       },
       render() {
-        const box = document.getElementById('monitoring-cards');
-        if (!box) return;
+        const box = document.getElementById('monitoring-cards'); if (!box) return;
         box.innerHTML = Store.state.spaces.map(s => {
           const st = this.getStatus(s.id);
           return `
@@ -1391,14 +1700,11 @@
         const st = document.getElementById('filter-state')?.value || 'all';
         const list = Store.state.spaces.filter(s =>
           (!q || s.name.includes(q) || s.eq.some(x => x.includes(q))) &&
-          (fl === 'all' || s.floor === fl) &&
-          (st === 'all' || s.state === st)
+          (fl === 'all' || s.floor === fl) && (st === 'all' || s.state === st)
         );
         document.getElementById('spaces-list').innerHTML = list.map(s => {
           const bookable = s.state === 'فعال';
-          const policyNote = s.entryMode === 'کلیددار'
-            ? 'تحویل کلید فیزیکی از معاونت آموزشی بیمارستان'
-            : 'ورود با کد اختصاصی صادرشده پس از ثبت رزرو';
+          const policyNote = s.entryMode === 'کلیددار' ? 'تحویل کلید فیزیکی از معاونت آموزشی بیمارستان' : 'ورود با کد اختصاصی صادرشده پس از ثبت رزرو';
           return `
             <div class="glass-card">
               <strong>${s.name}</strong>
@@ -1418,21 +1724,18 @@
           `;
         }).join('');
 
-        const opts = Store.state.spaces.map(s => {
+        document.getElementById('b-space').innerHTML = Store.state.spaces.map(s => {
           const disabled = s.state !== 'فعال';
           return `<option value="${s.id}" ${disabled ? 'disabled' : ''}>${s.name} (${s.floor})${disabled ? ' — ' + s.state : ''}</option>`;
         }).join('');
-        document.getElementById('b-space').innerHTML = opts;
         const firstActive = Store.state.spaces.find(s => s.state === 'فعال');
         if (firstActive) document.getElementById('b-space').value = firstActive.id;
         BookingModule.renderSpacePolicyHint();
       },
       goBook(id) {
-        const sp = Store.state.spaces.find(x => x.id === id);
-        if (!sp || sp.state !== 'فعال') return;
+        const sp = Store.state.spaces.find(x => x.id === id); if (!sp || sp.state !== 'فعال') return;
         AppRouter.openTab('booking', document.querySelector('.tab-btn[data-tab="booking"]'));
-        document.getElementById('b-space').value = id;
-        BookingModule.renderSpacePolicyHint();
+        document.getElementById('b-space').value = id; BookingModule.renderSpacePolicyHint();
       },
       cycleNewBtn(key, arr) {
         this.newDefaults[key] = arr[(arr.indexOf(this.newDefaults[key]) + 1) % arr.length];
@@ -1441,19 +1744,13 @@
         document.getElementById(mapId[key]).textContent = prefix[key] + this.newDefaults[key];
       },
       add(e) {
-        e.preventDefault();
-        const name = document.getElementById('sp-name').value;
+        e.preventDefault(); const name = document.getElementById('sp-name').value;
         Store.state.spaces.push({
-          id: 'sp-' + Date.now(), name,
-          floor: document.getElementById('sp-floor').value,
-          loc: document.getElementById('sp-loc').value,
-          cap: Number(document.getElementById('sp-cap').value),
-          ...this.newDefaults,
-          eq: document.getElementById('sp-eq').value.split(/[،,]+/).map(x => x.trim()).filter(Boolean)
+          id: 'sp-' + Date.now(), name, floor: document.getElementById('sp-floor').value,
+          loc: document.getElementById('sp-loc').value, cap: Number(document.getElementById('sp-cap').value),
+          ...this.newDefaults, eq: document.getElementById('sp-eq').value.split(/[،,]+/).map(x => x.trim()).filter(Boolean)
         });
-        Store.log(`افزودن فضای جدید «${name}»`);
-        Store.save(); Store.refreshAllViews(); AdminModule.renderSpaces();
-        e.target.reset();
+        Store.log(`افزودن فضای جدید «${name}»`); Store.save(); Store.refreshAllViews(); AdminModule.renderSpaces(); e.target.reset();
       }
     };
 
@@ -1490,11 +1787,9 @@
         if (approvalMode === 'تایید مدیر') items.unshift('درخواست تایید رزرو توسط مدیر');
         if (note) items.push(`توضیحات: ${note}`);
         if (!items.length) return;
-
         Store.state.requests.unshift({
           id: 'req-' + Date.now() + '-' + Math.floor(Math.random() * 100),
-          trackingCode, user, phone,
-          faculty: faculty || 'بیمارستان کودکان مردانی آذری (داخلی)',
+          trackingCode, user, phone, faculty: faculty || 'بیمارستان کودکان مردانی آذری (داخلی)',
           spaceName, date, summary: items.join(' • '), status: 'در انتظار بررسی'
         });
       },
@@ -1542,6 +1837,7 @@
         document.getElementById('custom-faculty-wrap')?.classList.toggle('hidden', sel !== 'سایر دانشکده‌ها / مراکز');
       },
       getFacultyValue() {
+        if (Store.state.settings.allowExternalFaculties === false) return 'بیمارستان کودکان مردانی آذری (داخلی)';
         const sel = document.getElementById('b-faculty')?.value || 'بیمارستان کودکان مردانی آذری (داخلی)';
         if (sel === 'سایر دانشکده‌ها / مراکز') return (document.getElementById('b-faculty-custom')?.value || '').trim() || 'سایر دانشکده‌ها / مراکز';
         return sel;
@@ -1563,8 +1859,7 @@
       },
       toMin(hhmm) { const [h, m] = hhmm.split(':').map(Number); return h * 60 + m; },
       showConflictModal(sp, dateVal, start, end) {
-        const sMin = this.toMin(start), eMin = this.toMin(end);
-        const freeSlots = [];
+        const sMin = this.toMin(start), eMin = this.toMin(end), freeSlots = [];
         for (let h = 7; h < 20; h++) {
           const busy = Store.state.bookings.some(b =>
             b.spaceId === sp.id && JalaliHelper.toEnDigits(b.date) === dateVal && b.status !== 'کنسل‌شده' &&
@@ -1599,26 +1894,19 @@
         const perFrom = JalaliHelper.toEnDigits(document.getElementById('b-from-date').value);
         const perTo = JalaliHelper.toEnDigits(document.getElementById('b-to-date').value);
 
-        const targetDates = kind === 'گروهی'
-          ? JalaliHelper.expandRange(grpFrom, grpTo, baseDate)
-          : kind === 'دوره‌ای'
-            ? JalaliHelper.expandRange(perFrom, perTo, baseDate)
-            : [baseDate];
+        const targetDates = kind === 'گروهی' ? JalaliHelper.expandRange(grpFrom, grpTo, baseDate)
+          : kind === 'دوره‌ای' ? JalaliHelper.expandRange(perFrom, perTo, baseDate) : [baseDate];
 
         for (const dVal of targetDates) {
-          if (Store.state.closedDates.some(d => JalaliHelper.toEnDigits(d.date) === dVal)) {
-            alert(`تاریخ ${dVal} در تقویم بسته شده است.`); return;
-          }
+          if (Store.state.closedDates.some(d => JalaliHelper.toEnDigits(d.date) === dVal)) { alert(`تاریخ ${dVal} در تقویم بسته شده است.`); return; }
         }
 
-        const start = this.getStartTime(), end = this.getEndTime();
-        const sMin = this.toMin(start), eMin = this.toMin(end);
-
+        const start = this.getStartTime(), end = this.getEndTime(), sMin = this.toMin(start), eMin = this.toMin(end);
         for (const dVal of targetDates) {
-          const hasConflict = Store.state.bookings.some(b => {
-            if (b.spaceId !== spId || JalaliHelper.toEnDigits(b.date) !== dVal || b.status === 'کنسل‌شده') return false;
-            return !(eMin <= this.toMin(b.start) || sMin >= this.toMin(b.end));
-          });
+          const hasConflict = Store.state.bookings.some(b =>
+            b.spaceId === spId && JalaliHelper.toEnDigits(b.date) === dVal && b.status !== 'کنسل‌شده' &&
+            !(eMin <= this.toMin(b.start) || sMin >= this.toMin(b.end))
+          );
           if (hasConflict) { this.showConflictModal(sp, dVal, start, end); return; }
         }
 
@@ -1642,32 +1930,23 @@
         const createdEntries = [];
         targetDates.forEach((dVal, idx) => {
           const doorCode = 'DOOR-' + Math.floor(1000 + Math.random() * 9000) + (targetDates.length > 1 ? `-${idx + 1}` : '');
-          const bk = {
+          Store.state.bookings.unshift({
             id: 'bk-' + Date.now() + '-' + idx,
             trackingCode, doorCode, phone, faculty, kind, extraDesc, groupName, groupCount,
             services, serviceNote, secret, spaceId: spId, spaceName: sp.name,
             user, dept, title, date: dVal, start, end,
             status: sp.approval === 'تایید مدیر' ? 'در انتظار تایید مدیر' : 'تاییدشده و فعال',
             selected: false, halfHourNotified: false, endAlertFired: false
-          };
-          Store.state.bookings.unshift(bk);
+          });
           createdEntries.push({ date: dVal, doorCode });
           RequestsModule.addFromBooking(trackingCode, user, phone, sp.name, dVal, services, serviceNote, sp.approval, faculty);
         });
 
-        await DispatchModule.notify(
-          'booking_created',
-          `رزرو جدید (${trackingCode}) از «${faculty}» برای «${title}» در ${sp.name} توسط ${user} ثبت شد.`,
-          { trackingCode, user, faculty, space: sp.name, dates: createdEntries }
-        );
+        await DispatchModule.notify('booking_created', `رزرو جدید (${trackingCode}) از «${faculty}» برای «${title}» در ${sp.name} توسط ${user} ثبت شد.`, { trackingCode, user, faculty, space: sp.name, dates: createdEntries });
         Store.save(); Store.refreshAllViews();
 
-        const codesHtml = createdEntries.map(item =>
-          `<div>• تاریخ <strong>${item.date}</strong> ← کد ورود: <span style="color:#38bdf8; font-weight:800;">${item.doorCode}</span></div>`
-        ).join('');
-
-        this.lastCreatedSummary = `معاونت آموزشی بیمارستان\nفضا: ${sp.name}\nدانشکده/مرکز: ${faculty}\nکد رهگیری: ${trackingCode}\n` +
-          createdEntries.map(x => `${x.date}: ${x.doorCode}`).join('\n');
+        const codesHtml = createdEntries.map(item => `<div>• تاریخ <strong>${item.date}</strong> ← کد ورود: <span style="color:#38bdf8; font-weight:800;">${item.doorCode}</span></div>`).join('');
+        this.lastCreatedSummary = `معاونت آموزشی بیمارستان\nفضا: ${sp.name}\nدانشکده/مرکز: ${faculty}\nکد رهگیری: ${trackingCode}\n` + createdEntries.map(x => `${x.date}: ${x.doorCode}`).join('\n');
 
         document.getElementById('success-modal-details').innerHTML = `
           <div><strong>فضا:</strong> ${sp.name}</div>
@@ -1714,9 +1993,7 @@
         const bk = Store.state.bookings.find(b => b.id === id);
         if (!bk || !this.canModify(bk)) { alert('فقط مالک رزرو یا ادمین مجاز است.'); return; }
         const t = prompt('عنوان جدید:', bk.title); if (!t) return;
-        bk.title = t;
-        bk.start = prompt('ساعت شروع جدید:', bk.start) || bk.start;
-        bk.end = prompt('ساعت پایان جدید:', bk.end) || bk.end;
+        bk.title = t; bk.start = prompt('ساعت شروع جدید:', bk.start) || bk.start; bk.end = prompt('ساعت پایان جدید:', bk.end) || bk.end;
         bk.endAlertFired = false; bk.status = 'ویرایش‌شده';
         await DispatchModule.notify('booking_edited', `رزرو ${bk.trackingCode} (${bk.title}) ویرایش شد.`, { trackingCode: bk.trackingCode });
         Store.save(); Store.refreshAllViews();
@@ -1732,8 +2009,7 @@
         const bk = Store.state.bookings.find(b => b.id === id);
         if (!bk || !this.canModify(bk)) { alert('فقط مالک رزرو یا ادمین مجاز به حذف است.'); return; }
         Store.state.bookings = Store.state.bookings.filter(b => b.id !== id);
-        Store.log(`حذف رزرو ${bk.trackingCode}`);
-        Store.save(); Store.refreshAllViews();
+        Store.log(`حذف رزرو ${bk.trackingCode}`); Store.save(); Store.refreshAllViews();
       },
       toggleSelect(id) { const bk = Store.state.bookings.find(b => b.id === id); if (bk) { bk.selected = !bk.selected; Store.save(); } },
       bulkDelete() { Store.state.bookings = Store.state.bookings.filter(b => !b.selected || !this.canModify(b)); Store.save(); Store.refreshAllViews(); },
@@ -1818,8 +2094,7 @@
             const ctx = new (window.AudioContext || window.webkitAudioContext)();
             [523.25, 659.25, 783.99, 1046.50].forEach((freq, idx) => {
               const osc = ctx.createOscillator(), gain = ctx.createGain();
-              osc.type = 'sine';
-              osc.frequency.setValueAtTime(freq, ctx.currentTime + idx * 0.22);
+              osc.type = 'sine'; osc.frequency.setValueAtTime(freq, ctx.currentTime + idx * 0.22);
               gain.gain.setValueAtTime(0.18, ctx.currentTime + idx * 0.22);
               gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + idx * 0.22 + 0.5);
               osc.connect(gain); gain.connect(ctx.destination);
@@ -1828,14 +2103,11 @@
           } catch (_) {}
           if ('speechSynthesis' in window) {
             const utter = new SpeechSynthesisUtterance(`با احترام، زمان ${sessionName} به پایان رسیده است.`);
-            utter.lang = 'fa-IR'; utter.rate = 0.92;
-            window.speechSynthesis.speak(utter);
+            utter.lang = 'fa-IR'; utter.rate = 0.92; window.speechSynthesis.speak(utter);
           }
         };
 
-        playLoop();
-        clearInterval(this.alarmTimer);
-        this.alarmTimer = setInterval(playLoop, 5000);
+        playLoop(); clearInterval(this.alarmTimer); this.alarmTimer = setInterval(playLoop, 5000);
       },
       stop() {
         clearInterval(this.alarmTimer); this.alarmTimer = null;
@@ -1846,12 +2118,10 @@
       },
       checkAutoHalfHourReminder(todayShamsi) {
         if (!this.isEnabled()) return;
-        const now = new Date(), curMin = now.getHours() * 60 + now.getMinutes();
-        let changed = false;
+        const now = new Date(), curMin = now.getHours() * 60 + now.getMinutes(); let changed = false;
         Store.state.bookings.forEach(b => {
           if (b.status === 'کنسل‌شده' || b.halfHourNotified || JalaliHelper.toEnDigits(b.date) !== todayShamsi) return;
-          const [sh, sm] = b.start.split(':').map(Number);
-          const diff = (sh * 60 + sm) - curMin;
+          const [sh, sm] = b.start.split(':').map(Number); const diff = (sh * 60 + sm) - curMin;
           if (diff > 0 && diff <= 30) {
             b.halfHourNotified = true; changed = true;
             Store.state.blackNotices.unshift(`یادآور ۳۰ دقیقه قبل: جلسه «${b.title}» در ${b.spaceName} ساعت ${b.start} شروع می‌شود (${b.user}).`);
@@ -1865,10 +2135,7 @@
         Store.state.bookings.forEach(b => {
           if (b.status === 'کنسل‌شده' || b.endAlertFired || JalaliHelper.toEnDigits(b.date) !== todayShamsi) return;
           const [eh, em] = b.end.split(':').map(Number);
-          if (curMin >= (eh * 60 + em)) {
-            b.endAlertFired = true; Store.save();
-            this.trigger(`${b.title} (${b.spaceName})`, false);
-          }
+          if (curMin >= (eh * 60 + em)) { b.endAlertFired = true; Store.save(); this.trigger(`${b.title} (${b.spaceName})`, false); }
         });
       }
     };
@@ -1876,14 +2143,10 @@
     const ReminderModule = {
       add(e) {
         e.preventDefault();
-        const title = document.getElementById('rem-title').value;
-        const mins = Number(document.getElementById('rem-mins').value || 0);
-        Store.state.reminders.unshift({ title, mins });
-        Store.log(`ثبت یادآور: «${title}»`);
-        Store.save(); this.render();
+        const title = document.getElementById('rem-title').value, mins = Number(document.getElementById('rem-mins').value || 0);
+        Store.state.reminders.unshift({ title, mins }); Store.log(`ثبت یادآور: «${title}»`); Store.save(); this.render();
         if (!AlertModule.isEnabled()) { alert('یادآور ثبت شد؛ اما سیستم اخطار در تنظیمات ادمین غیرفعال است.'); e.target.reset(); return; }
-        if (mins === 0) AlertModule.trigger(title, false);
-        else setTimeout(() => AlertModule.trigger(title, false), mins * 60000);
+        if (mins === 0) AlertModule.trigger(title, false); else setTimeout(() => AlertModule.trigger(title, false), mins * 60000);
         e.target.reset();
       },
       render() {
@@ -1908,8 +2171,7 @@
         const r = document.getElementById('cal-reason-input').value.trim() || 'بسته شده توسط ادمین';
         if (!d) return;
         if (!Store.state.closedDates.some(x => JalaliHelper.toEnDigits(x.date) === d)) {
-          Store.state.closedDates.unshift({ date: d, reason: r });
-          Store.log(`بستن تاریخ ${d} در تقویم`); Store.save();
+          Store.state.closedDates.unshift({ date: d, reason: r }); Store.log(`بستن تاریخ ${d} در تقویم`); Store.save();
         }
         this.render();
       },
@@ -1919,8 +2181,7 @@
         Store.log(`باز کردن تاریخ ${d} در تقویم`); Store.save(); this.render();
       },
       render() {
-        const box = document.getElementById('closed-dates-list');
-        if (!box) return;
+        const box = document.getElementById('closed-dates-list'); if (!box) return;
         box.innerHTML = Store.state.closedDates.length
           ? Store.state.closedDates.map(x => `<div class="black-msg-card">🔒 تاریخ <strong>${x.date}</strong> — ${x.reason}</div>`).join('')
           : '<div class="black-msg-card">همه تاریخ‌ها باز هستند.</div>';
@@ -1930,25 +2191,20 @@
     const SecurityAdminModule = {
       toggleAlarmMaster() {
         const val = document.getElementById('sec-alarm-enabled').value === 'enabled';
-        Store.state.settings.alarmSystemEnabled = val;
-        if (!val) AlertModule.stop();
+        Store.state.settings.alarmSystemEnabled = val; if (!val) AlertModule.stop();
         Store.log(val ? 'فعال‌سازی یادآور و اخطار اتمام جلسه توسط ادمین' : 'غیرفعال‌سازی یادآور و اخطار اتمام جلسه توسط ادمین');
         Store.save(); ReminderModule.render(); this.renderStatus();
       },
       save() {
-        const p = document.getElementById('sec-admin-pass').value.trim();
-        const ec = document.getElementById('sec-admin-entry-code').value.trim();
+        const p = document.getElementById('sec-admin-pass').value.trim(), ec = document.getElementById('sec-admin-entry-code').value.trim();
         const al = document.getElementById('sec-alarm-enabled').value === 'enabled';
-        if (p) Store.state.settings.pass = p;
-        if (ec) Store.state.settings.adminEntryCode = ec;
-        Store.state.settings.alarmSystemEnabled = al;
-        if (!al) AlertModule.stop();
+        if (p) Store.state.settings.pass = p; if (ec) Store.state.settings.adminEntryCode = ec;
+        Store.state.settings.alarmSystemEnabled = al; if (!al) AlertModule.stop();
         Store.log('بروزرسانی تنظیمات امنیتی و اخطار'); Store.save(); ReminderModule.render(); this.renderStatus();
         alert('تنظیمات امنیتی و اخطار ذخیره شدند.');
       },
       renderStatus() {
-        const box = document.getElementById('sec-status-box');
-        if (!box) return;
+        const box = document.getElementById('sec-status-box'); if (!box) return;
         const alarmTxt = AlertModule.isEnabled() ? 'فعال (تا قطع توسط رزروکننده)' : 'غیرفعال‌شده توسط ادمین';
         box.innerHTML = `رمز ورود ادمین: <strong>${Store.state.settings.pass}</strong> | رمز کد ورود ادمین: <strong>${Store.state.settings.adminEntryCode}</strong> | یادآور و اخطار اتمام: <strong>${alarmTxt}</strong>`;
       }
@@ -1960,15 +2216,13 @@
         const role = document.getElementById('colleague-role-input').value.trim() || 'همکار هماهنگ‌کننده';
         if (!name) return;
         Store.state.colleagues.push({ name, role });
-        document.getElementById('colleague-name-input').value = '';
-        document.getElementById('colleague-role-input').value = '';
+        document.getElementById('colleague-name-input').value = ''; document.getElementById('colleague-role-input').value = '';
         Store.log(`افزودن همکار «${name} — ${role}»`); Store.save(); this.render(); this.renderSelect();
       },
       remove(idx) { Store.state.colleagues.splice(idx, 1); Store.save(); this.render(); this.renderSelect(); },
       formatLabel(c) { return typeof c === 'string' ? c : `${c.name} — ${c.role}`; },
       render() {
-        const box = document.getElementById('colleagues-list');
-        if (!box) return;
+        const box = document.getElementById('colleagues-list'); if (!box) return;
         box.innerHTML = Store.state.colleagues.map((c, idx) => `
           <div class="glass-card" style="display:flex; justify-content:space-between; align-items:center;">
             <span><strong>${c.name || c}</strong> ${c.role ? `<span class="pill" style="color:#6ee7b7;">${c.role}</span>` : ''}</span>
@@ -1977,19 +2231,23 @@
         `).join('');
       },
       renderSelect() {
-        const sel = document.getElementById('b-dept');
-        if (!sel) return;
+        const sel = document.getElementById('b-dept'); if (!sel) return;
         sel.innerHTML = Store.state.colleagues.map(c => `<option>${this.formatLabel(c)}</option>`).join('');
       }
     };
 
     const SyncAdminModule = {
+      timerId: null,
+      restartInterval() {
+        clearInterval(this.timerId);
+        const ms = Number(Store.state.settings.syncIntervalMs || 12000);
+        this.timerId = setInterval(() => this.pullLiveNow(), ms);
+      },
       saveChannelAndWebhook() {
         Store.state.settings.syncRoom = (document.getElementById('set-sync-room').value || '').trim() || DatabaseEngine.DEFAULT_SYNC_ROOM;
         Store.state.settings.webhookUrl = document.getElementById('set-webhook-url').value.trim();
         Store.save();
-        const st = document.getElementById('sync-status-msg');
-        st.textContent = `کانال همگام‌سازی زنده ذخیره شد (${Store.state.settings.syncRoom})`;
+        document.getElementById('sync-status-msg').textContent = `کانال همگام‌سازی زنده ذخیره شد (${Store.state.settings.syncRoom})`;
       },
       async pullLiveNow() {
         const st = document.getElementById('sync-status-msg');
@@ -1997,11 +2255,7 @@
           const remote = await DatabaseEngine.pullRemote(Store.state.settings.syncRoom);
           if (remote && remote.spaces && remote.meta?.updatedAt !== Store.state.meta?.updatedAt) {
             const prevAlarm = AlertModule.isEnabled();
-            Store.state = {
-              ...DatabaseEngine.createSeed(),
-              ...remote,
-              settings: { ...DatabaseEngine.createSeed().settings, ...(remote.settings || {}) }
-            };
+            Store.state = { ...DatabaseEngine.createSeed(), ...remote, settings: { ...DatabaseEngine.createSeed().settings, ...(remote.settings || {}) } };
             DatabaseEngine.commit(Store.state, true);
             if (prevAlarm && !AlertModule.isEnabled()) AlertModule.stop();
             AppRouter.boot();
@@ -2015,12 +2269,10 @@
       },
       async testDispatch() {
         await DispatchModule.notify('test_message', `پیام آزمایشی سامانه در ساعت ${new Date().toLocaleTimeString('fa-IR')} ثبت و ارسال شد.`);
-        Store.save(); Store.refreshAllViews();
-        alert('پیام آزمایشی ثبت شد.');
+        Store.save(); Store.refreshAllViews(); alert('پیام آزمایشی ثبت شد.');
       },
       syncNow() {
-        Store.save(); Store.refreshAllViews();
-        this.pullLiveNow();
+        Store.save(); Store.refreshAllViews(); this.pullLiveNow();
         const st = document.getElementById('sync-status-msg');
         if (st) st.textContent = `آخرین همگام‌سازی موفق: ${new Date().toLocaleTimeString('fa-IR')}`;
       }
@@ -2076,10 +2328,7 @@
         const c = document.getElementById('chart-line'); if (!c) return;
         const ctx = c.getContext('2d'); ctx.clearRect(0,0,c.width,c.height);
         ctx.strokeStyle = '#38bdf8'; ctx.lineWidth = 3; ctx.beginPath();
-        [25, 50, 40, 75, 65, 95, 80].forEach((v, i) => {
-          const x = 20 + i * 36; const y = 130 - v;
-          if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
-        });
+        [25, 50, 40, 75, 65, 95, 80].forEach((v, i) => { const x = 20 + i * 36; const y = 130 - v; if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y); });
         ctx.stroke();
       },
       drawPie(counts) {
@@ -2087,19 +2336,13 @@
         const ctx = c.getContext('2d'); ctx.clearRect(0,0,c.width,c.height);
         const vals = Object.values(counts); const sum = vals.reduce((a,b)=>a+b,0) || 1;
         const cols = ['#10b981','#38bdf8','#f59e0b','#ec4899']; let ang = 0;
-        vals.forEach((v, i) => {
-          const sl = (v/sum)*Math.PI*2;
-          ctx.beginPath(); ctx.moveTo(120,75); ctx.arc(120,75,55,ang,ang+sl);
-          ctx.fillStyle = cols[i%cols.length]; ctx.fill(); ang += sl;
-        });
+        vals.forEach((v, i) => { const sl = (v/sum)*Math.PI*2; ctx.beginPath(); ctx.moveTo(120,75); ctx.arc(120,75,55,ang,ang+sl); ctx.fillStyle = cols[i%cols.length]; ctx.fill(); ang += sl; });
       },
       drawScatter() {
         const c = document.getElementById('chart-scatter'); if (!c) return;
         const ctx = c.getContext('2d'); ctx.clearRect(0,0,c.width,c.height);
         ctx.fillStyle = '#fbbf24';
-        [[30,100],[65,65],[100,35],[140,50],[180,28],[215,72]].forEach(([x,y]) => {
-          ctx.beginPath(); ctx.arc(x,y,6,0,Math.PI*2); ctx.fill();
-        });
+        [[30,100],[65,65],[100,35],[140,50],[180,28],[215,72]].forEach(([x,y]) => { ctx.beginPath(); ctx.arc(x,y,6,0,Math.PI*2); ctx.fill(); });
       },
       drawHeatmap() {
         const el = document.getElementById('chart-heatmap'); if (!el) return;
@@ -2128,6 +2371,10 @@
           Store.isAdmin = true;
           document.getElementById('admin-lock').classList.add('hidden');
           document.getElementById('admin-body').classList.remove('hidden');
+          AdminMasterModule.syncLampAndVisibility();
+          KeysSectionsModule.renderNavigationAndKeys();
+          KeysSectionsModule.renderManagers();
+          BehaviorPolicyModule.renderSummary();
           this.renderBookingTables(); RequestsModule.render(); this.renderLogs(); this.renderSpaces();
           this.renderThemes(); CalendarAdminModule.render(); SecurityAdminModule.renderStatus();
           ColleaguesModule.render(); ReportModule.render(); BookingModule.renderMyBookings();
@@ -2138,6 +2385,8 @@
         document.getElementById('admin-body').classList.add('hidden');
         document.getElementById('admin-lock').classList.remove('hidden');
         document.getElementById('admin-pwd').value = '';
+        AdminMasterModule.syncLampAndVisibility();
+        KeysSectionsModule.renderNavigationAndKeys();
         BookingModule.renderMyBookings();
       },
       onSearchChange(bucket) { this.page[bucket] = 1; this.renderBookingTables(); },
@@ -2238,10 +2487,8 @@
       selectTheme(i) { Store.state.settings.themeIndex = i; this.applyUI(); Store.save(); this.renderThemes(); },
       saveAppearance() {
         const s = Store.state.settings;
-        s.title = document.getElementById('set-title').value;
-        s.ticker = document.getElementById('set-ticker').value;
-        s.occasion = document.getElementById('set-occasion').value;
-        s.tempText = document.getElementById('set-temp').value;
+        s.title = document.getElementById('set-title').value; s.ticker = document.getElementById('set-ticker').value;
+        s.occasion = document.getElementById('set-occasion').value; s.tempText = document.getElementById('set-temp').value;
         s.bgUrl = document.getElementById('set-bg-url').value.trim();
         this.applyUI(); Store.save(); alert('تنظیمات ظاهر ذخیره شد.');
       },
@@ -2270,14 +2517,18 @@
         document.getElementById('sec-admin-pass').value = s.pass || '1234';
         document.getElementById('sec-admin-entry-code').value = s.adminEntryCode || 'ADM-1010';
         document.getElementById('sec-alarm-enabled').value = AlertModule.isEnabled() ? 'enabled' : 'disabled';
+        document.getElementById('pol-allow-faculty').value = s.allowExternalFaculties !== false ? 'yes' : 'no';
+        document.getElementById('pol-show-welcome-keys').value = s.showWelcomeQuickKeys !== false ? 'yes' : 'no';
+        document.getElementById('pol-sync-interval').value = String(s.syncIntervalMs || 12000);
+        document.getElementById('pol-alert-flash').value = s.alertFlash || 'on';
         RingClockModule.tick();
       }
     };
 
     setInterval(() => { RingClockModule.tick(); MonitoringModule.render(); }, 1000);
-    setInterval(() => { SyncAdminModule.pullLiveNow(); }, 12000);
     RingClockModule.tick();
     AppRouter.boot();
+    SyncAdminModule.restartInterval();
     SyncAdminModule.pullLiveNow();
   </script>
 </body>
