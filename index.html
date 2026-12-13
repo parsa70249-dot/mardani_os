@@ -3,294 +3,124 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>نمونه نمایشی - سامانه مدیریت فضاهای آموزشی</title>
+<title>ورود - سامانه مدیریت فضاهای آموزشی</title>
 <style>
-  :root{--main:#0e7c86;--main2:#2193b0;--bg:#eef6f8;--card:#fff;--text:#1e293b;--muted:#64748b;--ok:#16a34a;--busy:#ef4444;--warn:#f59e0b;--run:#7c3aed}
+  :root{
+    --login-bg: linear-gradient(135deg,#7dd3fc 0%,#2193b0 45%,#0e7c86 100%); /* با تنظیمات با عکس واقعی جایگزین می‌شود: url(...) */
+    --main:#0e7c86; --main2:#2193b0; --ink:#0f3b47;
+  }
   *{box-sizing:border-box}
-  body{margin:0;font-family:Tahoma,Vazirmatn,sans-serif;background:var(--bg);color:var(--text)}
-  .hidden{display:none!important}
-  button,input,select{font-family:inherit}
-  .btn{background:linear-gradient(135deg,var(--main),var(--main2));color:#fff;border:0;border-radius:12px;padding:12px 16px;font-size:15px;font-weight:700;cursor:pointer;width:100%}
-  .btn.ghost{background:#e2e8f0;color:#334155}
-  .btn.sm{width:auto;padding:7px 12px;font-size:13px;border-radius:9px}
-  input,select{width:100%;padding:11px;border:1px solid #cbd5e1;border-radius:10px;font-size:15px;background:#fff}
-  label{display:block;font-size:13px;color:var(--muted);margin:10px 0 5px}
-  .sub{font-size:13px;color:var(--muted)}
-  /* login */
-  #login{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:18px;background:linear-gradient(135deg,#0e7c86,#2193b0 50%,#6dd5ed);position:relative;overflow:hidden}
-  .lbox{background:rgba(255,255,255,.92);backdrop-filter:blur(8px);border-radius:22px;padding:26px 22px;width:100%;max-width:380px;box-shadow:0 20px 50px rgba(0,0,0,.25);position:relative;z-index:2}
-  .logo{width:74px;height:74px;border-radius:50%;background:linear-gradient(135deg,#fff,#d1f2f7);display:flex;align-items:center;justify-content:center;margin:0 auto 10px;font-size:36px;box-shadow:0 6px 18px rgba(0,0,0,.15)}
-  .lbox h2{text-align:center;margin:4px 0 2px;font-size:18px}
-  .lbox .sub{text-align:center;margin-bottom:12px}
-  .otpbox{display:none;margin-top:6px}
-  .demo-note{margin-top:14px;font-size:12px;color:#0f766e;text-align:center;background:#ecfeff;border-radius:10px;padding:8px}
-  .bgdots{position:absolute;inset:0;background:radial-gradient(circle at 20% 30%,rgba(255,255,255,.25) 0,transparent 35%),radial-gradient(circle at 80% 70%,rgba(255,255,255,.2) 0,transparent 40%);animation:drift 12s ease-in-out infinite alternate}
-  @keyframes drift{from{transform:translate(0,0)}to{transform:translate(-20px,15px)}}
-  /* app shell */
-  header{background:linear-gradient(90deg,var(--main),var(--main2));color:#fff;padding:12px 14px;display:flex;justify-content:space-between;align-items:center;position:sticky;top:0;z-index:10}
-  header b{font-size:16px}
-  .role{font-size:12px;background:rgba(255,255,255,.2);padding:4px 10px;border-radius:20px}
-  nav{display:flex;gap:6px;overflow-x:auto;padding:10px;background:#fff;border-bottom:1px solid #e2e8f0;position:sticky;top:52px;z-index:9}
-  nav button{flex:none;border:0;background:#f1f5f9;padding:8px 12px;border-radius:10px;font-size:13px;color:#334155;cursor:pointer}
-  nav button.on{background:var(--main);color:#fff}
-  main{padding:12px;max-width:1100px;margin:0 auto}
-  .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
-  .stat{background:var(--card);border-radius:16px;padding:14px;box-shadow:0 2px 8px rgba(0,0,0,.05)}
-  .stat b{font-size:24px;display:block}
-  .stat span{font-size:12px;color:var(--muted)}
-  .card{background:var(--card);border-radius:16px;padding:14px;margin-top:12px;box-shadow:0 2px 8px rgba(0,0,0,.05)}
-  .card h3{margin:0 0 10px;font-size:15px}
-  .spaces{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:12px}
-  .space{background:var(--card);border-radius:16px;overflow:hidden;box-shadow:0 2px 10px rgba(0,0,0,.06)}
-  .photo{height:110px;background:linear-gradient(135deg,#cbd5e1,#94a3b8);display:flex;align-items:center;justify-content:center;color:#fff;font-size:13px;position:relative}
-  .photo.has{background:linear-gradient(135deg,#7dd3fc,#38bdf8)}
-  .state{position:absolute;top:8px;right:8px;font-size:12px;padding:4px 10px;border-radius:20px;color:#fff;font-weight:700}
-  .free{background:var(--ok)}.busy{background:var(--busy)}.run{background:var(--run)}
-  .space .body{padding:12px}
-  .space h4{margin:0 0 4px;font-size:15px}
-  .tl{position:relative;height:10px;background:#e2e8f0;border-radius:6px;margin:10px 0 4px;overflow:hidden}
-  .tl i{position:absolute;top:0;bottom:0;background:var(--warn);border-radius:3px}
-  .tl i.on{background:var(--busy)}
-  .ticks{display:flex;justify-content:space-between;font-size:11px;color:#94a3b8}
-  table{width:100%;border-collapse:collapse;font-size:13px}
-  th,td{padding:8px 6px;border-bottom:1px solid #e2e8f0;text-align:center}
-  th{background:#f8fafc;color:#475569}
-  .wk td.on{background:#ecfeff;color:#0f766e;font-weight:700}
-  .alert{background:#fff7ed;border:1px solid #fed7aa;border-radius:12px;padding:12px;margin-top:10px;font-size:14px}
-  .alert.ok{background:#f0fdf4;border-color:#bbf7d0}
-  .act{display:flex;gap:6px;margin-top:10px;flex-wrap:wrap}
-  .feed div{padding:7px 0;border-bottom:1px dashed #e2e8f0;font-size:13px;display:flex;justify-content:space-between;gap:8px}
-  .acc{border:1px solid #e2e8f0;border-radius:14px;margin-bottom:10px;background:#fff;overflow:hidden}
-  .acc>summary{cursor:pointer;padding:13px 14px;font-weight:700;list-style:none;display:flex;justify-content:space-between;background:linear-gradient(90deg,#f0fdfa,#ecfeff)}
-  .acc>summary::-webkit-details-marker{display:none}
-  .acc>div{padding:12px 14px}
-  .row{display:flex;justify-content:space-between;align-items:center;padding:8px 0;border-bottom:1px dashed #e2e8f0;font-size:14px;gap:8px}
-  .tog{position:relative;width:44px;height:24px;flex:none}
-  .tog input{display:none}
-  .tog span{position:absolute;inset:0;background:#cbd5e1;border-radius:20px;transition:.2s}
-  .tog span:before{content:"";position:absolute;width:18px;height:18px;right:3px;top:3px;background:#fff;border-radius:50%;transition:.2s}
-  .tog input:checked+span{background:var(--ok)}
-  .tog input:checked+span:before{right:23px}
-  .modal{position:fixed;inset:0;background:rgba(15,23,42,.55);display:flex;align-items:center;justify-content:center;z-index:50;padding:14px}
-  .mbox{background:#fff;border-radius:18px;padding:20px;max-width:400px;width:100%;text-align:center;animation:pop .25s}
-  @keyframes pop{from{transform:scale(.92);opacity:0}to{transform:scale(1)}}
-  .mbox .tick{width:60px;height:60px;border-radius:50%;margin:0 auto 10px;border:4px solid #bbf7d0;color:#22c55e;font-size:30px;line-height:52px}
-  .codes{display:grid;grid-template-columns:1fr 1fr;gap:6px;max-height:160px;overflow:auto;text-align:right;margin:10px 0}
-  .codes div{background:#f8fafc;border:1px solid #e2e8f0;border-radius:8px;padding:6px 8px;font-size:13px;display:flex;justify-content:space-between}
-  .toast{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);background:#0f172a;color:#fff;padding:10px 16px;border-radius:10px;font-size:14px;z-index:60}
-  @media (min-width:900px){main{padding:20px}.grid{grid-template-columns:repeat(4,1fr)}}
+  html,body{height:100%;margin:0}
+  body{font-family:Tahoma,Vazirmatn,sans-serif;color:var(--ink);overflow-x:hidden}
+  #bg{position:fixed;inset:0;z-index:0;background:var(--login-bg) center/cover no-repeat}
+  #bg::after{content:"";position:absolute;inset:0;background:linear-gradient(135deg,rgba(14,124,134,.55),rgba(33,147,176,.35))}
+  #bg::before{content:"";position:absolute;inset:0;background:
+    radial-gradient(circle at 15% 20%,rgba(255,255,255,.35) 0,transparent 30%),
+    radial-gradient(circle at 85% 80%,rgba(255,255,255,.25) 0,transparent 35%);
+    animation:drift 14s ease-in-out infinite alternate}
+  @keyframes drift{from{transform:translate(0,0)}to{transform:translate(-25px,18px)}}
+
+  .ui{position:relative;z-index:2;min-height:100%;padding:16px;display:flex;flex-direction:column}
+  .glass{background:rgba(255,255,255,.22);border:1px solid rgba(255,255,255,.45);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border-radius:18px;box-shadow:0 10px 30px rgba(0,0,0,.18)}
+
+  .top{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+  .clock{padding:10px 16px;color:#fff;font-size:14px;display:flex;gap:12px;align-items:center}
+  .clock b{font-size:18px;font-weight:800;letter-spacing:1px}
+  .title{padding:12px 20px;text-align:center;color:#fff;flex:1;min-width:220px;margin:0 10px}
+  .title h1{margin:0;font-size:20px;line-height:1.5}
+  .title p{margin:4px 0 0;font-size:14px;opacity:.95}
+  .logo{width:78px;height:78px;border-radius:50%;background:rgba(255,255,255,.92);display:flex;align-items:center;justify-content:center;font-size:38px;box-shadow:0 8px 20px rgba(0,0,0,.2);flex:none}
+
+  .main{flex:1;display:flex;align-items:center;justify-content:flex-end;padding:20px 0}
+  .card{width:100%;max-width:400px;padding:26px 22px;background:rgba(255,255,255,.9);border-radius:22px;box-shadow:0 20px 50px rgba(0,0,0,.25)}
+  .card h2{margin:0 0 6px;text-align:center;font-size:18px;color:var(--main)}
+  .card .divider{height:2px;width:60%;margin:8px auto 18px;background:linear-gradient(90deg,transparent,var(--main2),transparent)}
+  .field{position:relative;margin-bottom:12px}
+  .field input{width:100%;padding:14px 46px 14px 14px;border:1px solid #cbd5e1;border-radius:14px;font-size:15px;background:#fff;font-family:inherit}
+  .field i{position:absolute;right:14px;top:50%;transform:translateY(-50%);font-style:normal;color:var(--main2);font-size:18px}
+  .btn{width:100%;padding:14px;border:0;border-radius:14px;background:linear-gradient(135deg,var(--main),var(--main2));color:#fff;font-size:16px;font-weight:800;cursor:pointer;font-family:inherit;box-shadow:0 6px 16px rgba(14,124,134,.35)}
+  .btn.ghost{background:#eef6f8;color:var(--main);box-shadow:none;margin-top:10px;font-size:14px}
+  .msg{min-height:20px;margin-top:10px;text-align:center;font-size:13px;color:#b91c1c}
+
+  .ticker{position:relative;z-index:2;margin:0 auto 4px;max-width:960px;width:100%;padding:12px 16px;color:#fff;overflow:hidden;white-space:nowrap}
+  .ticker span{display:inline-block;padding-left:100%;animation:run 22s linear infinite}
+  @keyframes run{from{transform:translateX(0)}to{transform:translateX(-100%)}}
+  .slogan{position:relative;z-index:2;text-align:center;color:#fff;font-size:14px;padding:4px 12px 14px;opacity:.95}
+
+  @media (max-width:640px){
+    .title{order:3;width:100%;margin:0}
+    .main{justify-content:center}
+    .card{max-width:100%}
+    .clock b{font-size:15px}
+  }
+  @media (prefers-reduced-motion:reduce){*{animation:none!important}}
 </style>
 </head>
 <body>
-
-<!-- ========== ورود ========== -->
-<section id="login">
-  <div class="bgdots"></div>
-  <div class="lbox">
-    <div class="logo">🏥</div>
-    <h2>سامانه مدیریت فضاهای آموزشی</h2>
-    <div class="sub">بیمارستان کودکان مردانی آذری تبریز</div>
-    <div id="stepPhone">
-      <label>شماره موبایل</label>
-      <input id="phone" type="tel" inputmode="numeric" placeholder="09120000000" maxlength="11">
-      <div style="height:12px"></div>
-      <button class="btn" onclick="sendOtp()">دریافت کد یکبارمصرف</button>
+<div id="bg"></div>
+<div class="ui">
+  <div class="top">
+    <div class="glass clock">
+      <span id="jdate">—</span><span>|</span><b id="jtime">--:--:--</b>
     </div>
-    <div id="stepOtp" class="otpbox">
-      <label>کد ارسال‌شده به بله/پیامک</label>
-      <input id="otp" type="tel" inputmode="numeric" placeholder="۶ رقم" maxlength="6">
-      <div style="height:12px"></div>
-      <button class="btn" onclick="verifyOtp()">ورود</button>
-      <div style="height:8px"></div>
-      <button class="btn ghost" onclick="backPhone()">تغییر شماره</button>
+    <div class="glass title">
+      <h1>سامانه هوشمند مدیریت و رزرو فضاهای آموزشی</h1>
+      <p>بیمارستان کودکان مردانی آذری تبریز</p>
     </div>
-    <div class="demo-note">نمایشی: کد نمونه <b>123456</b> است. هیچ پیامکی ارسال نمی‌شود.</div>
+    <div class="logo" aria-label="لوگو">🏥</div>
   </div>
-</section>
 
-<!-- ========== برنامه ========== -->
-<div id="app" class="hidden">
-  <header>
-    <div><b>سامانه مدیریت فضاها</b></div>
-    <div style="display:flex;gap:8px;align-items:center">
-      <span class="role" id="roleName">ادمین</span>
-      <button class="btn sm ghost" onclick="logout()">خروج</button>
+  <div class="main">
+    <div class="card">
+      <h2>به سامانه رزرو فضاهای آموزشی خوش آمدید</h2>
+      <div class="divider"></div>
+      <form onsubmit="event.preventDefault();doLogin()">
+        <div class="field"><input id="u" placeholder="نام کاربری" autocomplete="username"><i>👤</i></div>
+        <div class="field"><input id="p" type="password" placeholder="رمز عبور" autocomplete="current-password"><i>🔒</i></div>
+        <button class="btn" type="submit">ورود به سامانه</button>
+        <button class="btn ghost" type="button" onclick="document.getElementById('msg').textContent='راهنمای ورود: نام کاربری و رمز خود را وارد کنید (نمایشی).'">راهنمای ورود</button>
+        <div class="msg" id="msg"></div>
+      </form>
     </div>
-  </header>
+  </div>
 
-  <nav id="nav"></nav>
-
-  <main>
-    <!-- داشبورد -->
-    <section id="v-dash">
-      <div class="grid" id="statsGrid"></div>
-      <div class="card"><h3>وضعیت فضاها امروز</h3><div class="spaces" id="spacesDash"></div></div>
-      <div class="card"><h3>برنامهٔ هفتگی</h3><div id="weekTable"></div></div>
-      <div class="card"><h3>آخرین فعالیت‌ها</h3><div class="feed" id="feed"></div></div>
-    </section>
-
-    <!-- فضاها -->
-    <section id="v-spaces" class="hidden">
-      <div class="card"><h3>فضاها</h3><div class="spaces" id="spacesAll"></div></div>
-    </section>
-
-    <!-- ثبت رزرو -->
-    <section id="v-book" class="hidden">
-      <div class="card">
-        <h3>ثبت رزرو</h3>
-        <label>نام و نام خانوادگی</label><input id="bName" placeholder="نام">
-        <label>موبایل</label><input id="bMobile" placeholder="09120000000">
-        <label>فضا</label><select id="bSpace"></select>
-        <label>تاریخ (شمسی، مثال ۱۴۰۵/۰۹/۲۰)</label><input id="bDate" placeholder="1405/09/20">
-        <label>ساعت شروع</label><input id="bStart" type="time" value="08:00">
-        <label>ساعت پایان</label><input id="bEnd" type="time" value="10:00">
-        <div style="height:12px"></div>
-        <button class="btn" onclick="book()">بررسی و ثبت</button>
-        <div id="bookMsg"></div>
-      </div>
-    </section>
-
-    <!-- تنظیمات -->
-    <section id="v-settings" class="hidden">
-      <details class="acc" open><summary>ظاهری <span>▾</span></summary><div>
-        <div class="row"><span>لوگو</span><span class="sub">آپلود در نسخهٔ واقعی</span></div>
-        <div class="row"><span>رنگ اصلی هدر</span><span class="sub">یکپارچه در همه‌جا</span></div>
-        <div class="row"><span>عکس‌های چرخشی صفحه ورود</span><span class="sub">زمان تغییر: ۸ ثانیه</span></div>
-      </div></details>
-      <details class="acc"><summary>فضاها و عکس‌ها <span>▾</span></summary><div>
-        <div class="row"><span>عکس فضا (کنار ویرایش فضا)</span><span class="sub">آپلود، حذف، جایگزینی</span></div>
-        <div class="row"><span>فعال/غیرفعال کردن فضا</span><span class="sub">نمونه</span></div>
-      </div></details>
-      <details class="acc"><summary>یادآوری‌ها <span>▾</span></summary><div>
-        <div class="row"><span>یادآوری قبل از کلاس (دقیقه)</span><span class="sub">۴۵</span></div>
-        <div class="row"><span>صدای یادآوری</span><span class="sub">زنگ / هشدار / صدای خودتان</span></div>
-      </div></details>
-      <details class="acc"><summary>ماژول‌ها (روشن/خاموش) <span>▾</span></summary><div>
-        <div class="row"><span>رزرو دوره‌ای</span><label class="tog"><input type="checkbox" checked><span></span></label></div>
-        <div class="row"><span>گزارش‌های مدیریتی</span><label class="tog"><input type="checkbox" checked><span></span></label></div>
-        <div class="row"><span>تأیید درخواست رزرو</span><label class="tog"><input type="checkbox"><span></span></label></div>
-        <div class="row"><span>انیمیشن (کامل/ساده/خاموش)</span><label class="tog"><input type="checkbox" checked><span></span></label></div>
-      </div></details>
-    </section>
-
-    <!-- گزارش -->
-    <section id="v-reports" class="hidden">
-      <div class="card"><h3>استفاده از فضاها (نمونه)</h3><div id="reportBars"></div></div>
-    </section>
-  </main>
+  <div class="glass ticker" style="background:rgba(10,60,70,.45)"><span id="tick">اطلاعیه: کلیه کلاس‌ها و جلسات طبق برنامه زمان‌بندی شده برگزار خواهد شد.</span></div>
+  <div class="slogan">آموزش، سرمایه‌گذاری برای سلامت فردا</div>
 </div>
-
-<!-- مودال نتیجه -->
-<div id="modal" class="modal hidden" onclick="if(event.target===this)closeModal()">
-  <div class="mbox" id="mboxBody"></div>
-</div>
-<div id="toast" class="toast hidden"></div>
 
 <script>
-/* داده‌های ساختگی برای نمایش */
-const ROLES = {
-  admin:{name:'ادمین', nav:['dash','spaces','book','reports','settings']},
-  manager:{name:'مدیر فضا', nav:['dash','spaces','book']},
-  service:{name:'خدماتی/تأسیسات', nav:['dash']},
-  user:{name:'رزروکننده', nav:['dash','book']}
-};
-let role = 'admin';
-const SPACES = [
-  {id:1,name:'کلاس ۱',cap:60,floor:'اول',state:'busy',until:'12:00',ev:'کلاس هفتگی'},
-  {id:2,name:'سالن کنفرانس ۲',cap:24,floor:'اول',state:'run',until:'12:30',ev:'جلسه در حال برگزاری'},
-  {id:3,name:'کلاس ۳',cap:30,floor:'دوم',state:'free',until:'10:00',ev:''},
-  {id:4,name:'اتاق تحقیقات',cap:40,floor:'دوم',state:'free',until:'',ev:''},
-  {id:5,name:'کلاس ۵',cap:20,floor:'سوم',state:'busy',until:'14:00',ev:'آموزش'},
-  {id:6,name:'سالن همایش',cap:150,floor:'اول',state:'free',until:'',ev:''}
-];
-const STATE = {free:['آزاد','free'],busy:['رزرو شده','busy'],run:['در حال برگزاری','run']};
-const BOOKINGS = {1:[['08:00','10:00']],2:[['10:00','12:30']],5:[['12:00','14:00']]};
-const FEED = [['ثبت رزرو توسط شما','۱۰:۲۰'],['درخواست نظافت سالن','۰۹:۵۵'],['پاسخ تأسیسات: انجام شد','۰۹:۴۰']];
-const DAYS = ['شنبه','یکشنبه','دوشنبه','سه‌شنبه','چهارشنبه','پنج‌شنبه'];
-const SLOTS = ['۸-۱۰','۱۰-۱۲','۱۲-۱۴'];
-const WEEK = {'۸-۱۰':[1,0,0,0,0,0],'۱۰-۱۲':[0,0,2,0,0,0],'۱۲-۱۴':[0,0,0,5,0,0]};
-
-const $ = id => document.getElementById(id);
-const fa = s => String(s).replace(/\d/g, d => '۰۱۲۳۴۵۶۷۸۹'[d]);
-function toast(m){const t=$('toast');t.textContent=m;t.classList.remove('hidden');setTimeout(()=>t.classList.add('hidden'),2200)}
-
-/* ورود نمایشی */
-function sendOtp(){
-  const p=$('phone').value.trim();
-  if(!/^09\d{9}$/.test(p)){toast('شماره موبایل معتبر نیست');return}
-  $('stepPhone').classList.add('hidden');$('stepOtp').style.display='block';toast('کد نمایشی: 123456');
-}
-function backPhone(){$('stepOtp').style.display='none';$('stepPhone').classList.remove('hidden')}
-function verifyOtp(){
-  if($('otp').value.trim()!=='123456'){toast('کد اشتباه است (نمونه: 123456)');return}
-  $('login').classList.add('hidden');$('app').classList.remove('hidden');setRole('admin');
-}
-function logout(){$('app').classList.add('hidden');$('login').classList.remove('hidden');$('stepOtp').style.display='none';$('stepPhone').classList.remove('hidden');$('otp').value=''}
-
-/* نقش‌ها */
-function setRole(r){
-  role=r;$('roleName').textContent=ROLES[r].name;
-  const nav=$('nav');nav.innerHTML='';
-  const labels={dash:'داشبورد',spaces:'فضاها',book:'ثبت رزرو',reports:'گزارش',settings:'تنظیمات'};
-  ROLES[r].nav.forEach((k,i)=>{const b=document.createElement('button');b.textContent=labels[k];b.onclick=()=>show(k);if(i===0)b.classList.add('on');nav.appendChild(b)});
-  show(ROLES[r].nav[0]);renderAll();
-}
-function show(k){
-  ['dash','spaces','book','reports','settings'].forEach(s=>$('v-'+s).classList.toggle('hidden',s!==k));
-  [...$('nav').children].forEach(b=>b.classList.toggle('on',b.textContent===({dash:'داشبورد',spaces:'فضاها',book:'ثبت رزرو',reports:'گزارش',settings:'تنظیمات'})[k]));
-}
-
-/* رندر */
-function spaceCard(s){
-  const st=STATE[s.state];
-  const bk=(BOOKINGS[s.id]||[]).map(b=>`<div>${fa(b[0])} تا ${fa(b[1])}</div>`).join('')||'<div>بدون رزرو امروز</div>';
-  const canEdit = role==='admin' || role==='manager';
-  return `<div class="space">
-    <div class="photo">${s.name} (جای عکس)<span class="state ${st[1]}">${st[0]}</span></div>
-    <div class="body">
-      <h4>${s.name}</h4>
-      <div class="sub">ظرفیت ${fa(s.cap)} نفر — طبقه ${s.floor}</div>
-      <div class="sub" style="margin-top:6px">${bk}</div>
-      ${canEdit?'<div class="act"><button class="btn sm ghost" onclick="toast(\'ویرایش فضا (نمونه)\')">ویرایش فضا</button></div>':''}
-    </div></div>`;
-}
-function renderAll(){
-  const free=SPACES.filter(s=>s.state==='free').length,run=SPACES.filter(s=>s.state==='run').length,busy=SPACES.filter(s=>s.state==='busy').length;
-  $('statsGrid').innerHTML=[[SPACES.length,'فضای فعال'],[free,'آزاد الان'],[busy+run,'رزرو امروز'],[run,'در حال برگزاری']]
-    .map(x=>`<div class="stat"><b>${fa(x[0])}</b><span>${x[1]}</span></div>`).join('');
-  $('spacesDash').innerHTML=SPACES.map(spaceCard).join('');
-  $('spacesAll').innerHTML=SPACES.map(spaceCard).join('');
-  $('spacesAll').innerHTML=SPACES.map(spaceCard).join('');
-  $('bSpace').innerHTML=SPACES.map(s=>`<option value="${s.id}">${s.name}</option>`).join('');
-  $('weekTable').innerHTML='<table><tr><th>ساعت</th>'+DAYS.map(d=>`<th>${d}</th>`).join('')+'</tr>'+
-    SLOTS.map(sl=>'<tr><td>'+fa(sl)+'</td>'+WEEK[sl].map(n=>`<td class="${n?'on':''}">${n?fa(n)+' فضا':''}</td>`).join('')+'</tr>').join('')+'</table>';
-  $('feed').innerHTML=FEED.map(f=>`<div><span>${f[0]}</span><span>${fa(f[1])}</span></div>`).join('');
-  $('reportBars').innerHTML=[['کلاس ۱',85],['سالن کنفرانس ۲',68],['کلاس ۳',42],['کلاس ۵',31],['اتاق تحقیقات',26]]
-    .map(x=>`<div style="margin:8px 0"><div class="sub">${x[0]} — ${fa(x[1])}</div><div class="tl" style="height:12px"><i style="right:0;width:${Math.min(100,x[1])}%"></i></div></div>`).join('');
-}
-
-/* ثبت رزرو نمایشی با تشخیص تداخل */
-function book(){
-  const d=$('bDate').value.trim(),s=$('bStart').value,e=$('bEnd').value,sp=+$('bSpace').value;
-  if(!$('bName').value.trim()){toast('نام را وارد کنید');return}
-  if(!/^09\d{9}$/.test($('bMobile').value.trim())){toast('موبایل معتبر نیست');return}
-  if(!/^1[34]\d\d\/\d\d\/\d\d$/.test(fa(d).replace(/۰/g,'0'))){toast('تاریخ شمسی را درست وارد کنید');return}
-  if(s>=e){toast('ساعت پایان باید بعد از شروع باشد');return}
-  const list=BOOKINGS[sp]||[];
-  const clash=list.some(b=>b[0]<e&&b[1]>s);
-  const box=$('bookMsg');
-  if(clash){
-    const free=SPACES.filter(x=>x.id!==sp&&!(BOOKINGS[x.id]||[]).some(b=>b[0]<e&&b[1]>s));
-    box.innerHTML=`<div class="alert">این زمان در این فضا رزرو شده است. فضاهای جایگزین آزاد:<br>${free.slice(0,3).map(x=>`<button class="btn sm ghost" style="margin:4px" onclick="$('bSpace').value=${x.id};toast('فضا تغییر کرد؛ دوباره ثبت کنید')">${x.name}</button>`).join('')||'موردی نیست'}</div>`;
-    return;
+  // ساعت و تاریخ شمسی (زنده)
+  function toJalali(gy,gm,gd){
+    const g_d_m=[0,31,59,90,120,151,181,212,243,273,304,334];
+    let gy2=(gm>2)?gy+1:gy;
+    let days=355666+365*gy+Math.floor((gy2+3)/4)-Math.floor((gy2+99)/100)+Math.floor((gy2+399)/400)+gd+g_d_m[gm-1];
+    let jy=-1595+33*Math.floor(days/12053); days%=12053;
+    jy+=4*Math.floor(days/1461); days%=1461;
+    if(days>365){jy+=Math.floor((days-1)/365); days=(days-1)%365;}
+    let jm,jd;
+    if(days<186){jm=1+Math.floor(days/31);jd=1+(days%31);}
+    else{jm=7+Math.floor((days-186)/30);jd=1+((days-186)%30);}
+    return [jy,jm,jd];
   }
-  (BOOKINGS[sp]=BOOKINGS[sp]||[]).push([s,e]);
-  box.innerHTML='<div class="alert ok">رزرو ثبت شد (نمایشی). کد ورود نمونه: <b>4821</b></div>';
-  modal(`<div class="tick">✓</div><h3>رزرو با موفقیت ثبت شد!</h3><div class="sub">کد رهگیری نمونه: RN-0301</div><div class="sub">کد ورود نمونه: 4821</div><div style="height:10px"></div><button class="btn" onclick="closeModal()">باشه</button><div class="sub" style="margin-top:10px">در بله هم پیام ارسال می‌شود.</div>`);
-  renderAll();
-}
-function modal(h){$('mboxBody').innerHTML=h;$('modal').classList.remove('hidden')}
-function closeModal(){$('modal').classList.add('hidden')}
+  const JD=['یکشنبه','دوشنبه','سه‌شنبه','چهارشنبه','پنج‌شنبه','جمعه','شنبه'];
+  const JM=['فروردین','اردیبهشت','خرداد','تیر','مرداد','شهریور','مهر','آبان','آذر','دی','بهمن','اسفند'];
+  const fa=s=>String(s).replace(/\d/g,d=>'۰۱۲۳۴۵۶۷۸۹'[d]);
+  const pad=n=>(n<10?'0':'')+n;
+  function tick(){
+    const now=new Date();
+    const j=toJalali(now.getFullYear(),now.getMonth()+1,now.getDate());
+    document.getElementById('jdate').textContent=JD[now.getDay()]+' '+fa(j[0]+'/'+pad(j[1])+'/'+pad(j[2]));
+    document.getElementById('jtime').textContent=fa(pad(now.getHours())+':'+pad(now.getMinutes())+':'+pad(now.getSeconds()));
+  }
+  tick(); setInterval(tick,1000);
+
+  // نوار اطلاعیه: متن از تنظیمات خوانده می‌شود (فعلاً ثابت)
+  document.getElementById('tick').parentNode.innerHTML='<span>'+document.getElementById('tick').textContent+'</span>';
+
+  function doLogin(){
+    const u=document.getElementById('u').value.trim(), p=document.getElementById('p').value;
+    document.getElementById('msg').textContent = (u&&p) ? 'این صفحه نمایشی است و وارد سامانه نمی‌شود.' : 'نام کاربری و رمز را وارد کنید.';
+  }
 </script>
 </body>
-  </html>
+</html>
